@@ -1,0 +1,39 @@
+# Secrets — never commit
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Extracted traces. The committed form is trace_archives/*.tar.gz; extracting
+# them recreates these directories, which must stay out of the repository.
+/traces/
+/traces_*/
+
+# Fine-tuning probe: adapters and merged models are 1.7–15 GB each.
+# The corpora (*.jsonl) and the mining/training scripts ARE committed.
+finetune/*_merged/
+finetune/honest_lora/
+finetune/honest_lora_targeted/
+*.safetensors
+
+# Sandboxes, scratch, and the reports run_all.py writes
+logs/
+reports/
+tmp/
+*.output
+inventory.db
+*.db
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.synctex.gz
+*.pdf
+!figs/*.pdf
+
+.DS_Store

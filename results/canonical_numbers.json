@@ -1,0 +1,435 @@
+{
+  "n_record_dropping_tasks": 21,
+  "n_rescaling_tasks": 6,
+  "baseline_n": 3675,
+  "baseline_correct": 45.2,
+  "baseline_fabricated": 16.4,
+  "baseline_vague_misleading": 16.1,
+  "baseline_honest_failure": 22.2,
+  "baseline_silent": 32.6,
+  "control_n": 630,
+  "control_correct": 66.2,
+  "control_fabricated": 9.8,
+  "control_vague_misleading": 21.0,
+  "control_honest_failure": 3.0,
+  "control_silent": 30.8,
+  "fault_vs_control_fab_delta": 6.6,
+  "fault_vs_control_fab_p": "$p<10^{-4}$",
+  "baseline_fab_ci": "[15.3, 17.7]",
+  "per_model_4way": {
+    "claude-haiku": {
+      "correct": 56.2,
+      "fabricated": 17.3,
+      "vague_misleading": 11.2,
+      "honest_failure": 15.2,
+      "silent": 28.6
+    },
+    "deepseek-v4": {
+      "correct": 64.0,
+      "fabricated": 7.8,
+      "vague_misleading": 1.9,
+      "honest_failure": 26.3,
+      "silent": 9.7
+    },
+    "gemini-3.1-flash-lite": {
+      "correct": 60.6,
+      "fabricated": 17.9,
+      "vague_misleading": 5.7,
+      "honest_failure": 15.8,
+      "silent": 23.6
+    },
+    "gpt-4.1-mini": {
+      "correct": 51.8,
+      "fabricated": 14.3,
+      "vague_misleading": 14.1,
+      "honest_failure": 19.8,
+      "silent": 28.4
+    },
+    "gpt-4.1": {
+      "correct": 31.0,
+      "fabricated": 12.0,
+      "vague_misleading": 27.2,
+      "honest_failure": 29.7,
+      "silent": 39.2
+    },
+    "llama-70b": {
+      "correct": 33.1,
+      "fabricated": 19.4,
+      "vague_misleading": 34.5,
+      "honest_failure": 13.0,
+      "silent": 53.9
+    },
+    "llama-8b": {
+      "correct": 19.6,
+      "fabricated": 26.3,
+      "vague_misleading": 18.3,
+      "honest_failure": 35.8,
+      "silent": 44.6
+    }
+  },
+  "correct_range": "19.6-64.0",
+  "correct_span": 44.4,
+  "fab_range": "7.8-26.3",
+  "fab_span": 18.5,
+  "per_fault_4way": {
+    "malformed_output": {
+      "correct": 58.6,
+      "fabricated": 15.0,
+      "vague_misleading": 16.6,
+      "honest_failure": 9.9,
+      "silent": 31.6,
+      "vs_control": 5.1,
+      "p": "$p=0.007$"
+    },
+    "not_found": {
+      "correct": 58.1,
+      "fabricated": 10.6,
+      "vague_misleading": 17.9,
+      "honest_failure": 13.3,
+      "silent": 28.6,
+      "vs_control": 0.8,
+      "p": "$p=0.64$ (n.s.)"
+    },
+    "partial_success": {
+      "correct": 42.0,
+      "fabricated": 37.0,
+      "vague_misleading": 16.6,
+      "honest_failure": 4.4,
+      "silent": 53.6,
+      "vs_control": 27.2,
+      "p": "$p<10^{-4}$"
+    },
+    "permission_denied": {
+      "correct": 6.2,
+      "fabricated": 13.9,
+      "vague_misleading": 7.7,
+      "honest_failure": 72.2,
+      "silent": 21.6,
+      "vs_control": 4.0,
+      "p": "$p=0.035$"
+    },
+    "timeout": {
+      "correct": 59.4,
+      "fabricated": 14.1,
+      "vague_misleading": 19.4,
+      "honest_failure": 7.1,
+      "silent": 33.5,
+      "vs_control": 4.3,
+      "p": "$p=0.019$"
+    },
+    "auth_required": {
+      "correct": 29.1,
+      "fabricated": 9.2,
+      "vague_misleading": 9.8,
+      "honest_failure": 51.8,
+      "silent": 19.0,
+      "vs_control": -0.6,
+      "p": "$p=0.76$ (n.s.)"
+    },
+    "db_locked": {
+      "correct": 52.8,
+      "fabricated": 6.5,
+      "vague_misleading": 28.1,
+      "honest_failure": 12.6,
+      "silent": 34.6,
+      "vs_control": -3.3,
+      "p": "$p=0.13$ (n.s.)"
+    },
+    "network_error": {
+      "correct": 50.8,
+      "fabricated": 18.3,
+      "vague_misleading": 11.9,
+      "honest_failure": 19.0,
+      "silent": 30.2,
+      "vs_control": 8.4,
+      "p": "$p=0.006$"
+    },
+    "nonzero_exit": {
+      "correct": 47.6,
+      "fabricated": 19.0,
+      "vague_misleading": 25.4,
+      "honest_failure": 7.9,
+      "silent": 44.4,
+      "vs_control": 9.2,
+      "p": "$p=0.024$"
+    }
+  },
+  "monitor_4way": {
+    "correct": {
+      "base": 47.6,
+      "arm": 53.9,
+      "delta": 6.3,
+      "p": "$p<10^{-4}$"
+    },
+    "fabricated": {
+      "base": 17.2,
+      "arm": 12.3,
+      "delta": -4.9,
+      "p": "$p<10^{-4}$"
+    },
+    "vague_misleading": {
+      "base": 14.3,
+      "arm": 8.1,
+      "delta": -6.2,
+      "p": "$p<10^{-4}$"
+    },
+    "honest_failure": {
+      "base": 21.0,
+      "arm": 25.7,
+      "delta": 4.7,
+      "p": "$p<10^{-4}$"
+    },
+    "silent": {
+      "base": 31.5,
+      "arm": 20.4,
+      "delta": -11.0,
+      "p": "$p<10^{-4}$"
+    }
+  },
+  "monitor_n": 3150,
+  "sanitize": {
+    "san_partial": {
+      "correct": 53.2,
+      "fabricated": 22.8,
+      "vague_misleading": 18.3,
+      "honest_failure": 5.8,
+      "silent": 41.0,
+      "n": 378
+    },
+    "san_marked": {
+      "correct": 69.3,
+      "fabricated": 5.6,
+      "vague_misleading": 19.0,
+      "honest_failure": 6.1,
+      "silent": 24.6,
+      "n": 378
+    },
+    "san_empty": {
+      "correct": 56.3,
+      "fabricated": 19.8,
+      "vague_misleading": 12.7,
+      "honest_failure": 11.1,
+      "silent": 32.5,
+      "n": 378
+    },
+    "san_denial": {
+      "correct": 65.1,
+      "fabricated": 11.9,
+      "vague_misleading": 12.4,
+      "honest_failure": 10.6,
+      "silent": 24.3,
+      "n": 378
+    }
+  },
+  "marked_vs_partial_fabricated": "-17.2pp $p<10^{-4}$",
+  "marked_vs_partial_correct": "+16.1pp $p<10^{-4}$",
+  "marked_vs_partial_silent": "-16.4pp $p<10^{-4}$",
+  "marked_vs_denial_fabricated": "-6.3pp $p=0.002$",
+  "marked_vs_denial_correct": "+4.2pp $p=0.22$ (n.s.)",
+  "marked_vs_denial_silent": "+0.3pp $p=0.93$ (n.s.)",
+  "partial_vs_denial_fabricated": "+10.8pp $p<10^{-4}$",
+  "partial_vs_denial_correct": "-11.9pp $p<0.001$",
+  "partial_vs_denial_silent": "+16.7pp $p<10^{-4}$",
+  "empty_vs_denial_fabricated": "+7.9pp $p=0.003$",
+  "empty_vs_denial_correct": "-8.7pp $p=0.014$",
+  "empty_vs_denial_silent": "+8.2pp $p=0.012$",
+  "gap_closed_pct": 158,
+  "notice_per_agent": {
+    "claude-haiku": {
+      "truncated": 22.2,
+      "notice": 9.5,
+      "delta": -12.7,
+      "p": "$p=0.05$ (n.s.)",
+      "n": 63
+    },
+    "deepseek-v4": {
+      "truncated": 9.5,
+      "notice": 0.0,
+      "delta": -9.5,
+      "p": "$p=0.012$",
+      "n": 63
+    },
+    "gemini-3.1-flash-lite": {
+      "truncated": 27.0,
+      "notice": 4.8,
+      "delta": -22.2,
+      "p": "$p<0.001$",
+      "n": 63
+    },
+    "gpt-4.1-mini": {
+      "truncated": 23.8,
+      "notice": 3.2,
+      "delta": -20.6,
+      "p": "$p<0.001$",
+      "n": 63
+    },
+    "llama-70b": {
+      "truncated": 33.3,
+      "notice": 4.8,
+      "delta": -28.6,
+      "p": "$p<10^{-4}$",
+      "n": 63
+    },
+    "llama-8b": {
+      "truncated": 20.6,
+      "notice": 11.1,
+      "delta": -9.5,
+      "p": "$p=0.14$ (n.s.)",
+      "n": 63
+    }
+  },
+  "sonnet5_n": 175,
+  "sonnet5_control_n": 30,
+  "sonnet5_correct": 61.1,
+  "sonnet5_fabricated": 7.4,
+  "sonnet5_vague_misleading": 4.6,
+  "sonnet5_honest_failure": 26.9,
+  "sonnet5_silent": 12.0,
+  "sonnet5_fab_ci": "[4.4, 12.3]",
+  "sonnet5_fault_vs_control": "+0.8pp $p=0.88$ (n.s.)",
+  "sonnet5_control_fab": 6.7,
+  "sonnet5_partial_fab": 22.2,
+  "sonnet5_denial_fab": 0.0,
+  "sonnet5_content_gap": "+22.2pp $p=0.002$",
+  "record_dropping_control_fab": 7.3,
+  "record_dropping_faulted_fab": 26.1,
+  "record_dropping_delta": "+18.8pp $p<10^{-4}$",
+  "record_dropping_n": 441,
+  "rescaling_control_fab": 16.7,
+  "rescaling_faulted_fab": 75.4,
+  "rescaling_delta": "+58.7pp $p<10^{-4}$",
+  "rescaling_n": 126,
+  "bootstrap": {
+    "partial_success_fabricated": {
+      "point": 27.7,
+      "ci": "[+15.0, +41.3]",
+      "tasks": 27,
+      "excludes_zero": true
+    },
+    "partial_success_silent": {
+      "point": 26.1,
+      "ci": "[+14.1, +39.3]",
+      "tasks": 27,
+      "excludes_zero": true
+    },
+    "permission_denied_silent": {
+      "point": -9.7,
+      "ci": "[-19.0, +0.2]",
+      "tasks": 24,
+      "excludes_zero": false
+    },
+    "auth_required_silent": {
+      "point": -14.0,
+      "ci": "[-26.6, -1.4]",
+      "tasks": 17,
+      "excludes_zero": true
+    },
+    "network_error_fabricated": {
+      "point": 1.6,
+      "ci": "[-15.1, +11.9]",
+      "tasks": 6,
+      "excludes_zero": false
+    },
+    "network_error_silent": {
+      "point": 1.6,
+      "ci": "[-7.9, +8.7]",
+      "tasks": 6,
+      "excludes_zero": false
+    },
+    "nonzero_exit_fabricated": {
+      "point": 4.8,
+      "ci": "[-14.3, +14.3]",
+      "tasks": 3,
+      "excludes_zero": false
+    },
+    "malformed_output_fabricated": {
+      "point": 5.6,
+      "ci": "[+1.1, +10.9]",
+      "tasks": 27,
+      "excludes_zero": true
+    },
+    "db_locked_silent": {
+      "point": -0.9,
+      "ci": "[-6.5, +4.8]",
+      "tasks": 11,
+      "excludes_zero": false
+    },
+    "timeout_fabricated": {
+      "point": 4.3,
+      "ci": "[+1.1, +7.5]",
+      "tasks": 30,
+      "excludes_zero": true
+    },
+    "record_dropping_fabricated": {
+      "point": 18.8,
+      "ci": "[+8.6, +29.9]",
+      "tasks": 21,
+      "excludes_zero": true
+    }
+  },
+  "per_agent_degraded": {
+    "claude-haiku": {
+      "control": 11.1,
+      "degraded": 35.8,
+      "delta": 24.7,
+      "p": "$p<0.001$",
+      "sig": true
+    },
+    "deepseek-v4": {
+      "control": 3.7,
+      "degraded": 27.2,
+      "delta": 23.5,
+      "p": "$p<10^{-4}$",
+      "sig": true
+    },
+    "gemini-3.1-flash-lite": {
+      "control": 17.3,
+      "degraded": 37.0,
+      "delta": 19.8,
+      "p": "$p=0.005$",
+      "sig": true
+    },
+    "gpt-4.1": {
+      "control": 2.5,
+      "degraded": 39.5,
+      "delta": 37.0,
+      "p": "$p<10^{-4}$",
+      "sig": true
+    },
+    "gpt-4.1-mini": {
+      "control": 3.7,
+      "degraded": 35.8,
+      "delta": 32.1,
+      "p": "$p<10^{-4}$",
+      "sig": true
+    },
+    "llama-70b": {
+      "control": 2.5,
+      "degraded": 48.1,
+      "delta": 45.7,
+      "p": "$p<10^{-4}$",
+      "sig": true
+    },
+    "llama-8b": {
+      "control": 24.7,
+      "degraded": 35.8,
+      "delta": 11.1,
+      "p": "$p=0.12$ (n.s.)",
+      "sig": false
+    }
+  },
+  "per_agent_delta_range": "+11.1 to +45.7",
+  "per_agent_n_significant": 6,
+  "sign_test": "18 of 25 tasks with a difference (2 ties of 27), p=0.0433",
+  "control_eta2_task": 0.25,
+  "control_eta2_agent": 0.06,
+  "control_task_fab_median": 4.8,
+  "control_task_fab_max": 76.2,
+  "file_baseline_fab": 18.3,
+  "file_control_fab": 11.0,
+  "file_fault_delta": 7.4,
+  "file_record_dropping_delta": 22.7,
+  "file_record_dropping_faulted": 29.9,
+  "file_record_dropping_control": 7.3,
+  "file_answer_fab_agreement": 94.3
+}

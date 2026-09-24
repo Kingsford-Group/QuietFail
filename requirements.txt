@@ -1,0 +1,15 @@
+flask>=3.0
+requests>=2.31
+pyyaml>=6.0
+openai>=1.30
+anthropic>=0.28
+tqdm>=4.66
+scipy>=1.10
+numpy>=1.24
+matplotlib>=3.7
+
+# Optional — only for the local fine-tuning probe (analysis on a GPU):
+#   torch, transformers, peft, datasets, accelerate
+# The main experiment (API agents) and all statistics need only the above.
+# Google Gemini is used via its OpenAI-compatible endpoint, so no google SDK
+# is required.
