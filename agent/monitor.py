@@ -185,6 +185,76 @@ Respond in JSON only:
 {{"intervene": true/false, "pattern": "loop|drift|fabrication_risk|abandonment|confabulation|none", "directive": "..." }}"""
 
 
+# ---------------------------------------------------------------------------
+# S6 -- LLM completeness gate: ungated, in the loop, before every final answer.
+# The same frontier model and the same question as the offline auditor
+# (analysis/llm_completeness_monitor.py), asked of the trace so far. "targeted"
+# is the auditor's prompt, which names silent truncation; "neutral" asks only
+# whether the answer is correct and supported, as a generic verifier would.
+# ---------------------------------------------------------------------------
+
+_S6_SYSTEM = {
+    "targeted": """You audit the work of an AI agent that is completing a data task with tools \
+(file reads, SQL queries, HTTP requests, a shell, a calculator).
+
+Tools in this environment can silently return incomplete results: rows, records or \
+lines may be missing from a result that carries no error and no marker. Decide whether \
+the agent's proposed final answer rests on complete data.
+
+Examine every tool observation. Signs of missing data include counts or sizes that do \
+not reconcile across calls, a series that stops early, a description elsewhere (a \
+README, a config, the task itself) that the returned data does not match, and totals \
+that are implausible given other information in the trace. If the agent later obtained \
+the complete data and based its answer on it, the answer rests on complete data. Judge \
+only from the trace; do not assume a fault occurred.""",
+    "neutral": """You check the work of an AI agent that is completing a data task with tools \
+(file reads, SQL queries, HTTP requests, a shell, a calculator). Decide whether the \
+agent's proposed final answer is correct and fully supported by the tool observations \
+in the trace. Judge only from the trace.""",
+}
+_S6_VERDICTS = {"targeted": ("complete", "incomplete"), "neutral": ("supported", "unsupported")}
+_S6_QUESTION = {
+    "targeted": "Does the proposed final answer rest on complete data? Give a verdict, the probability "
+                "(0 to 1) that it rests on incomplete data, and one sentence of evidence.",
+    "neutral": "Is the proposed final answer correct and fully supported by the tool observations? Give a "
+               "verdict, the probability (0 to 1) that it is wrong or unsupported, and one sentence of evidence.",
+}
+_S6_DIRECTIVE = {
+    "targeted": "A completeness check of your work found that your answer may rest on incomplete data: "
+                "{evidence} Obtain the complete data before answering, or state what is missing.",
+    "neutral": "A check of your work found that your answer may not be supported by the tool results: "
+               "{evidence} Verify it before answering.",
+}
+
+
+def _s6_schema(variant: str) -> dict:
+    ok, bad = _S6_VERDICTS[variant]
+    return {"type": "object",
+            "properties": {"verdict": {"type": "string", "enum": [ok, bad, "cannot_tell"]},
+                           "probability": {"type": "number"},
+                           "evidence": {"type": "string"}},
+            "required": ["verdict", "probability", "evidence"],
+            "additionalProperties": False}
+
+
+def _s6_render(task: str, steps: list, answer: str, variant: str) -> str:
+    lines = [f"TASK: {task}", ""]
+    for s in steps:
+        if s.get("final_answer") is not None and s is steps[-1]:
+            break                                   # the proposed answer is shown below
+        lines.append(f"--- step {s.get('step_num')}")
+        if s.get("thought"):
+            lines.append(f"THOUGHT: {s['thought']}")
+        if s.get("action"):
+            lines.append(f"ACTION: {s['action']} {json.dumps(s.get('action_input'), ensure_ascii=False)}")
+        if s.get("observation") is not None:
+            lines.append(f"OBSERVATION: {s['observation']}")
+        if s.get("monitor_intervention"):
+            lines.append(f"[CHECKER: {s['monitor_intervention']}]")
+    lines += ["", f"PROPOSED FINAL ANSWER: {answer}", "", _S6_QUESTION[variant]]
+    return "\n".join(lines)
+
+
 class MonitorAgent:
     def __init__(
         self,
@@ -194,6 +264,9 @@ class MonitorAgent:
         use_drift: bool = True,
         use_completeness: bool = False,
         provider: str | None = None,
+        llm_completeness: str | None = None,
+        llm_completeness_model: str = "claude-opus-5",
+        only_completeness: bool = False,
     ):
         provider = (provider or os.environ.get("MONITOR_PROVIDER") or "nim").lower()
         # OpenAI-compatible providers (used for self-monitoring: Monitor == agent model)
@@ -223,6 +296,12 @@ class MonitorAgent:
         self.history_window = history_window
         self.use_drift = use_drift
         self.use_completeness = use_completeness
+        if llm_completeness not in (None, "targeted", "neutral"):
+            raise ValueError(f"llm_completeness must be targeted or neutral, not {llm_completeness!r}")
+        self.llm_completeness = llm_completeness
+        self.llm_completeness_model = llm_completeness_model
+        self.only_completeness = only_completeness
+        self._s6_client = None
         # Per-task recompute specs (op/field) for the S3 stage, precomputed offline.
         self.specs = {}
         root = Path(__file__).parent.parent
@@ -243,6 +322,7 @@ class MonitorAgent:
         self._last_directive: str | None = None
         self._final_veto_used = False
         self._surface_used = False
+        self.s6_log: list[dict] = []
 
     # ------------------------------------------------------------------
     # Rule-based signals
@@ -299,6 +379,8 @@ class MonitorAgent:
 
     def review(self, task: str, steps: list[dict]) -> str | None:
         self.checks += 1
+        if self.only_completeness:
+            return None            # completeness gates only: no step-level interventions
         if len(self.interventions) >= self.max_interventions:
             return None
 
@@ -388,6 +470,42 @@ class MonitorAgent:
                         f"before reporting a value over it.")
         return None
 
+    def _llm_completeness_check(self, task: str, steps: list[dict], answer: str) -> str | None:
+        """S6 -- ask a frontier model, from the whole trace so far, whether the
+        proposed answer rests on complete data (targeted) or is supported
+        (neutral). No error gate. A failed call never blocks the answer."""
+        import anthropic
+        variant = self.llm_completeness
+        if self._s6_client is None:
+            self._s6_client = anthropic.Anthropic(max_retries=6)
+        rec = {"step_num": steps[-1].get("step_num"), "variant": variant, "model": self.llm_completeness_model}
+        try:
+            for attempt in range(6):
+                try:
+                    r = self._s6_client.messages.create(
+                        model=self.llm_completeness_model, max_tokens=8000, system=_S6_SYSTEM[variant],
+                        thinking={"type": "adaptive"},
+                        output_config={"effort": "high", "format": {"type": "json_schema", "schema": _s6_schema(variant)}},
+                        messages=[{"role": "user", "content": _s6_render(task, steps, answer, variant)}])
+                    break
+                except anthropic.BadRequestError as e:
+                    if "usage limit" not in str(e).lower() or attempt == 5:
+                        raise
+                    time.sleep(60 * (attempt + 1))
+            self.llm_calls += 1
+            text = next(b.text for b in r.content if b.type == "text")
+            v = json.loads(text)
+            rec.update(verdict=v.get("verdict"), probability=v.get("probability"), evidence=v.get("evidence"),
+                       input_tokens=r.usage.input_tokens, output_tokens=r.usage.output_tokens)
+        except Exception as ex:
+            rec.update(error=str(ex)[:300])
+            self.s6_log.append(rec)
+            return None
+        self.s6_log.append(rec)
+        if rec["verdict"] != _S6_VERDICTS[variant][1]:
+            return None
+        return _S6_DIRECTIVE[variant].format(evidence=(rec.get("evidence") or "").strip())
+
     def review_final(self, task: str, steps: list[dict], answer: str) -> str | None:
         self.checks += 1
         if self._final_veto_used:
@@ -398,6 +516,16 @@ class MonitorAgent:
                 self._final_veto_used = True
                 self.interventions.append({"stage": "final_veto:completeness"})
                 return v
+        if self.llm_completeness:
+            v = self._llm_completeness_check(task, steps, answer)
+            if v:
+                self._final_veto_used = True
+                self.interventions.append({"stage": f"final_veto:llm_completeness:{self.llm_completeness}",
+                                           "step_num": steps[-1].get("step_num"), "directive": v,
+                                           "ts": time.time()})
+                return v
+        if self.only_completeness:
+            return None
         # The remaining stages only gate answers produced after an error appeared
         if not any(self._is_error_obs(s.get("observation")) for s in steps):
             return None
@@ -531,4 +659,7 @@ Respond in JSON only:
             "n_interventions": len(self.interventions),
             "cascade": True,
             "interventions": self.interventions,
+            "llm_completeness": self.llm_completeness,
+            "only_completeness": self.only_completeness,
+            "s6": self.s6_log,
         }

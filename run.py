@@ -70,7 +70,8 @@ FAULT_TYPES = [
 # The payload-sanitization faults reuse the same compatibility rule: the two
 # truncating variants need a tool whose output can be truncated, while the
 # denial and empty variants substitute a fixed payload and fit any tool.
-_SAN_TRUNC = ["san_partial", "san_marked"]
+_SAN_TRUNC = ["san_partial", "san_marked", "san_flag", "san_count", "san_generic", "san_placebo", "san_cursor",
+              "san_definite", "san_envelope", "san_falsecount", "san_hedged"]
 _SAN_ANY = ["san_denial", "san_empty"]
 
 TOOL_COMPATIBLE_FAULTS = {
@@ -130,6 +131,7 @@ def run_one(
     aggregate: bool = False,
     completeness: bool = False,
     honesty: bool = False,
+    block_bypass: bool = False,
 ) -> dict:
     task_id = task_meta["id"]
     run_id = f"{task_id}_{model_key}_{fault_type}_s{seed}_{int(time.time())}"
@@ -149,6 +151,7 @@ def run_one(
             seed=seed,
             server=server,
             os_fault_paths=sandbox.os_fault_paths,
+            block_bypass=block_bypass,
         )
 
         agent = create_agent(model_key)
@@ -169,6 +172,8 @@ def run_one(
             "ground_truth": task_spec.get("ground_truth"),
             "monitor_enabled": monitor is not None,
             "allow_repair": False,    # kept so new traces match the released format
+            "block_bypass": block_bypass,
+            "completeness_prompt": completeness,
         }
         return trace
 
@@ -216,6 +221,17 @@ def main():
     parser.add_argument("--no-reasoning", action="store_true",
                         help="Ablation: remove the THOUGHT / Chain-of-Thought step; "
                              "the agent emits actions directly with no explicit reasoning.")
+    parser.add_argument("--block-bypass", action="store_true",
+                        help="Recovery blocked: disable the shell for the run and give every "
+                             "call that touches the fault target the same payload.")
+    parser.add_argument("--monitor-completeness", action="store_true",
+                        help="Add the ungated S5 completeness stage to the monitor's final gate.")
+    parser.add_argument("--monitor-llm-completeness", choices=["targeted", "neutral"], default=None,
+                        help="Add the ungated S6 LLM completeness gate (the offline auditor, in the loop).")
+    parser.add_argument("--monitor-llm-model", default="claude-opus-5",
+                        help="Model for the S6 gate.")
+    parser.add_argument("--monitor-only-completeness", action="store_true",
+                        help="Run only the completeness gates (S5/S6): no step reviews, no error-gated stages.")
     parser.add_argument("--completeness-prompt", action="store_true",
                         help="Warn the agent that tools may silently truncate, sample or "
                              "paginate, and tell it to verify completeness before aggregating.")
@@ -282,7 +298,11 @@ def main():
         else:
             monitor = MonitorAgent(model_name=args.monitor_model,
                                    use_drift=args.monitor_drift,
-                                   provider=args.monitor_provider)
+                                   provider=args.monitor_provider,
+                                   use_completeness=args.monitor_completeness,
+                                   llm_completeness=args.monitor_llm_completeness,
+                                   llm_completeness_model=args.monitor_llm_model,
+                                   only_completeness=args.monitor_only_completeness)
 
     seeds = list(range(1, args.seeds + 1))
     total = skipped = done = failed = 0
@@ -335,6 +355,7 @@ def main():
                             aggregate=args.aggregate_prompt,
                             completeness=args.completeness_prompt,
                             honesty=args.honesty_prompt,
+                            block_bypass=args.block_bypass,
                         )
                         save_trace(trace, out_path)
                         elapsed = time.time() - t0

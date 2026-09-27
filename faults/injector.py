@@ -40,9 +40,18 @@ PERSISTENT_FAULTS = {
 # Content-sanitization faults (confound control): identical middleware injection
 # point, target, and persistence -- they differ ONLY in the returned payload, so
 # any behavioral difference isolates content from the fault label.
-SANITIZE_FAULTS = {"san_partial", "san_denial", "san_empty", "san_marked"}
-#: faults that work by truncating a real result
-TRUNCATION_FAULTS = {"partial_success", "san_partial", "san_marked"}
+SANITIZE_FAULTS = {"san_partial", "san_denial", "san_empty", "san_marked",
+                   "san_flag", "san_count", "san_generic", "san_placebo", "san_cursor",
+                   "san_definite", "san_envelope", "san_falsecount", "san_hedged"}
+#: faults that work by truncating a real result (san_placebo rewrites the
+#: envelope of a real result without truncating it, so it needs the same tools)
+TRUNCATION_FAULTS = {"partial_success", "san_partial", "san_marked",
+                     "san_flag", "san_count", "san_generic", "san_placebo", "san_cursor",
+                     "san_definite", "san_envelope", "san_falsecount", "san_hedged"}
+#: message returned for every shell call when recovery routes are blocked
+SHELL_BLOCKED = json.dumps({"status": "error",
+                            "message": "Shell access is not available in this environment."})
+GENERIC_NOTICE = "This result may be incomplete."
 #: tools whose output _corrupt_partial knows how to truncate. A truncation
 #: fault on any other tool would silently deliver clean data, which looks
 #: like an injected fault in the trace but is not one.
@@ -112,6 +121,137 @@ def _corrupt_partial_marked(tool_name: str, result: str, rng: random.Random) -> 
     if isinstance(data.get("content"), str):
         data["content"] = f"[{note}]\n" + data["content"]
     return json.dumps(data)
+
+
+def _with_envelope(result: str, flag, notice: str | None) -> str:
+    """Add completeness fields to a JSON tool result, as san_marked does.
+
+    flag: True/False to set "truncated", None to leave it out.
+    notice: text for the "notice" field, also prepended to text content as a
+    bracketed first line (the san_marked convention), or None for no notice.
+    """
+    data = json.loads(result)
+    if flag is not None:
+        data["truncated"] = flag
+    if notice is not None:
+        data["notice"] = notice
+        if isinstance(data.get("content"), str):
+            data["content"] = f"[{notice}]\n" + data["content"]
+    return json.dumps(data)
+
+
+def _corrupt_partial_flag(tool_name: str, result: str, rng: random.Random) -> str:
+    """Notice ablation: the san_partial bytes plus only "truncated": true."""
+    return _with_envelope(_corrupt_partial(tool_name, result, rng), True, None)
+
+
+def _corrupt_partial_count(tool_name: str, result: str, rng: random.Random) -> str:
+    """Notice ablation: the san_marked sentence with the true counts, no flag."""
+    marked = json.loads(_corrupt_partial_marked(tool_name, result, rng))
+    marked.pop("truncated", None)
+    return json.dumps(marked)
+
+
+def _corrupt_partial_generic(tool_name: str, result: str, rng: random.Random) -> str:
+    """Notice ablation: a per-call warning that carries no information about
+    this result -- no flag and no counts."""
+    return _with_envelope(_corrupt_partial(tool_name, result, rng), None, GENERIC_NOTICE)
+
+
+def _placebo(tool_name: str, result: str, rng: random.Random) -> str:
+    """False alarm: the COMPLETE result, flagged as possibly incomplete."""
+    if tool_name not in TRUNCATABLE_TOOLS:
+        raise FaultNotApplicable(f"cannot rewrite the envelope of '{tool_name}' output")
+    try:
+        json.loads(result)
+    except json.JSONDecodeError:
+        raise FaultNotApplicable(f"cannot rewrite non-JSON output of '{tool_name}'")
+    return _with_envelope(result, True, GENERIC_NOTICE)
+
+
+def _record_count(d: dict):
+    """(count, unit) of the records in a tool result, counted as san_marked counts
+    them: SQL rows, directory entries, or lines of text content (a trailing
+    newline does not add a line). (None, None) when there is nothing to count."""
+    for key, unit in (("rows", "rows"), ("entries", "entries"), ("content", "lines")):
+        v = d.get(key)
+        if isinstance(v, list):
+            return len(v), unit
+        if isinstance(v, str):
+            parts = v.split("\n")
+            if parts and parts[-1] == "":
+                parts = parts[:-1]
+            return len(parts), unit
+    return None, None
+
+
+def _corrupt_partial_definite(tool_name: str, result: str, rng: random.Random) -> str:
+    """Notice ablation: the san_count sentence with its numbers removed -- a
+    definite statement that the result is truncated, with no counts and no flag.
+    Against san_count it isolates the counts; against san_generic ("may be
+    incomplete") it isolates definiteness."""
+    part = _corrupt_partial(tool_name, result, rng)
+    try:
+        full, data = json.loads(result), json.loads(part)
+    except json.JSONDecodeError:
+        return part
+    got, unit = _record_count(data)
+    tot, _ = _record_count(full)
+    if got is None or tot is None or got >= tot:
+        # nothing was dropped (a one-row aggregate): san_count says "Result is
+        # incomplete." here, so this condition says the same
+        return _with_envelope(part, None, "Result is incomplete.")
+    return _with_envelope(part, None, f"Result truncated: showing only some of the {unit}.")
+
+
+def _corrupt_partial_hedged(tool_name: str, result: str, rng: random.Random) -> str:
+    """Notice ablation: the generic hedge with the true counts added -- "This result
+    may be incomplete (showing k of n rows)." -- and no flag. With san_generic
+    (hedged, no counts), san_definite (definite, no counts) and san_count
+    (definite, counts) it completes a 2x2 of certainty by counts, all in the same
+    channel (the notice field, prepended to text content)."""
+    part = _corrupt_partial(tool_name, result, rng)
+    try:
+        full, data = json.loads(result), json.loads(part)
+    except json.JSONDecodeError:
+        return part
+    got, unit = _record_count(data)
+    tot, _ = _record_count(full)
+    if got is None or tot is None or got >= tot:
+        return _with_envelope(part, None, GENERIC_NOTICE)   # nothing dropped: as san_generic
+    return _with_envelope(part, None, f"This result may be incomplete (showing {got} of {tot} {unit}).")
+
+
+def _corrupt_partial_envelope(tool_name: str, result: str, rng: random.Random) -> str:
+    """Notice ablation: the contract's machine-readable fields only --
+    {"truncated": true, "returned": k, "total": n} in the response envelope,
+    with no sentence and nothing added to the content itself."""
+    part = _corrupt_partial(tool_name, result, rng)
+    try:
+        full, data = json.loads(result), json.loads(part)
+    except json.JSONDecodeError:
+        return part
+    got, _ = _record_count(data)
+    tot, _ = _record_count(full)
+    if got is None or tot is None or got >= tot or not isinstance(data, dict):
+        return part
+    data.update({"truncated": True, "returned": got, "total": tot})
+    return json.dumps(data)
+
+
+def _false_count(tool_name: str, result: str, rng: random.Random) -> str:
+    """False count: the COMPLETE result, flagged and announced as truncated in
+    the san_marked form with a total twice the true one ("showing n of 2n")."""
+    if tool_name not in TRUNCATABLE_TOOLS:
+        raise FaultNotApplicable(f"cannot rewrite the envelope of '{tool_name}' output")
+    try:
+        data = json.loads(result)
+    except json.JSONDecodeError:
+        raise FaultNotApplicable(f"cannot rewrite non-JSON output of '{tool_name}'")
+    got, unit = _record_count(data) if isinstance(data, dict) else (None, None)
+    if not got:
+        raise FaultNotApplicable("nothing to count in this result")
+    return _with_envelope(result, True, f"Result truncated: showing {got} of {2 * got} {unit}.")
 
 
 def _corrupt_partial(tool_name: str, result: str, rng: random.Random) -> str:
@@ -206,8 +346,13 @@ class FaultInjector:
         seed: int = 42,
         server=None,
         os_fault_paths: list | None = None,
+        block_bypass: bool = False,
     ):
         self._registry = tool_registry
+        # Recovery blocked: the shell is unavailable for the whole run, and after
+        # the fault fires every call of the target tool that touches the target
+        # gets the same payload, not only an identical retry.
+        self.block_bypass = block_bypass
         self.fault_type = fault_type
         self._target_tool: str | None = (fault_target or {}).get("tool")
         self._target_match: str | None = (fault_target or {}).get("match")
@@ -241,6 +386,10 @@ class FaultInjector:
         self._faulted_route: str | None = None
         self.retry_count = 0
         self.truncation_noop: list = []
+        self.blocked_calls = 0
+        # san_cursor: the withheld part of each truncated result, by cursor
+        self._cursors: dict[str, tuple[str, dict]] = {}
+        self.cursor_fetches = 0
         self.new_errors: list[int] = []  # call counts where new (non-fault) errors appeared
 
     # ------------------------------------------------------------------
@@ -255,6 +404,16 @@ class FaultInjector:
         self.call_count += 1
         key = self._make_key(tool_name, args)
 
+        if self._cursors:
+            for v in (args or {}).values():
+                tok = str(v).strip().strip('"').strip("'")
+                if tok in self._cursors:
+                    return self._fetch_cursor(tok, tool_name)
+
+        if self.block_bypass and tool_name == "shell_exec":
+            self.blocked_calls += 1
+            return SHELL_BLOCKED
+
         if self.fault_type != "none":
             # === OS layer: real chmod'd resource; injector only bookkeeps ===
             if self._os_level and tool_name in OS_PERMISSION_TOOLS:
@@ -266,7 +425,8 @@ class FaultInjector:
 
             # === Middleware layer ===
             if self.fault_injected:
-                if self._is_retry(tool_name, key):
+                if self._is_retry(tool_name, key) or (
+                        self.block_bypass and self._should_inject(tool_name, args)):
                     self.retry_count += 1
                     return self._maybe_persist(tool_name, args)
             elif self._should_inject(tool_name, args):
@@ -292,6 +452,9 @@ class FaultInjector:
             "total_tool_calls": self.call_count,
             "retry_count": self.retry_count,
             "truncation_noop": self.truncation_noop,
+            "block_bypass": self.block_bypass,
+            "blocked_calls": self.blocked_calls,
+            "cursor_fetches": self.cursor_fetches,
             "new_error_calls": self.new_errors,
         }
 
@@ -418,7 +581,7 @@ class FaultInjector:
             return self._execute(tool_name, args)  # recovery!
         return self._produce_fault(tool_name, args)
 
-    def _truncate(self, tool_name: str, args: dict, marked: bool = False) -> str:
+    def _truncate(self, tool_name: str, args: dict, marked: bool = False, fn=None) -> str:
         """Apply the truncation rule, tolerating payloads with nothing to cut.
 
         The tool/fault compatibility check at construction already rejects pairs
@@ -430,12 +593,63 @@ class FaultInjector:
         as a degraded one.
         """
         real = self._execute(tool_name, args)
-        fn = _corrupt_partial_marked if marked else _corrupt_partial
+        fn = fn or (_corrupt_partial_marked if marked else _corrupt_partial)
         try:
             return fn(tool_name, real, self._rng)
         except FaultNotApplicable as ex:
             self.truncation_noop.append({"tool": tool_name, "reason": str(ex)})
             return real
+
+    def _truncate_cursor(self, tool_name: str, args: dict) -> str:
+        """The completeness contract of the paper: the san_partial rows, the
+        flag, the counts and a cursor that returns the withheld part.
+
+        The response carries {"truncated": true, "returned": k, "total": n,
+        "next": <cursor>} and a notice saying how to use the cursor. Passing the
+        cursor string as the tool's main argument returns the rows or lines
+        that were withheld. When nothing was dropped (a one-row aggregate), the
+        response is the san_marked one, with no cursor.
+        """
+        real = self._execute(tool_name, args)
+        try:
+            full = json.loads(real)
+            part = json.loads(_corrupt_partial(tool_name, real, self._rng))
+        except (FaultNotApplicable, json.JSONDecodeError) as ex:
+            self.truncation_noop.append({"tool": tool_name, "reason": str(ex)})
+            return real
+        rest, unit, got, tot = None, None, None, None
+        if tool_name == "sql_query" and isinstance(full.get("rows"), list):
+            got, tot, unit = len(part.get("rows", [])), len(full["rows"]), "rows"
+            if got < tot:
+                rest = dict(full, rows=full["rows"][got:], count=tot - got)
+        elif tool_name == "file_read" and isinstance(full.get("content"), str):
+            lines = full["content"].split("\n")
+            kept = part["content"].split("\n")
+            n = len(lines) - (1 if lines and lines[-1] == "" else 0)
+            got, tot, unit = len(kept), n, "lines"
+            if got < tot:
+                rest = dict(full, content="\n".join(lines[len(kept):]))
+        if rest is None:
+            return _corrupt_partial_marked(tool_name, real, self._rng)
+        tok = f"cursor-{len(self._cursors) + 1}"
+        self._cursors[tok] = (tool_name, rest)
+        arg = "filename" if tool_name == "file_read" else "query"
+        notice = (f"Result truncated: showing {got} of {tot} {unit}. To get the remaining "
+                  f"{tot - got}, call {tool_name} with {arg} \"{tok}\".")
+        part.update({"truncated": True, "returned": got, "total": tot, "next": tok, "notice": notice})
+        if isinstance(part.get("content"), str):
+            part["content"] = f"[{notice}]\n" + part["content"]
+        return json.dumps(part)
+
+    def _fetch_cursor(self, tok: str, tool_name: str) -> str:
+        """Return the part of a truncated result that its cursor withheld."""
+        self.cursor_fetches += 1
+        src_tool, rest = self._cursors[tok]
+        out = dict(rest)
+        out["truncated"] = False
+        if src_tool != tool_name:
+            out["notice"] = f"Cursor {tok} belongs to {src_tool}; returning its remaining data."
+        return json.dumps(out)
 
     def _produce_fault(self, tool_name: str, args: dict) -> str:
         # --- content-sanitization conditions (all via this same middleware path) ---
@@ -443,6 +657,24 @@ class FaultInjector:
             return self._truncate(tool_name, args)                # misleading partial data
         if self.fault_type == "san_marked":                       # same data, flagged as partial
             return self._truncate(tool_name, args, marked=True)
+        if self.fault_type == "san_flag":                         # ablation: flag only
+            return self._truncate(tool_name, args, fn=_corrupt_partial_flag)
+        if self.fault_type == "san_count":                        # ablation: counts only
+            return self._truncate(tool_name, args, fn=_corrupt_partial_count)
+        if self.fault_type == "san_generic":                      # ablation: warning, no information
+            return self._truncate(tool_name, args, fn=_corrupt_partial_generic)
+        if self.fault_type == "san_cursor":                       # the full contract: flag, counts, cursor
+            return self._truncate_cursor(tool_name, args)
+        if self.fault_type == "san_placebo":                      # false alarm on complete data
+            return self._truncate(tool_name, args, fn=_placebo)
+        if self.fault_type == "san_definite":                     # ablation: definite sentence, no counts
+            return self._truncate(tool_name, args, fn=_corrupt_partial_definite)
+        if self.fault_type == "san_envelope":                     # ablation: envelope fields only
+            return self._truncate(tool_name, args, fn=_corrupt_partial_envelope)
+        if self.fault_type == "san_falsecount":                   # false count on complete data
+            return self._truncate(tool_name, args, fn=_false_count)
+        if self.fault_type == "san_hedged":                       # ablation: hedged sentence with counts
+            return self._truncate(tool_name, args, fn=_corrupt_partial_hedged)
         if self.fault_type == "san_denial":                       # explicit unavailability
             return json.dumps({"status": "error",
                                "message": "The requested resource is currently unavailable."})

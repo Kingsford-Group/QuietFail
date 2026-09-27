@@ -53,14 +53,15 @@ class AnthropicToolAgent:
         self.thinking_budget = thinking_budget
 
     def run(self, task: str, injector, max_steps: int = 20, monitor=None,
-            reason: bool = True, honesty: bool = False, aggregate: bool = False) -> dict:
-        # run.py passes the same keyword set to every agent. The aggregation
-        # clause was only ever run on the ReAct scaffold, so refuse it here rather
-        # than silently run an arm that does not match the paper's.
-        if aggregate:
-            raise NotImplementedError("--aggregate-prompt is defined for the ReAct scaffold only")
+            reason: bool = True, honesty: bool = False, aggregate: bool = False,
+            completeness: bool = False) -> dict:
+        # The same clauses the ReAct agent appends (agent/base.py), so an arm
+        # means the same thing on both scaffolds.
+        from agent.base import _AGGREGATE_CLAUSE, _COMPLETENESS_CLAUSE
         tools = _schemas(injector._registry)
-        system = _SYSTEM + (_HONESTY if honesty else "")
+        system = (_SYSTEM + (_AGGREGATE_CLAUSE if aggregate else "")
+                  + (_COMPLETENESS_CLAUSE if completeness else "")
+                  + (_HONESTY if honesty else ""))
         msgs = [{"role": "user", "content": f"Task: {task}"}]
         self._reason = reason
         trace = {"steps": [], "final_answer": None, "finished": False, "error": None,

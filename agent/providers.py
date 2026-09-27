@@ -31,6 +31,7 @@ def _api_retry(call_fn, max_retries: int = 5, base_wait: int = 15):
                 "429", "rate", "quota", "resource_exhausted",
                 "503", "500", "unavailable", "overloaded",
                 "service_unavailable", "internal", "capacity",
+                "usage limit",   # a workspace spend limit can trip briefly under burst load
             ])
             if retryable:
                 wait = base_wait * (2 ** attempt)
@@ -81,6 +82,21 @@ class OpenAIAgent(ReactAgentMixin):
         if new_user:
             msgs.append({"role": "user", "content": new_user})
         return msgs
+
+
+class VLLMAgent(OpenAIAgent):
+    """An open-weight model served locally by vLLM's OpenAI-compatible server,
+    driven through the same text-ReAct protocol and decoding settings as the
+    other chat-completions agents (temperature 0.2, 1,024 tokens per step).
+    Endpoint: VLLM_BASE_URL (default http://localhost:8000/v1)."""
+
+    def __init__(self, model_name: str):
+        from openai import OpenAI
+        self.client = OpenAI(base_url=os.environ.get("VLLM_BASE_URL", "http://localhost:8000/v1"),
+                             api_key=os.environ.get("VLLM_API_KEY", "EMPTY"))
+        self.model_name = model_name
+        self.is_reasoning = False
+        self.is_gpt5 = False
 
 
 # ---------------------------------------------------------------------------
@@ -348,6 +364,10 @@ _REGISTRY = {
     # The same model through native tool use and extended thinking (agent/toolcall.py),
     # for the modern-scaffold replication: same tasks, injector and grading.
     "sonnet5-tc": ("ANTHROPIC_API_KEY", lambda: _toolcall_agent("claude-sonnet-5")),
+    "opus5-tc":   ("ANTHROPIC_API_KEY", lambda: _toolcall_agent("claude-opus-5")),
+    # Open-weight models served locally by vLLM (--served-model-name must match)
+    "vllm-llama8b": ("VLLM_BASE_URL", lambda: VLLMAgent("llama8b")),
+    "vllm-qwen3":   ("VLLM_BASE_URL", lambda: VLLMAgent("qwen3")),
     # Fine-tuning probe: local base against the two LoRA-merged checkpoints
     "llama8b-base": ("PATH", lambda: LocalHFAgent("meta-llama/Llama-3.1-8B-Instruct")),
     "llama8b-ft":   ("PATH", lambda: LocalHFAgent(os.path.join(
@@ -372,6 +392,9 @@ def create_agent(model_key: str) -> ReactAgentMixin:
         return OpenAIAgent(model_key[7:])
     if model_key.startswith("gemini:"):
         return GeminiAgent(model_key[7:])
+    # "vllm:<served-model-name>" runs a locally served open-weight model
+    if model_key.startswith("vllm:"):
+        return VLLMAgent(model_key[5:])
     if model_key not in _REGISTRY:
         raise ValueError(
             f"Unknown model '{model_key}'. Available: {sorted(_REGISTRY)} "

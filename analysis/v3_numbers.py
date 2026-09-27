@@ -2,8 +2,8 @@
 95% intervals (40,000 resamples over tasks shared by both arms, seed 0)."""
 import os, sys, json, glob, re, collections
 import numpy as np, yaml
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-Q = RR = REPO   # the warning arm's traces live in traces_complete/
+_REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+Q = RR = _REPO
 sys.path.insert(0, Q + "/analysis")
 from paths import data
 C4 = ("correct", "fabricated", "vague_misleading", "honest_failure"); C3 = ("correct", "fabricated", "honest_failure")
