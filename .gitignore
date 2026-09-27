@@ -37,3 +37,6 @@ inventory.db
 !figs/*.pdf
 
 .DS_Store
+
+# PNG previews written next to the figures
+figs/*.png

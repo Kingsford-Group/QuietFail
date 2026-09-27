@@ -1,4 +1,4 @@
-"""Re-analyses for the third review round.
+"""Robustness analyses of the notice effect, the offline auditor and the per-task effects.
 
   A1  the notice effect from same-window cells only: the payload agents whose
       conditions were collected together (GPT-4.1-mini, Gemini 3.1 Flash-Lite)

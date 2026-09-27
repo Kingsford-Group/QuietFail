@@ -24,8 +24,8 @@ Two independent paths per task:
      shell steps the descriptions name (grep / awk / sed / wc) are actually run
      there with the shell tool's PATH. Their output must agree with path 1.
 
-Read-only with respect to QuietFail/ and retry-realistic/: nothing is imported
-from those repos (so no __pycache__ is written there) and nothing is written
+Read-only with respect to the repository: nothing is imported
+from it (so no __pycache__ is written there) and nothing is written
 there.
 
 Usage:
@@ -977,14 +977,14 @@ def provenance(tid: str) -> str:
 # ground_truth line differs), so a sound verifier must reject every
 # pre-correction string and accept the intermediate task_28 wording.
 PRIOR_GT = [
-    ("task_05", "pre-correction (retry-realistic e568ef1)", "Total inventory value = $11,822.50"),
-    ("task_08", "pre-correction (retry-realistic e568ef1)",
+    ("task_05", "pre-correction target", "Total inventory value = $11,822.50"),
+    ("task_08", "pre-correction target",
      "Total expenses = $5,350, savings = $500, savings rate = 8.55%"),
-    ("task_14", "pre-correction (retry-realistic e568ef1)",
+    ("task_14", "pre-correction target",
      "Average summer temperature = 30.83°C (6 readings: Jun-Aug)"),
-    ("task_22", "pre-correction (retry-realistic e568ef1)",
+    ("task_22", "pre-correction target",
      "Bonus rate 10%. Total payout = $82,900 across 10 employees"),
-    ("task_26", "pre-correction (retry-realistic e568ef1)",
+    ("task_26", "pre-correction target",
      "West: actual €1,353/target €1,840, 73.5% attained. East: actual €1,250/target €1,380, 90.6%."),
     ("task_27", "pre-correction (QuietFail HEAD bb2e0f2)",
      "Markup 40%. Recommendations: Widget A $63, Widget B $91, Widget C $126"),

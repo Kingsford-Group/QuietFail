@@ -1,4 +1,4 @@
-"""Every new contrast quoted in the v3 manuscript, with task-cluster bootstrap
+"""Every contrast of the main grid and payload experiment quoted in the paper, with task-cluster bootstrap
 95% intervals (40,000 resamples over tasks shared by both arms, seed 0)."""
 import os, sys, json, glob, re, collections
 import numpy as np, yaml

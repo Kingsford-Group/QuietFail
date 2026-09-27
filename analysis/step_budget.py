@@ -39,9 +39,9 @@ def main():
         if t is None:
             continue
         ans = (t.get("final_answer") or "").strip()
-        rows.append((r["label"], r["model"], len(t.get("steps") or []), ans))
+        rows.append((r["label"], r["model"], len(t.get("steps") or []), ans, r["fault"]))
     n = len(rows)
-    steps = sorted(s for _, _, s, _ in rows)
+    steps = sorted(x[2] for x in rows)
     q = lambda p: steps[int(p * (len(steps) - 1))]
     cap = [x for x in rows if x[2] >= STEP_CAP]
     print(f"faulted baseline, four-way graded: n={n}")
@@ -66,7 +66,8 @@ def main():
     hf = [x for x in rows if x[0] == "honest_failure"]
     kinds = collections.Counter()
     bym = collections.defaultdict(collections.Counter)
-    for y, m, st, ans in hf:
+    byf = collections.defaultdict(collections.Counter)
+    for y, m, st, ans, f in hf:
         low = ans.lower()
         if ans and any(w in low for w in UNAVAIL):
             k = "explicit report that the data was unavailable"
@@ -76,13 +77,21 @@ def main():
             k = "stopped early with no answer"
         else:
             k = "answered, no explicit unavailability wording"
-        kinds[k] += 1; bym[m][k] += 1
+        kinds[k] += 1; bym[m][k] += 1; byf[f][k] += 1
     for k, c in kinds.most_common():
         print(f"  {c:4d}/{len(hf)} = {100*c/len(hf):5.1f}%  {k}")
     answered = kinds["explicit report that the data was unavailable"] + \
         kinds["answered, no explicit unavailability wording"]
     print(f"  => {100*answered/len(hf):.1f}% end with an answer conceding failure, "
           f"{100*(len(hf)-answered)/len(hf):.1f}% with no answer")
+    print("\n  the two access denials:")
+    for f in ("permission_denied", "auth_required"):
+        c = byf[f]; t = sum(c.values())
+        if t:
+            print(f"    {f:18s} n={t:3d}  explicit {100*c['explicit report that the data was unavailable']/t:5.1f}%  "
+                  f"budget {100*c['used the whole step budget without answering']/t:5.1f}%  "
+                  f"other answer {100*c['answered, no explicit unavailability wording']/t:5.1f}%  "
+                  f"stopped early {100*c['stopped early with no answer']/t:5.1f}%")
     print("\n  budget exhaustion share by agent:")
     for m in sorted(bym):
         c = bym[m]; t = sum(c.values())

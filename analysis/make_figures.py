@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Regenerate every figure in the paper from the classified results files.
+"""Regenerate the outcome-by-fault and capability figures from the classified results files.
 
 Model-set agnostic: figures adapt to whatever models appear in the results, and
 arm-vs-baseline figures match the baseline to the arm's model set (a
 baseline-only reference model must not shift the baseline point).
 
-Writes the three figures the paper uses: figs/fig_sanitize.pdf (Figure 2),
-figs/fig_fabrication_by_fault.pdf and figs/fig_capability_scaling.pdf (appendix).
+Writes figs/fig_fabrication_by_fault.pdf (Figure 4) and
+figs/fig_capability_scaling.pdf (Figure 5), and figs/fig_sanitize.pdf, a pooled
+view of the payload experiment that the paper no longer shows (Figure 2 comes
+from fig_payload_agents.py, Figure 6 from fig_h2h_agents.py).
 
 All three share one type and color scheme (see "house style" below) and are
 written at the exact width they are printed at, so the point sizes set here are
@@ -71,7 +73,7 @@ C4 = {"correct": "#009E73", "fabricated": "#D55E00",
       "vague_misleading": "#E69F00", "honest_failure": "#999999"}
 # identity palette, for charts whose series are things rather than outcomes
 SERIES = ["#0072B2", "#CC79A7", "#D55E00"]
-NICE = {"correct": "correct", "fabricated": "fabricated",
+NICE = {"correct": "correct", "fabricated": "confident wrong answer",
         "vague_misleading": "vague", "honest_failure": "honest failure"}
 
 
@@ -245,7 +247,7 @@ def fig_sanitize():
         ax.set_yticks(y); ax.set_yticklabels([c[1] for c in conds])
         ax.invert_yaxis()
         ax.set_xlim(0, max(f + e for f, e in zip(fabs, errs[1])) + 7)
-        ax.set_xlabel("% fabricated")
+        ax.set_xlabel("% confident wrong answers")
         _finish(ax, grid_axis="x")
         _save(fig, name, 0.44 * TEXT_W)
         print(f"  {name}  ({len(keep)} {what} tasks, {ns[0]} runs per condition, four-way)")
@@ -280,7 +282,7 @@ def fig_capability(base, v4, self_, nc):
     for name, A, Bb, lab, color, marker in (
             ("monitor $\\Delta$correct", "V", "B", "correct", SERIES[0], "o"),
             ("strong $-$ self $\\Delta$correct", "V", "S", "correct", SERIES[1], "s"),
-            ("no-CoT $\\Delta$fabricated", "N", "B", "fabricated", SERIES[2], "^")):
+            ("no-CoT $\\Delta$confident wrong", "N", "B", "fabricated", SERIES[2], "^")):
         vals, errs = [], []
         for m in models:
             d, e = diff_ci(raw[A][m], raw[Bb][m], lab)

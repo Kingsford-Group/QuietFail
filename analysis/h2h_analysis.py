@@ -3,7 +3,7 @@ seeds, scaffold and judge, crossing the completeness notice with its ablations,
 a placebo, the agent-side warning, blocked recovery and an in-loop completeness
 monitor. Also the frontier arms (Sonnet 5 at eight seeds, Opus 5).
 
-Usage: python h2h_analysis.py   (reads results_*_4way.json in the working repo)
+Usage: python h2h_analysis.py   (reads results/results_*_4way.json)
 """
 import os, sys, json, glob, collections
 _REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

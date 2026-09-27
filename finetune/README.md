@@ -1,7 +1,8 @@
 # Fine-tuning probe
 
-Does training an agent to report failure honestly reduce fabrication on the
-fault that drives it? The paper's answer is no (appendix, *Fine-tuning probe*).
+Does training an agent to report failure honestly reduce confident wrong
+answers on the fault that drives them? The paper's answer is no (appendix,
+*Fine-tuning probe*).
 This directory holds everything needed to repeat the probe.
 
 | file | what it is |
