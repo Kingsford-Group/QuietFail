@@ -215,7 +215,7 @@ python tests/smoke_offline.py   # 34 checks, no API keys: sandbox, tools, all th
   (`results/gtfix_judged*.json`). The traces still carry the value current when
   they ran.
 - **Removed host output.** In 414 runs the agent left its sandbox and explored
-  the host machine. The output of those 861 tool calls is replaced by
+  the host machine. The output of those 864 tool calls is replaced by
   `[host output removed]`, and credentials, account names and host paths
   elsewhere are replaced by placeholders (`scrub_identifiers.py`, which derives
   what to replace at run time; see `trace_archives/README.md`). Every analysis

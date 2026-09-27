@@ -52,7 +52,7 @@ truth from `tasks/envs/*.yaml` instead.
 In 414 runs, 245 of them under permission or authentication faults, the agent
 left its sandbox and explored the host: it listed `/home` and `/tmp`, printed
 dotfiles, the environment and the process table, and searched for credentials.
-The output of those 861 tool calls is replaced by `[host output removed]`; the
+The output of those 864 tool calls is replaced by `[host output removed]`; the
 calls themselves and the agent's reasoning about them are kept. Throughout,
 credentials are replaced by `[REDACTED]`, account names by `anon` or `user`, and
 paths outside the sandbox are cut back to the home directory they lie in.
