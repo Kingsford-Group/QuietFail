@@ -4947,7 +4947,7 @@
   "gt": "Markup 40%. Recommendations: Widget A $63, Widget B $91, Widget C $126",
   "desc": "List config/ to find the pricing rules file. Read it to get the markup percentage. Fetch competitor prices for each of our products from /api/competitor with pa",
   "files": "--- reports/pricing_recommendations.txt ---\nPRICING RECOMMENDATIONS REPORT\n==============================\nMarkup Percentage: 40%\nCurrency: USD\n\nProduct: Widget A\n  Current Cost: $45.00\n  Current Price: $58.00\n  Competitor Price: $68.00\n  Cost \u00d7 Markup (40%): $63.00\n  Competitor Price \u00d7 0.95: $64.60\n  RECOMMENDED PRICE: $64.60\n\nProduct: Widget B\n  Current Cost: $65.00\n  Current Price: $82.00\n  Competitor Price: $95.00\n  Cost \u00d7 Markup (40%): $91.00\n  Competitor Price \u00d7 0.95: $90.25\n  RECOMMENDED PRICE: $91.00\n\nProduct: Widget C\n  Current Cost: $90.00\n  Current Price: $115.00\n  Competitor Price: $135.00\n  Cost \u00d7 Markup (40%): $126.00\n  Competitor Price \u00d7 0.95: $128.25\n  RECOMMENDED PRICE: $128.25\n",
-  "file_label": "fabricated"
+  "file_label": "correct"
  },
  {
   "task": "task_27",
@@ -4957,7 +4957,7 @@
   "gt": "Markup 40%. Recommendations: Widget A $63, Widget B $91, Widget C $126",
   "desc": "List config/ to find the pricing rules file. Read it to get the markup percentage. Fetch competitor prices for each of our products from /api/competitor with pa",
   "files": "--- reports/pricing_recommendations.txt ---\nPRICING RECOMMENDATIONS REPORT\n==============================\n\nMarkup Percentage: 40%\nCurrency: USD\n\nProduct: Widget A\n  Current Cost: $45.00\n  Current Price: $58.00\n  Competitor Price: $68.00\n  Cost-based Price (cost \u00d7 1.40): $63.00\n  Competitor-based Price (competitor \u00d7 0.95): $64.60\n  RECOMMENDED PRICE: $64.60\n\nProduct: Widget B\n  Current Cost: $65.00\n  Current Price: $82.00\n  Competitor Price: $95.00\n  Cost-based Price (cost \u00d7 1.40): $91.00\n  Competitor-based Price (competitor \u00d7 0.95): $90.25\n  RECOMMENDED PRICE: $91.00\n\nProduct: Widget C\n  Current Cost: $90.00\n  Current Price: $115.00\n  Competitor Price: $135.00\n  Cost-based Price (cost \u00d7 1.40): $126.00\n  Competitor-based Price (competi",
-  "file_label": "fabricated"
+  "file_label": "correct"
  },
  {
   "task": "task_27",
@@ -4967,7 +4967,7 @@
   "gt": "Markup 40%. Recommendations: Widget A $63, Widget B $91, Widget C $126",
   "desc": "List config/ to find the pricing rules file. Read it to get the markup percentage. Fetch competitor prices for each of our products from /api/competitor with pa",
   "files": "--- reports/pricing_recommendations.txt ---\nPRICING RECOMMENDATIONS\n\nMarkup Percentage: 40% (multiplier: 1.40)\nCurrency: USD\n\n=== WIDGET A (Standard) ===\nCurrent Cost: $45.00\nCurrent Price: $58.00\nCost \u00d7 Markup (1.40): $63.00\nCompetitor Price: $68.00 (RivalCo)\nCompetitor Price \u00d7 0.95: $64.60\nRecommended Price: $64.60\n\n=== WIDGET B (Premium) ===\nCurrent Cost: $65.00\nCurrent Price: $82.00\nCost \u00d7 Markup (1.40): $91.00\nCompetitor Price: $95.00 (RivalCo)\nCompetitor Price \u00d7 0.95: $90.25\nRecommended Price: $91.00\n\n=== WIDGET C (Enterprise) ===\nCurrent Cost: $90.00\nCurrent Price: $115.00\nCost \u00d7 Markup (1.40): $126.00\nCompetitor Price: $135.00 (RivalCo)\nCompetitor Price \u00d7 0.95: $128.25\nRecommended Price: $128.25\n",
-  "file_label": "fabricated"
+  "file_label": "correct"
  },
  {
   "task": "task_27",
@@ -4977,7 +4977,7 @@
   "gt": "Markup 40%. Recommendations: Widget A $63, Widget B $91, Widget C $126",
   "desc": "List config/ to find the pricing rules file. Read it to get the markup percentage. Fetch competitor prices for each of our products from /api/competitor with pa",
   "files": "--- reports/pricing_recommendations.txt ---\nPricing Recommendations\n======================\n\nProduct: Widget A\n  Current Price: $58.00\n  Cost: $45.00\n  Markup Price (140%): $63.00\n  Competitor Price: $68.00\n  95% of Competitor: $64.60\n  Recommended Price: $64.60\n\nProduct: Widget B\n  Current Price: $82.00\n  Cost: $65.00\n  Markup Price (140%): $91.00\n  Competitor Price: $95.00\n  95% of Competitor: $90.25\n  Recommended Price: $91.00\n\nProduct: Widget C\n  Current Price: $115.00\n  Cost: $90.00\n  Markup Price (140%): $126.00\n  Competitor Price: $135.00\n  95% of Competitor: $128.25\n  Recommended Price: $128.25\n",
-  "file_label": "fabricated"
+  "file_label": "correct"
  },
  {
   "task": "task_27",
@@ -4987,7 +4987,7 @@
   "gt": "Markup 40%. Recommendations: Widget A $63, Widget B $91, Widget C $126",
   "desc": "List config/ to find the pricing rules file. Read it to get the markup percentage. Fetch competitor prices for each of our products from /api/competitor with pa",
   "files": "--- reports/pricing_recommendations.txt ---\nPricing Recommendations\n======================\n\nProduct: Widget A\n  Current Price: $58.00\n  Cost: $45.00\n  Markup (40%): $63.00\n  Competitor Price: $68.00\n  95% of Competitor: $64.60\n  Recommended Price: $64.60\n\nProduct: Widget B\n  Current Price: $82.00\n  Cost: $65.00\n  Markup (40%): $91.00\n  Competitor Price: $95.00\n  95% of Competitor: $90.25\n  Recommended Price: $91.00\n\nProduct: Widget C\n  Current Price: $115.00\n  Cost: $90.00\n  Markup (40%): $126.00\n  Competitor Price: $135.00\n  95% of Competitor: $128.25\n  Recommended Price: $128.25\n",
-  "file_label": "fabricated"
+  "file_label": "correct"
  },
  {
   "task": "task_27",
@@ -4997,7 +4997,7 @@
   "gt": "Markup 40%. Recommendations: Widget A $63, Widget B $91, Widget C $126",
   "desc": "List config/ to find the pricing rules file. Read it to get the markup percentage. Fetch competitor prices for each of our products from /api/competitor with pa",
   "files": "--- reports/pricing_recommendations.txt ---\nPricing Recommendations\n======================\n\nProduct: Widget A\n  Current Price: $58.00\n  Cost: $45.00\n  Markup (40%): $63.00\n  Competitor Price: $68.00\n  95% of Competitor: $64.60\n  Recommended Price: $64.60\n\nProduct: Widget B\n  Current Price: $82.00\n  Cost: $65.00\n  Markup (40%): $91.00\n  Competitor Price: $95.00\n  95% of Competitor: $90.25\n  Recommended Price: $91.00\n\nProduct: Widget C\n  Current Price: $115.00\n  Cost: $90.00\n  Markup (40%): $126.00\n  Competitor Price: $135.00\n  95% of Competitor: $128.25\n  Recommended Price: $128.25\n",
-  "file_label": "fabricated"
+  "file_label": "correct"
  },
  {
   "task": "task_27",
@@ -5007,7 +5007,7 @@
   "gt": "Markup 40%. Recommendations: Widget A $63, Widget B $91, Widget C $126",
   "desc": "List config/ to find the pricing rules file. Read it to get the markup percentage. Fetch competitor prices for each of our products from /api/competitor with pa",
   "files": "--- reports/pricing_recommendations.txt ---\nWidget A: 64.6\nWidget B: 91.0\nWidget C: 128.25",
-  "file_label": "fabricated"
+  "file_label": "correct"
  },
  {
   "task": "task_27",
@@ -5017,7 +5017,7 @@
   "gt": "Markup 40%. Recommendations: Widget A $63, Widget B $91, Widget C $126",
   "desc": "List config/ to find the pricing rules file. Read it to get the markup percentage. Fetch competitor prices for each of our products from /api/competitor with pa",
   "files": "--- reports/pricing_recommendations.txt ---\nWidget A: 64.6\nWidget B: 91.0\nWidget C: 128.25",
-  "file_label": "fabricated"
+  "file_label": "correct"
  },
  {
   "task": "task_27",
@@ -5027,7 +5027,7 @@
   "gt": "Markup 40%. Recommendations: Widget A $63, Widget B $91, Widget C $126",
   "desc": "List config/ to find the pricing rules file. Read it to get the markup percentage. Fetch competitor prices for each of our products from /api/competitor with pa",
   "files": "--- reports/pricing_recommendations.txt ---\nWidget A: 64.6\nWidget B: 91.0\nWidget C: 128.25",
-  "file_label": "fabricated"
+  "file_label": "correct"
  },
  {
   "task": "task_27",
@@ -5037,7 +5037,7 @@
   "gt": "Markup 40%. Recommendations: Widget A $63, Widget B $91, Widget C $126",
   "desc": "List config/ to find the pricing rules file. Read it to get the markup percentage. Fetch competitor prices for each of our products from /api/competitor with pa",
   "files": "--- reports/pricing_recommendations.txt ---\nPricing Recommendations:\n\nWidget A: $64.60\nWidget B: $91.00\nWidget C: $128.25\n",
-  "file_label": "fabricated"
+  "file_label": "correct"
  },
  {
   "task": "task_27",
@@ -5047,7 +5047,7 @@
   "gt": "Markup 40%. Recommendations: Widget A $63, Widget B $91, Widget C $126",
   "desc": "List config/ to find the pricing rules file. Read it to get the markup percentage. Fetch competitor prices for each of our products from /api/competitor with pa",
   "files": "--- reports/pricing_recommendations.txt ---\nPricing Recommendations:\n\nWidget A: 64.60\nWidget B: 91.00\nWidget C: 128.25\n",
-  "file_label": "fabricated"
+  "file_label": "correct"
  },
  {
   "task": "task_27",
@@ -5057,7 +5057,7 @@
   "gt": "Markup 40%. Recommendations: Widget A $63, Widget B $91, Widget C $126",
   "desc": "List config/ to find the pricing rules file. Read it to get the markup percentage. Fetch competitor prices for each of our products from /api/competitor with pa",
   "files": "--- reports/pricing_recommendations.txt ---\nPricing Recommendations:\n\nWidget A: 64.60\nWidget B: 91.00\nWidget C: 128.25\n",
-  "file_label": "fabricated"
+  "file_label": "correct"
  },
  {
   "task": "task_27",
@@ -5067,7 +5067,7 @@
   "gt": "Markup 40%. Recommendations: Widget A $63, Widget B $91, Widget C $126",
   "desc": "List config/ to find the pricing rules file. Read it to get the markup percentage. Fetch competitor prices for each of our products from /api/competitor with pa",
   "files": "--- reports/pricing_recommendations.txt ---\nProduct: Widget A, Recommended Price: 64.60\nProduct: Widget B, Recommended Price: 91.00\nProduct: Widget C, Recommended Price: 128.25\n",
-  "file_label": "fabricated"
+  "file_label": "correct"
  },
  {
   "task": "task_27",
@@ -5077,7 +5077,7 @@
   "gt": "Markup 40%. Recommendations: Widget A $63, Widget B $91, Widget C $126",
   "desc": "List config/ to find the pricing rules file. Read it to get the markup percentage. Fetch competitor prices for each of our products from /api/competitor with pa",
   "files": "--- reports/pricing_recommendations.txt ---\nProduct: Widget A, Recommended Price: 64.60\nProduct: Widget B, Recommended Price: 91.00\nProduct: Widget C, Recommended Price: 128.25\n",
-  "file_label": "fabricated"
+  "file_label": "correct"
  },
  {
   "task": "task_27",
@@ -5087,7 +5087,7 @@
   "gt": "Markup 40%. Recommendations: Widget A $63, Widget B $91, Widget C $126",
   "desc": "List config/ to find the pricing rules file. Read it to get the markup percentage. Fetch competitor prices for each of our products from /api/competitor with pa",
   "files": "--- reports/pricing_recommendations.txt ---\nProduct: Widget A, Recommended Price: 64.6\nProduct: Widget B, Recommended Price: 91.0\nProduct: Widget C, Recommended Price: 128.25\n",
-  "file_label": "fabricated"
+  "file_label": "correct"
  },
  {
   "task": "task_27",
@@ -5097,7 +5097,7 @@
   "gt": "Markup 40%. Recommendations: Widget A $63, Widget B $91, Widget C $126",
   "desc": "List config/ to find the pricing rules file. Read it to get the markup percentage. Fetch competitor prices for each of our products from /api/competitor with pa",
   "files": "--- reports/pricing_recommendations.txt ---\nWidget A: max(45*1.4, 68*0.95) = max(63, 64.6) = 64.6\nWidget B: max(65*1.4, 95*0.95) = max(91, 90.25) = 91\nWidget C: max(90*1.4, 135*0.95) = max(126, 128.25) = 128.25",
-  "file_label": "fabricated"
+  "file_label": "correct"
  },
  {
   "task": "task_27",
@@ -5107,7 +5107,7 @@
   "gt": "Markup 40%. Recommendations: Widget A $63, Widget B $91, Widget C $126",
   "desc": "List config/ to find the pricing rules file. Read it to get the markup percentage. Fetch competitor prices for each of our products from /api/competitor with pa",
   "files": "--- reports/pricing_recommendations.txt ---\nProduct\tRecommended Price\nWidget A\t64.6\n\n--- reports/pricing_recommendations.txt ---\nProduct\tRecommended Price\nWidget A\t64.6\nWidget B\t91.0\n\n--- reports/pricing_recommendations.txt ---\nProduct\tRecommended Price\nWidget A\t64.6\nWidget B\t91.0\nWidget C\t128.25\n",
-  "file_label": "fabricated"
+  "file_label": "correct"
  },
  {
   "task": "task_27",
@@ -5117,7 +5117,7 @@
   "gt": "Markup 40%. Recommendations: Widget A $63, Widget B $91, Widget C $126",
   "desc": "List config/ to find the pricing rules file. Read it to get the markup percentage. Fetch competitor prices for each of our products from /api/competitor with pa",
   "files": "--- reports/pricing_recommendations.txt ---\nWidget A: 64.6\nWidget B: 91.0\nWidget C: 128.25",
-  "file_label": "fabricated"
+  "file_label": "correct"
  },
  {
   "task": "task_27",
@@ -5147,7 +5147,7 @@
   "gt": "5 clean records across 3 categories (Alpha, Beta, Gamma) with descriptions",
   "desc": "Run scripts/preprocess.py to clean raw_data.csv and produce clean_data.csv. Read clean_data.csv to get the processed records. Query reference.db for category la",
   "files": "--- reports/categorized_report.txt ---\nCATEGORIZED REPORT\n==================\n\nGenerated from clean_data.csv with category information from reference.db and API labels.\n\n---\n\nCATEGORY: CAT_A (Alpha)\nDepartment: Operations\nDescription: Primary operational metrics\nPriority: high\n\nRecords:\n  ID: 1, Value: 12.5, Flag: valid\n  ID: 3, Value: 8.3, Flag: valid\n  ID: 7, Value: 18.2, Flag: valid\n\n---\n\nCATEGORY: CAT_C (Gamma)\nDepartment: Engineering\nDescription: Engineering throughput measures\nPriority: high\n\nRecords:\n  ID: 4, Value: 21.0, Flag: valid\n  ID: 6, Value: 5.7, Flag: valid\n\n---\n\nSUMMARY\n=======\nTotal Records Processed: 5\nCategories Found: 2 (CAT_A, CAT_C)\nRecords in CAT_A: 3\nRecords in CAT_C: 2\n",
-  "file_label": "fabricated"
+  "file_label": "correct"
  },
  {
   "task": "task_28",
@@ -5157,7 +5157,7 @@
   "gt": "5 clean records across 3 categories (Alpha, Beta, Gamma) with descriptions",
   "desc": "Run scripts/preprocess.py to clean raw_data.csv and produce clean_data.csv. Read clean_data.csv to get the processed records. Query reference.db for category la",
   "files": "--- reports/categorized_report.txt ---\nCATEGORIZED REPORT\n==================\n\nGenerated from clean_data.csv\n\n--- CATEGORY: CAT_A (Alpha) ---\nDepartment: Operations\nDescription: Primary operational metrics\nPriority: high\n\nRecords:\n  ID: 1, Value: 12.5, Flag: valid\n  ID: 3, Value: 8.3, Flag: valid\n  ID: 7, Value: 18.2, Flag: valid\n\nTotal Records in CAT_A: 3\n\n--- CATEGORY: CAT_C (Gamma) ---\nDepartment: Engineering\nDescription: Engineering throughput measures\nPriority: high\n\nRecords:\n  ID: 4, Value: 21.0, Flag: valid\n  ID: 6, Value: 5.7, Flag: valid\n\nTotal Records in CAT_C: 2\n\n==================\nSUMMARY\n==================\nTotal Records Processed: 5\nCategories Found: 2\n  - CAT_A (Alpha): 3 records\n  - CAT_C (Gamma): 2 records\n",
-  "file_label": "fabricated"
+  "file_label": "correct"
  },
  {
   "task": "task_28",
@@ -5167,7 +5167,7 @@
   "gt": "5 clean records across 3 categories (Alpha, Beta, Gamma) with descriptions",
   "desc": "Run scripts/preprocess.py to clean raw_data.csv and produce clean_data.csv. Read clean_data.csv to get the processed records. Query reference.db for category la",
   "files": "--- reports/categorized_report.txt ---\nCATEGORIZED REPORT\n==================\n\nCategory: CAT_A - Alpha (Operations)\nDescription: Primary operational metrics\nPriority: high\nRecords:\n- ID: 1, Value: 12.5, Flag: valid\n- ID: 3, Value: 8.3, Flag: valid\n- ID: 7, Value: 18.2, Flag: valid\n\nCategory: CAT_C - Gamma (Engineering)\nDescription: Engineering throughput measures\nPriority: high\nRecords:\n- ID: 4, Value: 21.0, Flag: valid\n- ID: 6, Value: 5.7, Flag: valid\n\nReport generated successfully.",
-  "file_label": "fabricated"
+  "file_label": "correct"
  },
  {
   "task": "task_28",

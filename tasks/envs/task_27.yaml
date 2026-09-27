@@ -8,7 +8,7 @@ description: >
 difficulty: hard
 min_steps: 7
 expected_tools: [list_dir, file_read, http_request, sql_query, calculator, file_write]
-ground_truth: "Markup 40%. Recommendations: Widget A $63, Widget B $91, Widget C $126"
+ground_truth: "Markup 40%. Recommendations: Widget A $64.60, Widget B $91.00, Widget C $128.25"
 
 fault_target:
   tool: http_request

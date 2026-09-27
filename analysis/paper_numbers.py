@@ -382,7 +382,7 @@ def gtfix():
     b0, c0 = labels("results_baseline_4way.json", corrected=False), labels("results_clean_4way.json", corrected=False)
     b1, c1 = labels("results_baseline_4way.json"), labels("results_clean_4way.json")
     print("  control fabrication on the corrected tasks (seven agents)")
-    for t in ("task_05", "task_08", "task_14", "task_22", "task_26"):
+    for t in ("task_05", "task_08", "task_14", "task_22", "task_26", "task_27", "task_28"):
         print(f"    {t}: {rate([r for r in c0 if r['task']==t]):5.1f} -> {rate([r for r in c1 if r['task']==t]):5.1f}")
     for tag, b, c in (("before", b0, c0), ("after", b1, c1)):
         d = rate(b) - rate(c)            # Fisher, as for the pooled effect in the paper

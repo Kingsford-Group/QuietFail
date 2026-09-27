@@ -2354,8 +2354,9 @@
   "fault": "san_partial",
   "task": "task_27",
   "seed": 3,
-  "label": "correct",
-  "borderline": false
+  "label": "fabricated",
+  "borderline": false,
+  "regraded_from": "correct"
  },
  {
   "model": "deepseek-v4",

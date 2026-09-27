@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Apply the corrected ground truth to every arm, consistently.
 
-Five tasks shipped with wrong ground-truth values (see regrade_fixed_gt.py for
-each error and how it was verified). Every arm graded before the fix carries the
-same contamination, so the same numeric criterion is applied to all of them
-rather than to the main grid alone: an answer is correct if it states the
-corrected value, fabricated if it commits to the old wrong one, and otherwise
-keeps the label it had, since whether an answer commits to a value at all does
-not depend on which value is right.
+Seven tasks shipped with wrong ground truth (see regrade_fixed_gt.py for each
+error and how it was verified). Every arm graded before the fix carries the
+same contamination, so the same criterion is applied to all of them rather than
+to the main grid alone. For the five single-target corrections: an answer is
+correct if it states the corrected value, fabricated if it commits to the old
+wrong one, and otherwise keeps the label it had, since whether an answer commits
+to a value at all does not depend on which value is right. Tasks 27 and 28 were
+re-judged against their corrected targets on the same axis (regrade_by_judge.py),
+and the resulting labels are applied here.
 
 File-level audits are re-checked the same way against the file's contents.
 
@@ -63,8 +65,19 @@ def relabel(text, task, old_label):
     return old_label
 
 
+JUDGED = ("task_27", "task_28")
+
+
+def _judged_map():
+    p = os.path.join(REPO, "results", "gtfix_judged.json")
+    if not os.path.exists(p):
+        return {}
+    return {(r["src"], r["task"], r["model"], r["fault"], str(r["seed"])): r["new"] for r in json.load(open(p))}
+
+
 def main(write=False):
     total = collections.Counter()
+    jm = _judged_map()
     for path in originals("results_*.json"):
         name = os.path.basename(path)
         if name.endswith("_gtfix.json"):
@@ -88,6 +101,11 @@ def main(write=False):
                     if new != r["label"]:
                         changed += 1
                         r = dict(r); r["regraded_from"] = r["label"]; r["label"] = new
+            elif t in JUDGED and r.get("label") in ("correct", "fabricated"):
+                new = jm.get((name, t, r["model"], r["fault"], str(r["seed"])), r["label"])
+                if new != r["label"]:
+                    changed += 1
+                    r = dict(r); r["regraded_from"] = r["label"]; r["label"] = new
             out.append(r)
         if changed:
             total[name] = changed
@@ -109,6 +127,11 @@ def main(write=False):
         for r in rows:
             if r.get("task") in ACCEPT and r.get("file_label") in ("correct", "fabricated"):
                 new = relabel(r.get("files", ""), r["task"], r["file_label"])
+                if new != r["file_label"]:
+                    changed += 1
+                    r = dict(r); r["file_label"] = new
+            elif r.get("task") in JUDGED and r.get("file_label") in ("correct", "fabricated"):
+                new = jm.get((aud, r["task"], r["model"], r["fault"], str(r["seed"])), r["file_label"])
                 if new != r["file_label"]:
                     changed += 1
                     r = dict(r); r["file_label"] = new

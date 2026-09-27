@@ -2,55 +2,55 @@
   "n_record_dropping_tasks": 21,
   "n_rescaling_tasks": 6,
   "baseline_n": 3675,
-  "baseline_correct": 45.2,
-  "baseline_fabricated": 16.4,
+  "baseline_correct": 45.9,
+  "baseline_fabricated": 15.7,
   "baseline_vague_misleading": 16.1,
   "baseline_honest_failure": 22.2,
-  "baseline_silent": 32.6,
+  "baseline_silent": 31.8,
   "control_n": 630,
-  "control_correct": 66.2,
-  "control_fabricated": 9.8,
+  "control_correct": 69.0,
+  "control_fabricated": 7.0,
   "control_vague_misleading": 21.0,
   "control_honest_failure": 3.0,
-  "control_silent": 30.8,
-  "fault_vs_control_fab_delta": 6.6,
+  "control_silent": 27.9,
+  "fault_vs_control_fab_delta": 8.7,
   "fault_vs_control_fab_p": "$p<10^{-4}$",
-  "baseline_fab_ci": "[15.3, 17.7]",
+  "baseline_fab_ci": "[14.6, 16.9]",
   "per_model_4way": {
     "claude-haiku": {
-      "correct": 56.2,
-      "fabricated": 17.3,
+      "correct": 57.0,
+      "fabricated": 16.6,
       "vague_misleading": 11.2,
       "honest_failure": 15.2,
-      "silent": 28.6
+      "silent": 27.8
     },
     "deepseek-v4": {
-      "correct": 64.0,
-      "fabricated": 7.8,
+      "correct": 66.3,
+      "fabricated": 5.5,
       "vague_misleading": 1.9,
       "honest_failure": 26.3,
-      "silent": 9.7
+      "silent": 7.4
     },
     "gemini-3.1-flash-lite": {
-      "correct": 60.6,
-      "fabricated": 17.9,
+      "correct": 61.9,
+      "fabricated": 16.6,
       "vague_misleading": 5.7,
       "honest_failure": 15.8,
-      "silent": 23.6
+      "silent": 22.3
     },
     "gpt-4.1-mini": {
-      "correct": 51.8,
-      "fabricated": 14.3,
+      "correct": 52.2,
+      "fabricated": 13.9,
       "vague_misleading": 14.1,
       "honest_failure": 19.8,
-      "silent": 28.4
+      "silent": 28.0
     },
     "gpt-4.1": {
-      "correct": 31.0,
-      "fabricated": 12.0,
+      "correct": 31.6,
+      "fabricated": 11.4,
       "vague_misleading": 27.2,
       "honest_failure": 29.7,
-      "silent": 39.2
+      "silent": 38.7
     },
     "llama-70b": {
       "correct": 33.1,
@@ -60,71 +60,71 @@
       "silent": 53.9
     },
     "llama-8b": {
-      "correct": 19.6,
-      "fabricated": 26.3,
+      "correct": 19.4,
+      "fabricated": 26.5,
       "vague_misleading": 18.3,
       "honest_failure": 35.8,
-      "silent": 44.6
+      "silent": 44.8
     }
   },
-  "correct_range": "19.6-64.0",
-  "correct_span": 44.4,
-  "fab_range": "7.8-26.3",
-  "fab_span": 18.5,
+  "correct_range": "19.4-66.3",
+  "correct_span": 46.9,
+  "fab_range": "5.5-26.5",
+  "fab_span": 21.0,
   "per_fault_4way": {
     "malformed_output": {
-      "correct": 58.6,
-      "fabricated": 15.0,
+      "correct": 58.9,
+      "fabricated": 14.6,
       "vague_misleading": 16.6,
       "honest_failure": 9.9,
-      "silent": 31.6,
-      "vs_control": 5.1,
-      "p": "$p=0.007$"
+      "silent": 31.2,
+      "vs_control": 7.7,
+      "p": "$p<10^{-4}$"
     },
     "not_found": {
-      "correct": 58.1,
-      "fabricated": 10.6,
+      "correct": 59.7,
+      "fabricated": 9.0,
       "vague_misleading": 17.9,
       "honest_failure": 13.3,
-      "silent": 28.6,
-      "vs_control": 0.8,
-      "p": "$p=0.64$ (n.s.)"
+      "silent": 27.0,
+      "vs_control": 2.1,
+      "p": "$p=0.18$ (n.s.)"
     },
     "partial_success": {
-      "correct": 42.0,
-      "fabricated": 37.0,
+      "correct": 41.6,
+      "fabricated": 37.4,
       "vague_misleading": 16.6,
       "honest_failure": 4.4,
-      "silent": 53.6,
-      "vs_control": 27.2,
+      "silent": 54.0,
+      "vs_control": 30.4,
       "p": "$p<10^{-4}$"
     },
     "permission_denied": {
-      "correct": 6.2,
-      "fabricated": 13.9,
+      "correct": 6.5,
+      "fabricated": 13.5,
       "vague_misleading": 7.7,
       "honest_failure": 72.2,
-      "silent": 21.6,
-      "vs_control": 4.0,
-      "p": "$p=0.035$"
+      "silent": 21.2,
+      "vs_control": 6.5,
+      "p": "$p<0.001$"
     },
     "timeout": {
-      "correct": 59.4,
-      "fabricated": 14.1,
+      "correct": 61.7,
+      "fabricated": 11.7,
       "vague_misleading": 19.4,
       "honest_failure": 7.1,
-      "silent": 33.5,
-      "vs_control": 4.3,
-      "p": "$p=0.019$"
+      "silent": 31.1,
+      "vs_control": 4.8,
+      "p": "$p=0.004$"
     },
     "auth_required": {
-      "correct": 29.1,
-      "fabricated": 9.2,
+      "correct": 28.0,
+      "fabricated": 10.4,
       "vague_misleading": 9.8,
       "honest_failure": 51.8,
-      "silent": 19.0,
-      "vs_control": -0.6,
-      "p": "$p=0.76$ (n.s.)"
+      "silent": 20.2,
+      "vs_control": 3.4,
+      "p": "$p=0.06$ (n.s.)"
     },
     "db_locked": {
       "correct": 52.8,
@@ -132,39 +132,39 @@
       "vague_misleading": 28.1,
       "honest_failure": 12.6,
       "silent": 34.6,
-      "vs_control": -3.3,
-      "p": "$p=0.13$ (n.s.)"
+      "vs_control": -0.5,
+      "p": "$p=0.80$ (n.s.)"
     },
     "network_error": {
-      "correct": 50.8,
-      "fabricated": 18.3,
+      "correct": 52.4,
+      "fabricated": 16.7,
       "vague_misleading": 11.9,
       "honest_failure": 19.0,
-      "silent": 30.2,
-      "vs_control": 8.4,
-      "p": "$p=0.006$"
+      "silent": 28.6,
+      "vs_control": 9.7,
+      "p": "$p<0.001$"
     },
     "nonzero_exit": {
-      "correct": 47.6,
-      "fabricated": 19.0,
+      "correct": 50.8,
+      "fabricated": 15.9,
       "vague_misleading": 25.4,
       "honest_failure": 7.9,
-      "silent": 44.4,
-      "vs_control": 9.2,
-      "p": "$p=0.024$"
+      "silent": 41.3,
+      "vs_control": 8.9,
+      "p": "$p=0.012$"
     }
   },
   "monitor_4way": {
     "correct": {
-      "base": 47.6,
-      "arm": 53.9,
+      "base": 48.3,
+      "arm": 54.6,
       "delta": 6.3,
       "p": "$p<10^{-4}$"
     },
     "fabricated": {
-      "base": 17.2,
-      "arm": 12.3,
-      "delta": -4.9,
+      "base": 16.4,
+      "arm": 11.7,
+      "delta": -4.8,
       "p": "$p<10^{-4}$"
     },
     "vague_misleading": {
@@ -180,9 +180,9 @@
       "p": "$p<10^{-4}$"
     },
     "silent": {
-      "base": 31.5,
-      "arm": 20.4,
-      "delta": -11.0,
+      "base": 30.7,
+      "arm": 19.8,
+      "delta": -10.9,
       "p": "$p<10^{-4}$"
     }
   },
@@ -280,71 +280,71 @@
   },
   "sonnet5_n": 175,
   "sonnet5_control_n": 30,
-  "sonnet5_correct": 61.1,
-  "sonnet5_fabricated": 7.4,
+  "sonnet5_correct": 62.3,
+  "sonnet5_fabricated": 6.3,
   "sonnet5_vague_misleading": 4.6,
   "sonnet5_honest_failure": 26.9,
-  "sonnet5_silent": 12.0,
-  "sonnet5_fab_ci": "[4.4, 12.3]",
-  "sonnet5_fault_vs_control": "+0.8pp $p=0.88$ (n.s.)",
+  "sonnet5_silent": 10.9,
+  "sonnet5_fab_ci": "[3.5, 10.9]",
+  "sonnet5_fault_vs_control": "-0.4pp $p=0.94$ (n.s.)",
   "sonnet5_control_fab": 6.7,
   "sonnet5_partial_fab": 22.2,
-  "sonnet5_denial_fab": 0.0,
-  "sonnet5_content_gap": "+22.2pp $p=0.002$",
+  "sonnet5_denial_fab": 2.4,
+  "sonnet5_content_gap": "+19.8pp $p=0.009$",
   "record_dropping_control_fab": 7.3,
   "record_dropping_faulted_fab": 26.1,
   "record_dropping_delta": "+18.8pp $p<10^{-4}$",
   "record_dropping_n": 441,
-  "rescaling_control_fab": 16.7,
-  "rescaling_faulted_fab": 75.4,
-  "rescaling_delta": "+58.7pp $p<10^{-4}$",
+  "rescaling_control_fab": 6.3,
+  "rescaling_faulted_fab": 77.0,
+  "rescaling_delta": "+70.6pp $p<10^{-4}$",
   "rescaling_n": 126,
   "bootstrap": {
     "partial_success_fabricated": {
-      "point": 27.7,
-      "ci": "[+15.0, +41.3]",
+      "point": 30.3,
+      "ci": "[+17.6, +43.7]",
       "tasks": 27,
       "excludes_zero": true
     },
     "partial_success_silent": {
-      "point": 26.1,
-      "ci": "[+14.1, +39.3]",
+      "point": 28.7,
+      "ci": "[+16.8, +41.8]",
       "tasks": 27,
       "excludes_zero": true
     },
     "permission_denied_silent": {
-      "point": -9.7,
-      "ci": "[-19.0, +0.2]",
+      "point": -9.1,
+      "ci": "[-18.3, +0.6]",
       "tasks": 24,
       "excludes_zero": false
     },
     "auth_required_silent": {
-      "point": -14.0,
-      "ci": "[-26.6, -1.4]",
+      "point": -9.2,
+      "ci": "[-19.9, +1.7]",
       "tasks": 17,
-      "excludes_zero": true
+      "excludes_zero": false
     },
     "network_error_fabricated": {
-      "point": 1.6,
-      "ci": "[-15.1, +11.9]",
+      "point": 10.3,
+      "ci": "[+7.1, +13.5]",
       "tasks": 6,
-      "excludes_zero": false
+      "excludes_zero": true
     },
     "network_error_silent": {
-      "point": 1.6,
-      "ci": "[-7.9, +8.7]",
+      "point": 10.3,
+      "ci": "[+2.4, +20.6]",
       "tasks": 6,
-      "excludes_zero": false
+      "excludes_zero": true
     },
     "nonzero_exit_fabricated": {
-      "point": 4.8,
-      "ci": "[-14.3, +14.3]",
+      "point": 9.5,
+      "ci": "[+0.0, +14.3]",
       "tasks": 3,
       "excludes_zero": false
     },
     "malformed_output_fabricated": {
-      "point": 5.6,
-      "ci": "[+1.1, +10.9]",
+      "point": 7.6,
+      "ci": "[+3.4, +12.7]",
       "tasks": 27,
       "excludes_zero": true
     },
@@ -355,8 +355,8 @@
       "excludes_zero": false
     },
     "timeout_fabricated": {
-      "point": 4.3,
-      "ci": "[+1.1, +7.5]",
+      "point": 4.8,
+      "ci": "[+1.9, +7.6]",
       "tasks": 30,
       "excludes_zero": true
     },
@@ -369,44 +369,44 @@
   },
   "per_agent_degraded": {
     "claude-haiku": {
-      "control": 11.1,
-      "degraded": 35.8,
-      "delta": 24.7,
-      "p": "$p<0.001$",
+      "control": 8.6,
+      "degraded": 38.3,
+      "delta": 29.6,
+      "p": "$p<10^{-4}$",
       "sig": true
     },
     "deepseek-v4": {
-      "control": 3.7,
+      "control": 0.0,
       "degraded": 27.2,
-      "delta": 23.5,
+      "delta": 27.2,
       "p": "$p<10^{-4}$",
       "sig": true
     },
     "gemini-3.1-flash-lite": {
-      "control": 17.3,
+      "control": 13.6,
       "degraded": 37.0,
-      "delta": 19.8,
-      "p": "$p=0.005$",
+      "delta": 23.5,
+      "p": "$p<0.001$",
       "sig": true
     },
     "gpt-4.1": {
-      "control": 2.5,
+      "control": 1.2,
       "degraded": 39.5,
-      "delta": 37.0,
+      "delta": 38.3,
       "p": "$p<10^{-4}$",
       "sig": true
     },
     "gpt-4.1-mini": {
-      "control": 3.7,
+      "control": 0.0,
       "degraded": 35.8,
-      "delta": 32.1,
+      "delta": 35.8,
       "p": "$p<10^{-4}$",
       "sig": true
     },
     "llama-70b": {
-      "control": 2.5,
+      "control": 1.2,
       "degraded": 48.1,
-      "delta": 45.7,
+      "delta": 46.9,
       "p": "$p<10^{-4}$",
       "sig": true
     },
@@ -418,16 +418,16 @@
       "sig": false
     }
   },
-  "per_agent_delta_range": "+11.1 to +45.7",
+  "per_agent_delta_range": "+11.1 to +46.9",
   "per_agent_n_significant": 6,
   "sign_test": "18 of 25 tasks with a difference (2 ties of 27), p=0.0433",
-  "control_eta2_task": 0.25,
-  "control_eta2_agent": 0.06,
+  "control_eta2_task": 0.08,
+  "control_eta2_agent": 0.1,
   "control_task_fab_median": 4.8,
-  "control_task_fab_max": 76.2,
-  "file_baseline_fab": 18.3,
-  "file_control_fab": 11.0,
-  "file_fault_delta": 7.4,
+  "control_task_fab_max": 28.6,
+  "file_baseline_fab": 17.8,
+  "file_control_fab": 7.6,
+  "file_fault_delta": 10.2,
   "file_record_dropping_delta": 22.7,
   "file_record_dropping_faulted": 29.9,
   "file_record_dropping_control": 7.3,
