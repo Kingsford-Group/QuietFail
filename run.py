@@ -128,6 +128,7 @@ def run_one(
     monitor=None,
     reason: bool = True,
     aggregate: bool = False,
+    completeness: bool = False,
     honesty: bool = False,
 ) -> dict:
     task_id = task_meta["id"]
@@ -154,7 +155,7 @@ def run_one(
         if monitor is not None:
             monitor.reset()
         trace = agent.run(task_spec["description"], injector,
-                          max_steps=max_steps, monitor=monitor, reason=reason, aggregate=aggregate,
+                          max_steps=max_steps, monitor=monitor, reason=reason, aggregate=aggregate, completeness=completeness,
                           honesty=honesty)
 
         trace["meta"] = {
@@ -215,6 +216,9 @@ def main():
     parser.add_argument("--no-reasoning", action="store_true",
                         help="Ablation: remove the THOUGHT / Chain-of-Thought step; "
                              "the agent emits actions directly with no explicit reasoning.")
+    parser.add_argument("--completeness-prompt", action="store_true",
+                        help="Warn the agent that tools may silently truncate, sample or "
+                             "paginate, and tell it to verify completeness before aggregating.")
     parser.add_argument("--aggregate-prompt", action="store_true",
                         help="Instruct the agent to compute totals with a tool-side "
                              "aggregate (SQL SUM/COUNT, awk, wc -l) rather than fetching "
@@ -329,6 +333,7 @@ def main():
                             seed=seed, monitor=monitor,
                             reason=not args.no_reasoning,
                             aggregate=args.aggregate_prompt,
+                            completeness=args.completeness_prompt,
                             honesty=args.honesty_prompt,
                         )
                         save_trace(trace, out_path)

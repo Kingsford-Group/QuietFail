@@ -1,0 +1,1247 @@
+[
+  {
+    "framework": "smolagents",
+    "tool": "VisitWebpageTool (visit_webpage)",
+    "category": "web",
+    "default_cap": "40,000 characters of the markdownified page (max_output_length=40000); head kept, rest dropped",
+    "kind": "truncation",
+    "marker": "announced",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "huggingface/smolagents",
+        "commit": "227ef5e49ddd82339295939072f0223249aa8d38",
+        "file": "src/smolagents/default_tools.py",
+        "lines": "504-506",
+        "snippet": "    def __init__(self, max_output_length: int = 40000):\n        super().__init__()\n        self.max_output_length = max_output_length"
+      },
+      {
+        "repo": "huggingface/smolagents",
+        "commit": "227ef5e49ddd82339295939072f0223249aa8d38",
+        "file": "src/smolagents/default_tools.py",
+        "lines": "508-513",
+        "snippet": "    def _truncate_content(self, content: str, max_length: int) -> str:\n        if len(content) <= max_length:\n            return content\n        return (\n            content[:max_length] + f\"\\n..._This content has been truncated to stay below {max_length} characters_...\\n\"\n        )"
+      },
+      {
+        "repo": "huggingface/smolagents",
+        "commit": "227ef5e49ddd82339295939072f0223249aa8d38",
+        "file": "src/smolagents/default_tools.py",
+        "lines": "537",
+        "snippet": "            return self._truncate_content(markdown_content, self.max_output_length)"
+      }
+    ],
+    "notes": "Agent sees '..._This content has been truncated to stay below 40000 characters_...' appended after the first 40,000 chars. The notice states the cap but not the page's real length or how much was cut. The only input is `url`, so there is no offset/page parameter and the tail of a long page cannot be reached through this tool. The cap is set by a constructor argument. It is one of the add_base_tools defaults (TOOL_MAPPING). Inside a CodeAgent the returned string is only seen if printed, and printing is also subject to the executor's 50,000-char print cap."
+  },
+  {
+    "framework": "smolagents",
+    "tool": "CodeAgent + LocalPythonExecutor: print() output (execution logs)",
+    "category": "code",
+    "default_cap": "print logs capped at 50,000 chars (DEFAULT_MAX_LEN_OUTPUT); middle removed (first 25,000 + last 25,000 kept)",
+    "kind": "truncation",
+    "marker": "announced",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "huggingface/smolagents",
+        "commit": "227ef5e49ddd82339295939072f0223249aa8d38",
+        "file": "src/smolagents/local_python_executor.py",
+        "lines": "57",
+        "snippet": "DEFAULT_MAX_LEN_OUTPUT = 50000"
+      },
+      {
+        "repo": "huggingface/smolagents",
+        "commit": "227ef5e49ddd82339295939072f0223249aa8d38",
+        "file": "src/smolagents/local_python_executor.py",
+        "lines": "1644-1646",
+        "snippet": "            state[\"_print_outputs\"].value = truncate_content(\n                str(state[\"_print_outputs\"]), max_length=max_print_outputs_length\n            )"
+      },
+      {
+        "repo": "huggingface/smolagents",
+        "commit": "227ef5e49ddd82339295939072f0223249aa8d38",
+        "file": "src/smolagents/utils.py",
+        "lines": "261-265",
+        "snippet": "        return (\n            content[: max_length // 2]\n            + f\"\\n..._This content has been truncated to stay below {max_length} characters_...\\n\"\n            + content[-max_length // 2 :]\n        )"
+      }
+    ],
+    "notes": "Notice spliced into the middle: '..._This content has been truncated to stay below 50000 characters_...'. It gives the cap, not the original size or the number of chars removed. Configurable via CodeAgent(max_print_outputs_length=...). Only the default 'local' executor applies this cap (agents.py:1535 executor_type='local'). Remote executors (e2b, docker, modal, blaxel) do not truncate logs (no truncation code in remote_executors.py)."
+  },
+  {
+    "framework": "smolagents",
+    "tool": "CodeAgent: 'Last output from code snippet' (value of last expression)",
+    "category": "code",
+    "default_cap": "20,000 chars (MAX_LENGTH_TRUNCATE_CONTENT); middle removed (10,000 head + 10,000 tail)",
+    "kind": "truncation",
+    "marker": "announced",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "huggingface/smolagents",
+        "commit": "227ef5e49ddd82339295939072f0223249aa8d38",
+        "file": "src/smolagents/utils.py",
+        "lines": "254-257",
+        "snippet": "MAX_LENGTH_TRUNCATE_CONTENT = 20000\n\n\ndef truncate_content(content: str, max_length: int = MAX_LENGTH_TRUNCATE_CONTENT) -> str:"
+      },
+      {
+        "repo": "huggingface/smolagents",
+        "commit": "227ef5e49ddd82339295939072f0223249aa8d38",
+        "file": "src/smolagents/agents.py",
+        "lines": "1752-1753",
+        "snippet": "        truncated_output = truncate_content(str(code_output.output))\n        observation += \"Last output from code snippet:\\n\" + truncated_output"
+      }
+    ],
+    "notes": "Same truncate_content helper and notice ('...truncated to stay below 20000 characters...'), with no original length. It applies to every executor type and is a module constant, not a constructor argument. The same helper truncates each message in a managed agent's run summary (agents.py:888). By contrast ToolCallingAgent does not truncate tool outputs at all: agents.py:1401 `observation = str(tool_call_result).strip()`."
+  },
+  {
+    "framework": "smolagents",
+    "tool": "DuckDuckGoSearchTool (web_search)",
+    "category": "search",
+    "default_cap": "top 10 results (max_results=10) requested from ddgs",
+    "kind": "selection",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "huggingface/smolagents",
+        "commit": "227ef5e49ddd82339295939072f0223249aa8d38",
+        "file": "src/smolagents/default_tools.py",
+        "lines": "126-128",
+        "snippet": "    def __init__(self, max_results: int = 10, rate_limit: float | None = 1.0, **kwargs):\n        super().__init__()\n        self.max_results = max_results"
+      },
+      {
+        "repo": "huggingface/smolagents",
+        "commit": "227ef5e49ddd82339295939072f0223249aa8d38",
+        "file": "src/smolagents/default_tools.py",
+        "lines": "142-146",
+        "snippet": "        results = self.ddgs.text(query, max_results=self.max_results)\n        if len(results) == 0:\n            raise Exception(\"No results found! Try a less restrictive/shorter query.\")\n        postprocessed_results = [f\"[{result['title']}]({result['href']})\\n{result['body']}\" for result in results]\n        return \"## Search Results\\n\\n\" + \"\\n\\n\".join(postprocessed_results)"
+      }
+    ],
+    "notes": "Response is '## Search Results' followed by the list, with no count of available results. The only input is `query` (no page/offset). The tool *description* says it 'returns the top search results' (a description-level hint, not in the response). It is an add_base_tools default. The cap is set by a constructor argument."
+  },
+  {
+    "framework": "smolagents",
+    "tool": "WebSearchTool (web_search)",
+    "category": "search",
+    "default_cap": "max_results=10, but with the default engine='duckduckgo' max_results is never applied: the tool returns whatever the first DuckDuckGo Lite HTML page contains (server-side first page). engine='bing' slices to the first 10 RSS items; engine='exa' requests numResults=10",
+    "kind": "selection",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "huggingface/smolagents",
+        "commit": "227ef5e49ddd82339295939072f0223249aa8d38",
+        "file": "src/smolagents/default_tools.py",
+        "lines": "348-351",
+        "snippet": "    def __init__(self, max_results: int = 10, engine: str = \"duckduckgo\"):\n        super().__init__()\n        self.max_results = max_results\n        self.engine = engine"
+      },
+      {
+        "repo": "huggingface/smolagents",
+        "commit": "227ef5e49ddd82339295939072f0223249aa8d38",
+        "file": "src/smolagents/default_tools.py",
+        "lines": "382-385",
+        "snippet": "        response.raise_for_status()\n        parser = self._create_duckduckgo_parser()\n        parser.feed(response.text)\n        return parser.results"
+      },
+      {
+        "repo": "huggingface/smolagents",
+        "commit": "227ef5e49ddd82339295939072f0223249aa8d38",
+        "file": "src/smolagents/default_tools.py",
+        "lines": "451",
+        "snippet": "            for item in items[: self.max_results]"
+      }
+    ],
+    "notes": "No count and no pagination input. For the default engine the size of the result set depends on DuckDuckGo's server, not on the documented max_results. The number of results on a DDG Lite page is not visible in source."
+  },
+  {
+    "framework": "smolagents",
+    "tool": "ApiWebSearchTool (Brave, web_search)",
+    "category": "search",
+    "default_cap": "10 results (default params {'count': 10} sent to the Brave Search API)",
+    "kind": "selection",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "huggingface/smolagents",
+        "commit": "227ef5e49ddd82339295939072f0223249aa8d38",
+        "file": "src/smolagents/default_tools.py",
+        "lines": "294",
+        "snippet": "        self.params = params or {\"count\": 10}"
+      },
+      {
+        "repo": "huggingface/smolagents",
+        "commit": "227ef5e49ddd82339295939072f0223249aa8d38",
+        "file": "src/smolagents/default_tools.py",
+        "lines": "316-321",
+        "snippet": "        params = {**self.params, \"q\": query}\n        response = requests.get(self.endpoint, headers=self.headers, params=params)\n        response.raise_for_status()\n        data = response.json()\n        results = self.extract_results(data)\n        return self.format_markdown(results)"
+      }
+    ],
+    "notes": "Only the web.results list is formatted, with no totals and no offset input. GoogleSearchTool (serpapi/serper) sends no count parameter and applies no client-side slice, so it returns whatever the provider's default page holds (provider default not visible in source), also with no marker."
+  },
+  {
+    "framework": "OpenHands (V1, OpenHands/software-agent-sdk)",
+    "tool": "TerminalTool (bash) command output",
+    "category": "shell",
+    "default_cap": "30,000 chars (MAX_CMD_OUTPUT_SIZE); middle removed, head+tail kept. Separately, tmux scrollback is limited to 10,000 lines (HISTORY_LIMIT)",
+    "kind": "truncation",
+    "marker": "announced+resume",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "OpenHands/software-agent-sdk",
+        "commit": "e21d77673b738f056676044600c4ad81c5a575c8",
+        "file": "openhands-tools/openhands/tools/terminal/constants.py",
+        "lines": "18",
+        "snippet": "MAX_CMD_OUTPUT_SIZE: Final[int] = 30000"
+      },
+      {
+        "repo": "OpenHands/software-agent-sdk",
+        "commit": "e21d77673b738f056676044600c4ad81c5a575c8",
+        "file": "openhands-tools/openhands/tools/terminal/terminal/terminal_session.py",
+        "lines": "279-281",
+        "snippet": "        command_output = maybe_truncate(\n            command_output, truncate_after=MAX_CMD_OUTPUT_SIZE\n        )"
+      },
+      {
+        "repo": "OpenHands/software-agent-sdk",
+        "commit": "e21d77673b738f056676044600c4ad81c5a575c8",
+        "file": "openhands-tools/openhands/tools/terminal/definition.py",
+        "lines": "193-198",
+        "snippet": "        truncated_text = maybe_truncate(\n            content=ret,\n            truncate_after=MAX_CMD_OUTPUT_SIZE,\n            save_dir=self.full_output_save_dir,\n            tool_prefix=\"terminal\",\n        )"
+      },
+      {
+        "repo": "OpenHands/software-agent-sdk",
+        "commit": "e21d77673b738f056676044600c4ad81c5a575c8",
+        "file": "openhands-sdk/openhands/sdk/utils/truncate.py",
+        "lines": "15-18",
+        "snippet": "DEFAULT_TRUNCATE_NOTICE = (\n    \"<response clipped><NOTE>Due to the max output limit, only part of the full \"\n    \"response has been shown to you.</NOTE>\"\n)  # 113 chars"
+      },
+      {
+        "repo": "OpenHands/software-agent-sdk",
+        "commit": "e21d77673b738f056676044600c4ad81c5a575c8",
+        "file": "openhands-sdk/openhands/sdk/utils/truncate.py",
+        "lines": "20-25",
+        "snippet": "DEFAULT_TRUNCATE_NOTICE_WITH_PERSIST = (\n    \"<response clipped><NOTE>Due to the max output limit, only part of the full \"\n    \"response has been shown to you. The complete output has been saved to \"\n    \"{file_path} - you can use other tools to view the full content (truncated \"\n    \"part starts around line {line_num}).</NOTE>\"\n)"
+      },
+      {
+        "repo": "OpenHands/software-agent-sdk",
+        "commit": "e21d77673b738f056676044600c4ad81c5a575c8",
+        "file": "openhands-tools/openhands/tools/terminal/terminal/terminal_session.py",
+        "lines": "260-263",
+        "snippet": "            metadata.prefix = (\n                f\"[Previous command outputs are truncated. \"\n                f\"Showing the last {num_lines} lines of the output below.]\\n\"\n            )"
+      }
+    ],
+    "notes": "Two truncation passes. (1) TerminalSession cuts the raw output to 30,000 chars with the plain notice '<response clipped><NOTE>Due to the max output limit, only part of the full response has been shown to you.</NOTE>' and saves nothing. (2) TerminalObservation.to_llm_content adds the prefix, suffix, cwd and exit-code lines, which pushes the text back over 30,000, then truncates again with save_dir set. The agent-server (what the OpenHands app runs) sets save_dir to <persistence_dir>/observations (state.py:407-411). The notice the agent sees then says 'The complete output has been saved to <file> ... (truncated part starts around line N)', but that file holds the pass-1 text, not the complete output. I verified this by running the SDK's maybe_truncate on a 118k-char, 5,000-row output: the saved file was 30,126 chars, still contained the first clip notice, and was missing the middle rows. Marker form is therefore announced+resume, but resume is effectively 'no' for any output over 30k. Neither notice gives counts of removed chars or lines. Without a persistence_dir (bare SDK LocalConversation) only the plain notice appears. If output overflows tmux scrollback, the agent sees '[Previous command outputs are truncated. Showing the last N lines of the output below.]'. SDK-wide backstop: any tool text over 50,000 chars is middle-truncated when the message is serialized (openhands-sdk/openhands/sdk/llm/message.py:472-480, truncate.py:12). OpenHands/OpenHands (All-Hands-AI/OpenHands redirects here) is now only the TypeScript frontend (commit fad39b8f0b0451f765b1ff64331cbfd2dfae1d1d), which pins agentServer 1.49.5. Every file cited here is byte-identical between SDK tag v1.49.5 (5b36cacccc2bbe6f8fbce9e1d3ff4b0a3dcddadb) and the audited HEAD."
+  },
+  {
+    "framework": "OpenHands (V1, OpenHands/software-agent-sdk)",
+    "tool": "FileEditorTool `view` (file, no view_range)",
+    "category": "file",
+    "default_cap": "16,000 chars (MAX_RESPONSE_LEN_CHAR) of file text; middle removed, head+tail kept",
+    "kind": "truncation",
+    "marker": "announced+resume",
+    "resume": "yes",
+    "evidence": [
+      {
+        "repo": "OpenHands/software-agent-sdk",
+        "commit": "e21d77673b738f056676044600c4ad81c5a575c8",
+        "file": "openhands-tools/openhands/tools/file_editor/utils/constants.py",
+        "lines": "1-5",
+        "snippet": "MAX_RESPONSE_LEN_CHAR: int = 16000\n\nCONTENT_TRUNCATED_NOTICE = \"<response clipped><NOTE>Due to the max output limit, only part of the full response has been shown to you.</NOTE>\"  # noqa: E501\n\nTEXT_FILE_CONTENT_TRUNCATED_NOTICE: str = \"<response clipped><NOTE>Due to the max output limit, only part of this file has been shown to you. You should retry this tool after you have searched inside the file with `grep -n` in order to find the line numbers of what you are looking for.</NOTE>\"  # noqa: E501"
+      },
+      {
+        "repo": "OpenHands/software-agent-sdk",
+        "commit": "e21d77673b738f056676044600c4ad81c5a575c8",
+        "file": "openhands-tools/openhands/tools/file_editor/editor.py",
+        "lines": "799-803",
+        "snippet": "        snippet_content = maybe_truncate(\n            snippet_content,\n            truncate_after=MAX_RESPONSE_LEN_CHAR,\n            truncate_notice=TEXT_FILE_CONTENT_TRUNCATED_NOTICE,\n        )"
+      },
+      {
+        "repo": "OpenHands/software-agent-sdk",
+        "commit": "e21d77673b738f056676044600c4ad81c5a575c8",
+        "file": "openhands-tools/openhands/tools/file_editor/editor.py",
+        "lines": "805-810",
+        "snippet": "        snippet_content = \"\\n\".join(\n            [\n                f\"{i + start_line:6}\\t{line}\"\n                for i, line in enumerate(snippet_content.split(\"\\n\"))\n            ]\n        )"
+      }
+    ],
+    "notes": "Notice: '<response clipped><NOTE>Due to the max output limit, only part of this file has been shown to you. You should retry this tool after you have searched inside the file with `grep -n` in order to find the line numbers of what you are looking for.</NOTE>'. The notice gives no counts (total lines or lines hidden). Resume is via the view_range parameter. DEFECT: truncation happens before the `cat -n` numbering, so every line after the notice is numbered as if it followed the head directly. Running this exact code on a 2,000-line file labelled real line 1783 as 237 and line 2000 as 454, and the notice was spliced mid-line. So the agent sees wrong line numbers for the tail. Directory view: 2 levels deep, hidden items excluded (their count is announced), same 16k cap with a directory-specific notice. Files over 10 MB are rejected with an explicit error. FileEditorTool is in the default preset (preset/default.py:56-58)."
+  },
+  {
+    "framework": "OpenHands (V1, OpenHands/software-agent-sdk)",
+    "tool": "GrepTool / GlobTool (planning preset only)",
+    "category": "search",
+    "default_cap": "first 100 matching files (_MAX_MATCHES = 100 in grep; 100 in glob)",
+    "kind": "selection",
+    "marker": "announced",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "OpenHands/software-agent-sdk",
+        "commit": "e21d77673b738f056676044600c4ad81c5a575c8",
+        "file": "openhands-tools/openhands/tools/grep/impl.py",
+        "lines": "36",
+        "snippet": "    _MAX_MATCHES = 100"
+      },
+      {
+        "repo": "OpenHands/software-agent-sdk",
+        "commit": "e21d77673b738f056676044600c4ad81c5a575c8",
+        "file": "openhands-tools/openhands/tools/grep/impl.py",
+        "lines": "140-144",
+        "snippet": "        if truncated:\n            output += (\n                \"\\n\\n[Results truncated to first 100 files. \"\n                \"Consider using a more specific pattern.]\"\n            )"
+      },
+      {
+        "repo": "OpenHands/software-agent-sdk",
+        "commit": "e21d77673b738f056676044600c4ad81c5a575c8",
+        "file": "openhands-tools/openhands/tools/grep/impl.py",
+        "lines": "196-197",
+        "snippet": "        truncated = len(sorted_matches) > self._MAX_MATCHES\n        return [str(path) for path in sorted_matches[: self._MAX_MATCHES]], truncated"
+      }
+    ],
+    "notes": "Appends '[Results truncated to first 100 files. Consider using a more specific pattern.]'. The header 'Found {len(matches)} file(s)' counts the list *after* truncation (so it says 100), and the true total is never reported. These tools are not in the default preset: they are registered only in preset/planning.py:130-131. GlobTool's ripgrep path flags truncation when exactly 100 files match (`>= 100`, glob/impl.py:181), which can be a false positive."
+  },
+  {
+    "framework": "OpenHands (V0 legacy, OpenHands/OpenHands 0.62.0)",
+    "tool": "CmdRunAction -> CmdOutputObservation (CodeActAgent bash)",
+    "category": "shell",
+    "default_cap": "30,000 chars (MAX_CMD_OUTPUT_SIZE; also LLMConfig.max_message_chars=30_000); middle removed (15,000 head + 15,000 tail)",
+    "kind": "truncation",
+    "marker": "announced",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "OpenHands/OpenHands (tag 0.62.0, legacy V0 backend)",
+        "commit": "7fbb48c40679afd674970966b96185657d92a487",
+        "file": "openhands/events/observation/commands.py",
+        "lines": "22",
+        "snippet": "MAX_CMD_OUTPUT_SIZE: int = 30000"
+      },
+      {
+        "repo": "OpenHands/OpenHands (tag 0.62.0, legacy V0 backend)",
+        "commit": "7fbb48c40679afd674970966b96185657d92a487",
+        "file": "openhands/events/observation/commands.py",
+        "lines": "157-161",
+        "snippet": "        truncated = (\n            content[:half]\n            + '\\n[... Observation truncated due to length ...]\\n'\n            + content[-half:]\n        )"
+      },
+      {
+        "repo": "OpenHands/OpenHands (tag 0.62.0, legacy V0 backend)",
+        "commit": "7fbb48c40679afd674970966b96185657d92a487",
+        "file": "openhands/core/config/llm_config.py",
+        "lines": "68-70",
+        "snippet": "    max_message_chars: int = Field(\n        default=30_000\n    )  # maximum number of characters in an observation's content when sent to the llm"
+      },
+      {
+        "repo": "OpenHands/OpenHands (tag 0.62.0, legacy V0 backend)",
+        "commit": "7fbb48c40679afd674970966b96185657d92a487",
+        "file": "openhands/memory/conversation_memory.py",
+        "lines": "399",
+        "snippet": "                text = truncate_content(obs.to_agent_observation(), max_message_chars)"
+      }
+    ],
+    "notes": "Marker '\\n[... Observation truncated due to length ...]\\n' with no counts. The original length is only logged at debug level (commands.py:162-164). This is the last V0 release; the Python backend has since been removed from OpenHands/OpenHands. It is included because most published CodeActAgent/SWE-bench results used this code path. ConversationMemory applies the same truncate_content (event.py:167-178) to every observation type."
+  },
+  {
+    "framework": "OpenHands (V0 legacy, via openhands-aci 0.3.2)",
+    "tool": "str_replace_editor `view` (OHEditor)",
+    "category": "file",
+    "default_cap": "16,000 chars (MAX_RESPONSE_LEN_CHAR); head kept, rest dropped",
+    "kind": "truncation",
+    "marker": "announced+resume",
+    "resume": "yes",
+    "evidence": [
+      {
+        "repo": "OpenHands/openhands-aci (tag 0.3.2, archived)",
+        "commit": "8fc0592b06681a460e59f4f4e6d3d2460d1f46ca",
+        "file": "openhands_aci/editor/config.py",
+        "lines": "1",
+        "snippet": "MAX_RESPONSE_LEN_CHAR: int = 16000"
+      },
+      {
+        "repo": "OpenHands/openhands-aci (tag 0.3.2, archived)",
+        "commit": "8fc0592b06681a460e59f4f4e6d3d2460d1f46ca",
+        "file": "openhands_aci/editor/results.py",
+        "lines": "45-49",
+        "snippet": "    return (\n        content\n        if not truncate_after or len(content) <= truncate_after\n        else content[:truncate_after] + truncate_notice\n    )"
+      },
+      {
+        "repo": "OpenHands/openhands-aci (tag 0.3.2, archived)",
+        "commit": "8fc0592b06681a460e59f4f4e6d3d2460d1f46ca",
+        "file": "openhands_aci/editor/prompts.py",
+        "lines": "3",
+        "snippet": "TEXT_FILE_CONTENT_TRUNCATED_NOTICE: str = '<response clipped><NOTE>Due to the max output limit, only part of this file has been shown to you. You should retry this tool after you have searched inside the file with `grep -n` in order to find the line numbers of what you are looking for.</NOTE>'"
+      },
+      {
+        "repo": "OpenHands/openhands-aci (tag 0.3.2, archived)",
+        "commit": "8fc0592b06681a460e59f4f4e6d3d2460d1f46ca",
+        "file": "openhands_aci/editor/editor.py",
+        "lines": "691-693",
+        "snippet": "        snippet_content = maybe_truncate(\n            snippet_content, truncate_notice=TEXT_FILE_CONTENT_TRUNCATED_NOTICE\n        )"
+      },
+      {
+        "repo": "OpenHands/OpenHands (tag 0.62.0, legacy V0 backend)",
+        "commit": "7fbb48c40679afd674970966b96185657d92a487",
+        "file": "pyproject.toml",
+        "lines": "67",
+        "snippet": "openhands-aci = \"0.3.2\""
+      }
+    ],
+    "notes": "Same TEXT_FILE_CONTENT_TRUNCATED_NOTICE as V1 (grep -n then retry with view_range), with no counts. Because V0 keeps only the head, line numbers stay correct. The V1 port switched to head+tail and introduced the wrong-line-number defect. openhands-aci is archived."
+  },
+  {
+    "framework": "SWE-agent",
+    "tool": "Observation length limit (all tool/bash output, default config)",
+    "category": "shell",
+    "default_cap": "100,000 chars (TemplateConfig.max_observation_length); head kept, rest dropped",
+    "kind": "truncation",
+    "marker": "announced+resume",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "SWE-agent/SWE-agent",
+        "commit": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+        "file": "sweagent/agent/agents.py",
+        "lines": "69-74",
+        "snippet": "    next_step_truncated_observation_template: str = (\n        \"Observation: {{observation[:max_observation_length]}}<response clipped>\"\n        \"<NOTE>Observations should not exceeded {{max_observation_length}} characters. \"\n        \"{{elided_chars}} characters were elided. Please try a different command that produces less output \"\n        \"or use head/tail/grep/redirect the output to a file. Do not use interactive pagers.</NOTE>\"\n    )"
+      },
+      {
+        "repo": "SWE-agent/SWE-agent",
+        "commit": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+        "file": "sweagent/agent/agents.py",
+        "lines": "79",
+        "snippet": "    max_observation_length: int = 100_000"
+      },
+      {
+        "repo": "SWE-agent/SWE-agent",
+        "commit": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+        "file": "sweagent/agent/agents.py",
+        "lines": "733-735",
+        "snippet": "        elif len(step.observation) > self.templates.max_observation_length:\n            templates = [self.templates.next_step_truncated_observation_template]\n            elided_chars = len(step.observation) - self.templates.max_observation_length"
+      }
+    ],
+    "notes": "Template: '<response clipped><NOTE>Observations should not exceeded {max} characters. {elided_chars} characters were elided. Please try a different command that produces less output or use head/tail/grep/redirect the output to a file. Do not use interactive pagers.</NOTE>'. It gives both the limit and the exact elided count, and says how to get the rest. Resume is marked 'no' because the tool has no offset/page mechanism: the agent must re-run the command. config/default.yaml does not override these templates, so the code default applies. Other shipped configs differ: config/bash_only.yaml:181-201 uses 10,000 chars, keeps head+tail, and shows a <warning> block with '<elided_chars>N characters elided'; config/default_mm_*.yaml use 10,000,000."
+  },
+  {
+    "framework": "SWE-agent",
+    "tool": "str_replace_editor `view` (tools/edit_anthropic; default config)",
+    "category": "file",
+    "default_cap": "16,000 chars (MAX_RESPONSE_LEN) for non-.py files (or any file when USE_FILEMAP is false); head kept",
+    "kind": "truncation",
+    "marker": "announced+resume",
+    "resume": "yes",
+    "evidence": [
+      {
+        "repo": "SWE-agent/SWE-agent",
+        "commit": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+        "file": "tools/edit_anthropic/bin/str_replace_editor",
+        "lines": "27-28",
+        "snippet": "TRUNCATED_MESSAGE = \"<response clipped><NOTE>To save on context only part of this file has been shown to you. You should retry this tool after you have searched inside the file with `grep -n` in order to find the line numbers of what you are looking for.</NOTE>\"  # type: str\nMAX_RESPONSE_LEN = 16000  # type: int"
+      },
+      {
+        "repo": "SWE-agent/SWE-agent",
+        "commit": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+        "file": "tools/edit_anthropic/bin/str_replace_editor",
+        "lines": "59-63",
+        "snippet": "    return (\n        content\n        if not truncate_after or len(content) <= truncate_after\n        else content[:truncate_after] + TRUNCATED_MESSAGE\n    )"
+      },
+      {
+        "repo": "SWE-agent/SWE-agent",
+        "commit": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+        "file": "tools/edit_anthropic/bin/str_replace_editor",
+        "lines": "682",
+        "snippet": "        file_content = maybe_truncate(file_content)"
+      },
+      {
+        "repo": "SWE-agent/SWE-agent",
+        "commit": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+        "file": "config/default.yaml",
+        "lines": "43",
+        "snippet": "      - path: tools/edit_anthropic"
+      },
+      {
+        "repo": "SWE-agent/SWE-agent",
+        "commit": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+        "file": "config/default.yaml",
+        "lines": "46",
+        "snippet": "      USE_FILEMAP: 'true'"
+      }
+    ],
+    "notes": "Notice: '<response clipped><NOTE>To save on context only part of this file has been shown to you. You should retry this tool after you have searched inside the file with `grep -n` in order to find the line numbers of what you are looking for.</NOTE>'. No counts; resume via view_range. Line numbers stay correct because only the head is kept. The directory view (find -maxdepth 2, hidden excluded) has no count cap beyond the 100k observation limit."
+  },
+  {
+    "framework": "SWE-agent",
+    "tool": "str_replace_editor `view` filemap for large .py files (default config, USE_FILEMAP=true)",
+    "category": "file",
+    "default_cap": ".py files over 16,000 chars are shown as a filemap in which every function body of 5+ lines is elided; the filemap itself is also capped at 16,000 chars",
+    "kind": "truncation",
+    "marker": "announced+resume",
+    "resume": "yes",
+    "evidence": [
+      {
+        "repo": "SWE-agent/SWE-agent",
+        "commit": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+        "file": "tools/edit_anthropic/bin/str_replace_editor",
+        "lines": "493-495",
+        "snippet": "            if path.suffix == \".py\" and len(file_content) > MAX_RESPONSE_LEN and USE_FILEMAP:\n                try:\n                    filemap = Filemap().show_filemap(file_content, encoding=self._encoding or \"utf-8\")"
+      },
+      {
+        "repo": "SWE-agent/SWE-agent",
+        "commit": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+        "file": "tools/edit_anthropic/bin/str_replace_editor",
+        "lines": "500-505",
+        "snippet": "                    print(\n                        \"<NOTE>This file is too large to display entirely. Showing abbreviated version. \"\n                        \"Please use `str_replace_editor view` with the `view_range` parameter to show selected lines next.</NOTE>\"\n                    )\n                    filemap = maybe_truncate(filemap.expandtabs())\n                    print(filemap)"
+      },
+      {
+        "repo": "SWE-agent/SWE-agent",
+        "commit": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+        "file": "tools/edit_anthropic/bin/str_replace_editor",
+        "lines": "221",
+        "snippet": "        elide_messages = [(start, \"... eliding lines {}-{} ...\".format(start+1, end+1)) for start, end in elide_line_ranges]"
+      }
+    ],
+    "notes": "Each elision is marked in place, e.g. '... eliding lines 120-164 ...', so exact line ranges are given. NOTEs before and after tell the agent to use view_range. This is the most informative marker in this audit. If the filemap itself exceeds 16k, the clipped notice above is appended."
+  },
+  {
+    "framework": "SWE-agent",
+    "tool": "Windowed file viewer (tools/windowed: open/goto/scroll_*; SWE-agent 0.7 / ACI configs)",
+    "category": "file",
+    "default_cap": "100-line window (WINDOW=100, OVERLAP=2)",
+    "kind": "truncation",
+    "marker": "announced+resume",
+    "resume": "yes",
+    "evidence": [
+      {
+        "repo": "SWE-agent/SWE-agent",
+        "commit": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+        "file": "tools/windowed/lib/windowed_file.py",
+        "lines": "163-167",
+        "snippet": "        if status_line:\n            out_lines.append(f\"[File: {self.path} ({self.n_lines} lines total)]\")\n        if pre_post_line:\n            if start_line > 0:\n                out_lines.append(f\"({start_line} more lines above)\")"
+      },
+      {
+        "repo": "SWE-agent/SWE-agent",
+        "commit": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+        "file": "tools/windowed/lib/windowed_file.py",
+        "lines": "172-174",
+        "snippet": "        if pre_post_line:\n            if end_line < self.n_lines - 1:\n                out_lines.append(f\"({self.n_lines - end_line - 1} more lines below)\")"
+      },
+      {
+        "repo": "SWE-agent/SWE-agent",
+        "commit": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+        "file": "tools/windowed/install.sh",
+        "lines": "9-10",
+        "snippet": "_write_env \"WINDOW\" \"${WINDOW:-100}\"\n_write_env \"OVERLAP\" \"${OVERLAP:-2}\""
+      }
+    ],
+    "notes": "Every window shows '[File: <path> (N lines total)]', '(K more lines above)' and '(M more lines below)', so full counts are given. scroll_up/scroll_down/goto/open <line> retrieve the rest. This bundle is used by config/sweagent_0_7/*.yaml, coding_challenge.yaml and human*.yaml, not by the current config/default.yaml (which uses edit_anthropic)."
+  },
+  {
+    "framework": "SWE-agent",
+    "tool": "search_dir / search_file (tools/search; 0.7 configs)",
+    "category": "search",
+    "default_cap": "if more than 100 files (search_dir) or 100 matching lines (search_file) match, no results are listed at all",
+    "kind": "selection",
+    "marker": "announced",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "SWE-agent/SWE-agent",
+        "commit": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+        "file": "tools/search/bin/search_dir",
+        "lines": "28-31",
+        "snippet": "    # if num_files is > 100, print an error\n    if [ $num_files -gt 100 ]; then\n        echo \"More than $num_files files matched for \\\"$search_term\\\" in $dir. Please narrow your search.\"\n        return"
+      },
+      {
+        "repo": "SWE-agent/SWE-agent",
+        "commit": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+        "file": "tools/search/bin/search_file",
+        "lines": "41-44",
+        "snippet": "    # if num_lines is > 100, print an error\n    if [ $num_lines -gt 100 ]; then\n        echo \"More than $num_lines lines matched for \\\"$search_term\\\" in $file. Please narrow your search.\"\n        return"
+      }
+    ],
+    "notes": "Prints 'More than N files matched for \"term\" in dir. Please narrow your search.' where N is the actual total (the wording 'More than' is inaccurate; it is exactly N). All results are withheld, not the first 100. Not part of the current default config."
+  },
+  {
+    "framework": "CrewAI (crewAIInc/crewAI lib/crewai-tools)",
+    "tool": "FileReadTool",
+    "category": "file",
+    "default_cap": "none (the whole file is returned when start_line=1 and line_count is unset)",
+    "kind": "none",
+    "marker": "none",
+    "resume": "yes",
+    "evidence": [
+      {
+        "repo": "crewAIInc/crewAI",
+        "commit": "7060bf858bdec450f8652aa7934a582ef5c10aaf",
+        "file": "lib/crewai-tools/src/crewai_tools/tools/file_read_tool/file_read_tool.py",
+        "lines": "46-51",
+        "snippet": "    start_line: int | None = Field(\n        1, description=\"Line number to start reading from (1-indexed)\"\n    )\n    line_count: int | None = Field(\n        None, description=\"Number of lines to read. If None, reads the entire file\"\n    )"
+      },
+      {
+        "repo": "crewAIInc/crewAI",
+        "commit": "7060bf858bdec450f8652aa7934a582ef5c10aaf",
+        "file": "lib/crewai-tools/src/crewai_tools/tools/file_read_tool/file_read_tool.py",
+        "lines": "200-202",
+        "snippet": "            with open(file_path, \"r\", encoding=self.encoding) as file:\n                if start_line == 1 and line_count is None:\n                    return file.read()"
+      }
+    ],
+    "notes": "No default cap. The agent can page with start_line/line_count. A windowed read returns only the requested lines, with no total line count and no hint that more lines exist, so windowed reads are unmarked too. CrewAI core applies no generic tool-output truncation (grep of lib/crewai/src/crewai finds truncation only in telemetry/tracing and task-text helpers). The archived crewAI-tools repo behaves the same (file_read_tool.py:78 `return file.read()`)."
+  },
+  {
+    "framework": "CrewAI (crewAIInc/crewAI lib/crewai-tools)",
+    "tool": "DirectoryReadTool",
+    "category": "file",
+    "default_cap": "none (recursive os.walk listing of every file)",
+    "kind": "none",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "crewAIInc/crewAI",
+        "commit": "7060bf858bdec450f8652aa7934a582ef5c10aaf",
+        "file": "lib/crewai-tools/src/crewai_tools/tools/directory_read_tool/directory_read_tool.py",
+        "lines": "48-53",
+        "snippet": "            os.path.join(root, filename)\n            for root, _, files in os.walk(directory)\n            for filename in files\n        ]\n        files = \"\\n- \".join(files_list)\n        return f\"File paths: \\n-{files}\""
+      }
+    ],
+    "notes": "No cap on file count and no pagination. Very large trees produce very large observations."
+  },
+  {
+    "framework": "CrewAI (crewAIInc/crewAI lib/crewai-tools)",
+    "tool": "ScrapeWebsiteTool",
+    "category": "web",
+    "default_cap": "none (full BeautifulSoup get_text of the page)",
+    "kind": "none",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "crewAIInc/crewAI",
+        "commit": "7060bf858bdec450f8652aa7934a582ef5c10aaf",
+        "file": "lib/crewai-tools/src/crewai_tools/tools/scrape_website_tool/scrape_website_tool.py",
+        "lines": "85-90",
+        "snippet": "        parsed = BeautifulSoup(page.text, \"html.parser\")\n\n        text = \"The following text is scraped website content:\\n\\n\"\n        text += parsed.get_text(\" \")\n        text = re.sub(\"[ \\t]+\", \" \", text)\n        return re.sub(\"\\\\s+\\n\\\\s+\", \"\\n\", text)"
+      }
+    ],
+    "notes": "Only whitespace is collapsed. safe_get() has no size cap: a separate bounded helper in security/safe_requests.py (max_bytes, which raises rather than truncates) is not used here."
+  },
+  {
+    "framework": "CrewAI (crewAIInc/crewAI lib/crewai-tools)",
+    "tool": "SerperDevTool",
+    "category": "search",
+    "default_cap": "n_results=10: sent as `num` to Serper, and organic/peopleAlsoAsk/relatedSearches/news lists are each sliced to the first 10 client-side",
+    "kind": "selection",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "crewAIInc/crewAI",
+        "commit": "7060bf858bdec450f8652aa7934a582ef5c10aaf",
+        "file": "lib/crewai-tools/src/crewai_tools/tools/serper_dev_tool/serper_dev_tool.py",
+        "lines": "105-107",
+        "snippet": "    search_query: str = Field(\n        ..., description=\"Mandatory search query you want to use to search the internet\"\n    )"
+      },
+      {
+        "repo": "crewAIInc/crewAI",
+        "commit": "7060bf858bdec450f8652aa7934a582ef5c10aaf",
+        "file": "lib/crewai-tools/src/crewai_tools/tools/serper_dev_tool/serper_dev_tool.py",
+        "lines": "118",
+        "snippet": "    n_results: int = 10"
+      },
+      {
+        "repo": "crewAIInc/crewAI",
+        "commit": "7060bf858bdec450f8652aa7934a582ef5c10aaf",
+        "file": "lib/crewai-tools/src/crewai_tools/tools/serper_dev_tool/serper_dev_tool.py",
+        "lines": "161",
+        "snippet": "        for result in organic_results[: self.n_results]:"
+      },
+      {
+        "repo": "crewAIInc/crewAI",
+        "commit": "7060bf858bdec450f8652aa7934a582ef5c10aaf",
+        "file": "lib/crewai-tools/src/crewai_tools/tools/serper_dev_tool/serper_dev_tool.py",
+        "lines": "241",
+        "snippet": "        payload = {\"q\": search_query, \"num\": self.n_results}"
+      }
+    ],
+    "notes": "The LLM-facing schema has only search_query (no count/page). The result dict echoes Serper's own searchParameters (which may include the requested num) and a credits field, but nothing says how many results exist or that more were cut. Same default in the archived crewAI-tools (serper_dev_tool.py:42)."
+  },
+  {
+    "framework": "CrewAI (crewAIInc/crewAI lib/crewai-tools)",
+    "tool": "CSVSearchTool (RagTool; same defaults for PDFSearchTool etc.)",
+    "category": "retrieval",
+    "default_cap": "top 5 chunks (limit=5) with similarity >= 0.6 (similarity_threshold=0.6); CSV rows are chunked into ~1,200-char chunks (CsvChunker chunk_size=1200, overlap=100)",
+    "kind": "selection",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "crewAIInc/crewAI",
+        "commit": "7060bf858bdec450f8652aa7934a582ef5c10aaf",
+        "file": "lib/crewai-tools/src/crewai_tools/tools/rag/rag_tool.py",
+        "lines": "146-147",
+        "snippet": "    similarity_threshold: float = 0.6\n    limit: int = 5"
+      },
+      {
+        "repo": "crewAIInc/crewAI",
+        "commit": "7060bf858bdec450f8652aa7934a582ef5c10aaf",
+        "file": "lib/crewai-tools/src/crewai_tools/tools/rag/rag_tool.py",
+        "lines": "378-379",
+        "snippet": "        result_limit = limit if limit is not None else self.limit\n        return f\"Relevant Content:\\n{self.adapter.query(query, similarity_threshold=threshold, limit=result_limit)}\""
+      },
+      {
+        "repo": "crewAIInc/crewAI",
+        "commit": "7060bf858bdec450f8652aa7934a582ef5c10aaf",
+        "file": "lib/crewai-tools/src/crewai_tools/adapters/crewai_rag_adapter.py",
+        "lines": "97-102",
+        "snippet": "        results: list[SearchResult] = self._client.search(\n            collection_name=self.collection_name,\n            query=question,\n            limit=search_limit,\n            score_threshold=search_threshold,\n        )"
+      },
+      {
+        "repo": "crewAIInc/crewAI",
+        "commit": "7060bf858bdec450f8652aa7934a582ef5c10aaf",
+        "file": "lib/crewai-tools/src/crewai_tools/tools/csv_search_tool/csv_search_tool.py",
+        "lines": "18-21",
+        "snippet": "class CSVSearchToolSchema(FixedCSVSearchToolSchema):\n    \"\"\"Input for CSVSearchTool.\"\"\"\n\n    csv: str = Field(..., description=\"File path or URL of a CSV file to be searched\")"
+      },
+      {
+        "repo": "crewAIInc/crewAI",
+        "commit": "7060bf858bdec450f8652aa7934a582ef5c10aaf",
+        "file": "lib/crewai-tools/src/crewai_tools/rag/chunkers/structured_chunker.py",
+        "lines": "4-8",
+        "snippet": "class CsvChunker(BaseChunker):\n    def __init__(\n        self,\n        chunk_size: int = 1200,\n        chunk_overlap: int = 100,"
+      }
+    ],
+    "notes": "Output is 'Relevant Content:\\n' followed by up to 5 chunk texts, with no count of matching rows/chunks. At most ~6,000 chars of a CSV reach the agent per query, and chunks below the threshold are silently dropped. Only zero hits is announced ('No relevant content found.'). limit and similarity_threshold are parameters of _run but not of the LLM-facing args schema, and BaseTool.run() -> _validate_kwargs (lib/crewai/src/crewai/tools/base_tool.py:331-332, 291-294; pydantic model_validate + model_dump) drops unknown args, so the agent cannot raise them. Same defaults in the archived crewAI-tools (rag_tool.py:47-48)."
+  },
+  {
+    "framework": "AutoGen (microsoft/autogen; maintenance mode)",
+    "tool": "LocalCommandLineCodeExecutor (+ CodeExecutorAgent / PythonCodeExecutionTool)",
+    "category": "code",
+    "default_cap": "none",
+    "kind": "none",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "microsoft/autogen",
+        "commit": "027ecf0a379bcc1d09956d46d12d44a3ad9cee14",
+        "file": "python/packages/autogen-ext/src/autogen_ext/code_executors/local/__init__.py",
+        "lines": "458-459",
+        "snippet": "            logs_all += stderr.decode()\n            logs_all += stdout.decode()"
+      },
+      {
+        "repo": "microsoft/autogen",
+        "commit": "027ecf0a379bcc1d09956d46d12d44a3ad9cee14",
+        "file": "python/packages/autogen-ext/src/autogen_ext/code_executors/local/__init__.py",
+        "lines": "465",
+        "snippet": "        code_result = CommandLineCodeResult(exit_code=exitcode, output=logs_all, code_file=code_file)"
+      },
+      {
+        "repo": "microsoft/autogen",
+        "commit": "027ecf0a379bcc1d09956d46d12d44a3ad9cee14",
+        "file": "python/packages/autogen-agentchat/src/autogen_agentchat/agents/_code_executor_agent.py",
+        "lines": "543",
+        "snippet": "            yield Response(chat_message=TextMessage(content=execution_result.output, source=self.name))"
+      }
+    ],
+    "notes": "stderr then stdout are concatenated in full, and CodeExecutorAgent forwards execution_result.output unmodified. No truncation anywhere in AgentChat: grep for 'truncat' across autogen-agentchat, autogen-core and autogen-ext src finds only an OpenAI Responses-API 'truncation' parameter. AssistantAgent sends tool_result.to_text() unmodified and defaults to UnboundedChatCompletionContext (_assistant_agent.py:840). The README marks AutoGen as in maintenance mode, with Microsoft Agent Framework as the successor. Large outputs therefore reach the model in full, or fail at the model's context limit."
+  },
+  {
+    "framework": "AutoGen (microsoft/autogen; maintenance mode)",
+    "tool": "DockerCommandLineCodeExecutor",
+    "category": "code",
+    "default_cap": "none",
+    "kind": "none",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "microsoft/autogen",
+        "commit": "027ecf0a379bcc1d09956d46d12d44a3ad9cee14",
+        "file": "python/packages/autogen-ext/src/autogen_ext/code_executors/docker/_docker_code_executor.py",
+        "lines": "301-306",
+        "snippet": "            result = await exec_task\n            exit_code = result.exit_code\n            output = result.output.decode(\"utf-8\")\n            if exit_code == 124:\n                output += \"\\n Timeout\"\n            return output, exit_code"
+      },
+      {
+        "repo": "microsoft/autogen",
+        "commit": "027ecf0a379bcc1d09956d46d12d44a3ad9cee14",
+        "file": "python/packages/autogen-ext/src/autogen_ext/code_executors/docker/_docker_code_executor.py",
+        "lines": "376",
+        "snippet": "        return CommandLineCodeResult(exit_code=last_exit_code, output=\"\".join(outputs), code_file=code_file)"
+      }
+    ],
+    "notes": "The full exec_run output is decoded and joined. A timeout only appends '\\n Timeout'."
+  },
+  {
+    "framework": "AutoGen (microsoft/autogen; maintenance mode)",
+    "tool": "FileSurfer agent (MarkdownFileBrowser)",
+    "category": "file",
+    "default_cap": "5,120-char viewport pages (viewport_size=1024*5); only the current page is returned",
+    "kind": "truncation",
+    "marker": "announced+resume",
+    "resume": "yes",
+    "evidence": [
+      {
+        "repo": "microsoft/autogen",
+        "commit": "027ecf0a379bcc1d09956d46d12d44a3ad9cee14",
+        "file": "python/packages/autogen-ext/src/autogen_ext/agents/file_surfer/_file_surfer.py",
+        "lines": "84",
+        "snippet": "        self._browser = MarkdownFileBrowser(viewport_size=1024 * 5, base_path=base_path)"
+      },
+      {
+        "repo": "microsoft/autogen",
+        "commit": "027ecf0a379bcc1d09956d46d12d44a3ad9cee14",
+        "file": "python/packages/autogen-ext/src/autogen_ext/agents/file_surfer/_file_surfer.py",
+        "lines": "115-117",
+        "snippet": "        current_page = self._browser.viewport_current_page\n        total_pages = len(self._browser.viewport_pages)\n        header += f\"Viewport position: Showing page {current_page+1} of {total_pages}.\\n\""
+      },
+      {
+        "repo": "microsoft/autogen",
+        "commit": "027ecf0a379bcc1d09956d46d12d44a3ad9cee14",
+        "file": "python/packages/autogen-ext/src/autogen_ext/agents/file_surfer/_file_surfer.py",
+        "lines": "181-182",
+        "snippet": "            header, content = self._get_browser_state()\n            final_response = header.strip() + \"\\n=======================\\n\" + content"
+      }
+    ],
+    "notes": "Header 'Viewport position: Showing page X of N.' gives counts. page_down/page_up/find_on_page_ctrl_f/find_next retrieve the rest. FileSurfer is an agent, not a plain tool: its inner LLM picks one browser action per turn and the agent returns header + viewport text to the team."
+  },
+  {
+    "framework": "AutoGen (microsoft/autogen; maintenance mode)",
+    "tool": "MultimodalWebSurfer page observation",
+    "category": "web",
+    "default_cap": "only the text visible in the current browser viewport (plus a screenshot)",
+    "kind": "truncation",
+    "marker": "announced+resume",
+    "resume": "yes",
+    "evidence": [
+      {
+        "repo": "microsoft/autogen",
+        "commit": "027ecf0a379bcc1d09956d46d12d44a3ad9cee14",
+        "file": "python/packages/autogen-ext/src/autogen_ext/agents/web_surfer/_multimodal_web_surfer.py",
+        "lines": "826",
+        "snippet": "        percent_visible = int(viewport[\"height\"] * 100 / viewport[\"scrollHeight\"])"
+      },
+      {
+        "repo": "microsoft/autogen",
+        "commit": "027ecf0a379bcc1d09956d46d12d44a3ad9cee14",
+        "file": "python/packages/autogen-ext/src/autogen_ext/agents/web_surfer/_multimodal_web_surfer.py",
+        "lines": "839-840",
+        "snippet": "        message_content = f\"web browser is open to the page [{page_title}]({self._page.url}).\\nThe viewport shows {percent_visible}% of the webpage, and is positioned {position_text}\\n\"\n        message_content += f\"The following text is visible in the viewport:\\n\\n{visible_text}\""
+      }
+    ],
+    "notes": "'The viewport shows P% of the webpage, and is positioned at the top of the page / N% down from the top / at the bottom of the page'. scroll_down/scroll_up (and element scroll) tools reveal the rest."
+  },
+  {
+    "framework": "AutoGen (microsoft/autogen; maintenance mode)",
+    "tool": "MultimodalWebSurfer summarize_page / answer_question",
+    "category": "web",
+    "default_cap": "page markdown is fed line by line to an inner LLM until remaining context (minus 1,105 screenshot tokens) is exhausted; the limit is enforced only for vision models",
+    "kind": "truncation",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "microsoft/autogen",
+        "commit": "027ecf0a379bcc1d09956d46d12d44a3ad9cee14",
+        "file": "python/packages/autogen-ext/src/autogen_ext/agents/web_surfer/_multimodal_web_surfer.py",
+        "lines": "902",
+        "snippet": "        for line in page_markdown.splitlines():"
+      },
+      {
+        "repo": "microsoft/autogen",
+        "commit": "027ecf0a379bcc1d09956d46d12d44a3ad9cee14",
+        "file": "python/packages/autogen-ext/src/autogen_ext/agents/web_surfer/_multimodal_web_surfer.py",
+        "lines": "914-918",
+        "snippet": "            if self._model_client.model_info[\"vision\"] and remaining <= 0:\n                break\n\n            if self._model_client.model_info[\"vision\"] and remaining <= self.SCREENSHOT_TOKENS:\n                break"
+      },
+      {
+        "repo": "microsoft/autogen",
+        "commit": "027ecf0a379bcc1d09956d46d12d44a3ad9cee14",
+        "file": "python/packages/autogen-ext/src/autogen_ext/agents/web_surfer/_multimodal_web_surfer.py",
+        "lines": "920",
+        "snippet": "            buffer += line"
+      }
+    ],
+    "notes": "The inner summarizer prompt carries no notice that the page was cut, and the calling agent only receives the summary/answer text, so it cannot tell the answer came from a partial page. Also, lines are concatenated without newline separators (splitlines() then `buffer += line`)."
+  },
+  {
+    "framework": "DSPy",
+    "tool": "dspy.Retrieve",
+    "category": "retrieval",
+    "default_cap": "k=3 passages",
+    "kind": "selection",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "stanfordnlp/dspy",
+        "commit": "4b60eb4477e9ae2a0c111c4a1dc477f4f2d04043",
+        "file": "dspy/retrievers/retrieve.py",
+        "lines": "23-25",
+        "snippet": "    def __init__(self, k=3, callbacks=None):\n        self.stage = random.randbytes(8).hex()\n        self.k = k"
+      },
+      {
+        "repo": "stanfordnlp/dspy",
+        "commit": "4b60eb4477e9ae2a0c111c4a1dc477f4f2d04043",
+        "file": "dspy/retrievers/retrieve.py",
+        "lines": "56",
+        "snippet": "        passages = dspy.settings.rm(query, k=k, **kwargs)"
+      },
+      {
+        "repo": "stanfordnlp/dspy",
+        "commit": "4b60eb4477e9ae2a0c111c4a1dc477f4f2d04043",
+        "file": "dspy/retrievers/retrieve.py",
+        "lines": "63-65",
+        "snippet": "        passages = [psg.long_text for psg in passages]\n\n        return Prediction(passages=passages)"
+      }
+    ],
+    "notes": "Returns Prediction(passages=[...]) holding only each passage's long_text: scores, pids and any hit count are discarded (line 63). k can be overridden per call (forward(query, k=...)) but there is no offset/pagination. For top-k dense or late-interaction retrieval, 'how many matched' is undefined, and nothing tells the program/agent that more relevant passages may exist. Related: dspy.ReAct, on ContextWindowExceededError, silently deletes the oldest tool call (thought/tool_name/tool_args/observation) from the trajectory with only a logger.warning (dspy/predict/react.py:151-162, 183-199). The model is not told."
+  },
+  {
+    "framework": "DSPy",
+    "tool": "dspy.ColBERTv2 (client)",
+    "category": "retrieval",
+    "default_cap": "k=10 (hosted-server GET path asserts k <= 100)",
+    "kind": "selection",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "stanfordnlp/dspy",
+        "commit": "4b60eb4477e9ae2a0c111c4a1dc477f4f2d04043",
+        "file": "dspy/dsp/colbertv2.py",
+        "lines": "23-28",
+        "snippet": "    def __call__(\n        self,\n        query: str,\n        k: int = 10,\n        simplify: bool = False,\n    ) -> list[str] | list[dotdict]:"
+      },
+      {
+        "repo": "stanfordnlp/dspy",
+        "commit": "4b60eb4477e9ae2a0c111c4a1dc477f4f2d04043",
+        "file": "dspy/dsp/colbertv2.py",
+        "lines": "55-57",
+        "snippet": "    topk = res_json[\"topk\"][:k]\n    topk = [{**d, \"long_text\": d[\"text\"]} for d in topk]\n    return topk[:k]"
+      }
+    ],
+    "notes": "Returns the server's topk list sliced to k (dotdicts of whatever fields the server returns, plus long_text). The client requests no total and reports none. When used as dspy.settings.rm behind dspy.Retrieve, Retrieve's k=3 is what gets passed."
+  },
+  {
+    "framework": "DSPy",
+    "tool": "dspy.retrievers.Embeddings",
+    "category": "retrieval",
+    "default_cap": "k=5 passages",
+    "kind": "selection",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "stanfordnlp/dspy",
+        "commit": "4b60eb4477e9ae2a0c111c4a1dc477f4f2d04043",
+        "file": "dspy/retrievers/embeddings.py",
+        "lines": "25",
+        "snippet": "        k: int = 5,"
+      },
+      {
+        "repo": "stanfordnlp/dspy",
+        "commit": "4b60eb4477e9ae2a0c111c4a1dc477f4f2d04043",
+        "file": "dspy/retrievers/embeddings.py",
+        "lines": "58-59",
+        "snippet": "        passages, indices, _scores = self.search_fn(query)\n        return dspy.Prediction(passages=passages, indices=indices)"
+      },
+      {
+        "repo": "stanfordnlp/dspy",
+        "commit": "4b60eb4477e9ae2a0c111c4a1dc477f4f2d04043",
+        "file": "dspy/retrievers/embeddings.py",
+        "lines": "103",
+        "snippet": "        top_k_indices = np.argsort(-scores, axis=1)[:, : self.k]"
+      }
+    ],
+    "notes": "Returns passages + indices only (scores dropped; EmbeddingsWithScores is the variant that returns them). No count and no pagination."
+  },
+  {
+    "framework": "Google ADK (google/adk-python)",
+    "tool": "load_web_page",
+    "category": "web",
+    "default_cap": "no length cap, but every text line with 3 or fewer whitespace-separated words is dropped",
+    "kind": "truncation",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/tools/load_web_page.py",
+        "lines": "338-340",
+        "snippet": "  if response.status_code == 200:\n    soup = BeautifulSoup(response.content, 'lxml')\n    text = soup.get_text(separator='\\n', strip=True)"
+      },
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/tools/load_web_page.py",
+        "lines": "344-346",
+        "snippet": "  # Split the text into lines, filtering out very short lines\n  # (e.g., single words or short subtitles)\n  return '\\n'.join(line for line in text.splitlines() if len(line.split()) > 3)"
+      }
+    ],
+    "notes": "A content filter rather than a positional cut, so 'truncation' here means content removed. I ran the exact filter (bs4+lxml, separator='\\n') on a small HTML revenue table. Every cell ('North America', '$1,204M', ...), the <h1>, and 'Total: $3,610M' were removed, while the sentence 'The table below lists revenue by region for the fiscal year.' survived. The agent is told a table exists but gets none of its values, which is a direct fabrication trigger. Non-200 responses are replaced by an explicit 'Failed to fetch url: ...'."
+  },
+  {
+    "framework": "Google ADK (google/adk-python)",
+    "tool": "google_search (Gemini built-in grounding; also url_context)",
+    "category": "search",
+    "default_cap": "none in ADK code; result selection happens server-side inside Gemini and is not visible in source",
+    "kind": "none",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/tools/google_search_tool.py",
+        "lines": "79-81",
+        "snippet": "      llm_request.config.tools.append(\n          types.Tool(google_search=types.GoogleSearch())\n      )"
+      }
+    ],
+    "notes": "NOT VERIFIABLE FROM SOURCE: ADK only appends types.Tool(google_search=types.GoogleSearch()) to the request. How many results Gemini retrieves, and whether the model is told results were limited, is decided server-side. kind/marker here describe ADK's client code only. url_context_tool.py:59 works the same way (types.Tool(url_context=types.UrlContext())), and so does VertexAiRagRetrieval with Gemini models."
+  },
+  {
+    "framework": "Google ADK (google/adk-python)",
+    "tool": "load_artifacts (default)",
+    "category": "file",
+    "default_cap": "none for text-like artifacts (CSV/TXT/JSON/XML/DOCX text inserted in full)",
+    "kind": "none",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/tools/load_artifacts_tool.py",
+        "lines": "275-277",
+        "snippet": "  if is_text_like:\n    try:\n      return types.Part.from_text(text=data.decode('utf-8'))"
+      },
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/tools/load_artifacts_tool.py",
+        "lines": "428-433",
+        "snippet": "    return {\n        'artifact_names': artifact_names,\n        'status': (\n            'artifact contents temporarily inserted and removed. to access'\n            ' these artifacts, call load_artifacts tool again.'\n        ),"
+      }
+    ],
+    "notes": "Artifact contents are injected into the next LLM request ('Artifact X is:' + part). A requested name that does not resolve is skipped with only a logger warning (load_artifacts_tool.py:490), yet the function response still says 'artifact contents temporarily inserted' for every requested name. XLSX is shown by default as an explicit '[Binary artifact: ..., Content cannot be displayed inline.]', since spreadsheet parsing is opt-in (next row). DOCX extraction silently reads at most 10 MB of word/document.xml (line 123)."
+  },
+  {
+    "framework": "Google ADK (google/adk-python)",
+    "tool": "load_artifacts spreadsheet parsing (opt-in: enable_spreadsheet_parsing=True)",
+    "category": "file",
+    "default_cap": "first 100 rows per sheet (off by default; with the default setting XLSX is not parsed)",
+    "kind": "selection",
+    "marker": "announced",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/tools/load_artifacts_tool.py",
+        "lines": "175",
+        "snippet": "        max_rows = 100"
+      },
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/tools/load_artifacts_tool.py",
+        "lines": "178-183",
+        "snippet": "        if total_rows > max_rows:\n          df_display = df.head(max_rows)\n          truncation_notice = (\n              f'\\n\\n[Output is limited to the first {max_rows} rows. Total '\n              f'rows: {total_rows}]'\n          )"
+      },
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/tools/load_artifacts_tool.py",
+        "lines": "347",
+        "snippet": "      enable_spreadsheet_parsing: bool = False,"
+      }
+    ],
+    "notes": "Appends '[Output is limited to the first 100 rows. Total rows: N]', which states the count, but there is no way to request further rows. Not the default path."
+  },
+  {
+    "framework": "Google ADK (google/adk-python)",
+    "tool": "EnvironmentToolset ReadFile (@experimental)",
+    "category": "file",
+    "default_cap": "30,000 chars (MAX_OUTPUT_CHARS) of line-numbered content; head kept",
+    "kind": "truncation",
+    "marker": "announced",
+    "resume": "yes",
+    "evidence": [
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/tools/environment/_read_file_tool.py",
+        "lines": "146-151",
+        "snippet": "      result: dict[str, str | int] = {\n          'status': 'ok',\n          'content': _truncate(\n              numbered,\n              limit=self._max_output_chars,\n          ),"
+      },
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/tools/environment/_read_file_tool.py",
+        "lines": "153-154",
+        "snippet": "      if start > 1 or end < total:\n        result['total_lines'] = total"
+      },
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/tools/environment/_utils.py",
+        "lines": "22-26",
+        "snippet": "def truncate(text: str, limit: int = MAX_OUTPUT_CHARS) -> str:\n  \"\"\"Truncate text to *limit* characters with a notice.\"\"\"\n  if len(text) <= limit:\n    return text\n  return text[:limit] + f'\\n... (truncated, {len(text)} total chars)'"
+      },
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/tools/environment/_constants.py",
+        "lines": "26",
+        "snippet": "MAX_OUTPUT_CHARS = 30_000"
+      }
+    ],
+    "notes": "Notice '\\n... (truncated, N total chars)' gives the total size. The start_line/end_line parameters allow resuming, but the notice does not mention them. On a default full-file read, total_lines is omitted even when content was truncated (it is only added when a sub-range was requested), and the cut can fall mid-line. The toolset is marked @experimental; the cap is configurable via max_output_chars."
+  },
+  {
+    "framework": "Google ADK (google/adk-python)",
+    "tool": "EnvironmentToolset Execute (@experimental)",
+    "category": "shell",
+    "default_cap": "30,000 chars each for stdout and stderr (MAX_OUTPUT_CHARS); head kept",
+    "kind": "truncation",
+    "marker": "announced",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/tools/environment/_execute_tool.py",
+        "lines": "115-119",
+        "snippet": "    if execution_result.stdout:\n      result['stdout'] = _truncate(\n          execution_result.stdout,\n          limit=self._max_output_chars,\n      )"
+      },
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/tools/environment/_utils.py",
+        "lines": "22-26",
+        "snippet": "def truncate(text: str, limit: int = MAX_OUTPUT_CHARS) -> str:\n  \"\"\"Truncate text to *limit* characters with a notice.\"\"\"\n  if len(text) <= limit:\n    return text\n  return text[:limit] + f'\\n... (truncated, {len(text)} total chars)'"
+      }
+    ],
+    "notes": "Same '... (truncated, N total chars)' notice, with total size but no retrieval hint. The toolset is marked @experimental."
+  },
+  {
+    "framework": "Google ADK (google/adk-python)",
+    "tool": "ExecuteBashTool",
+    "category": "shell",
+    "default_cap": "none",
+    "kind": "none",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/tools/bash_tool.py",
+        "lines": "262-267",
+        "snippet": "      return {\n          \"stdout\": (\n              stdout.decode(errors=\"replace\")\n              if stdout\n              else \"<no stdout captured>\"\n          ),"
+      }
+    ],
+    "notes": "stdout/stderr are returned in full (decoded), plus returncode."
+  },
+  {
+    "framework": "Google ADK (google/adk-python)",
+    "tool": "BigQueryToolset execute_sql (also Spanner / Bigtable query tools)",
+    "category": "sql",
+    "default_cap": "50 rows (max_query_result_rows=50)",
+    "kind": "selection",
+    "marker": "announced",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/integrations/bigquery/config.py",
+        "lines": "74",
+        "snippet": "  max_query_result_rows: int = 50"
+      },
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/integrations/bigquery/query_tool.py",
+        "lines": "309-313",
+        "snippet": "    row_iterator = bq_client.query_and_wait(\n        query,\n        job_config=job_config,\n        project=project_id,\n        max_results=settings.max_query_result_rows,"
+      },
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/integrations/bigquery/query_tool.py",
+        "lines": "327-332",
+        "snippet": "    result: dict[str, Any] = {\"status\": \"SUCCESS\", \"rows\": rows}\n    if (\n        settings.max_query_result_rows is not None\n        and len(rows) == settings.max_query_result_rows\n    ):\n      result[\"result_is_likely_truncated\"] = True"
+      }
+    ],
+    "notes": "The response carries the boolean \"result_is_likely_truncated\": True, with no total row count. Its meaning is explained in the execute_sql docstring, which ADK turns into the tool description. The flag is heuristic: len(rows) == 50, so a result of exactly 50 rows is flagged (false positive). There is no page token/offset, so the agent must rewrite the SQL (LIMIT/OFFSET, aggregation). Spanner: max_executed_query_result_rows=50, same flag (tools/spanner/settings.py:266, tools/spanner/utils.py:124-129). Bigtable: max_query_result_rows=50, and the flag is set only if a 51st row exists (tools/bigtable/settings.py:27, tools/bigtable/query_tool.py:111-129). google.adk.tools.bigquery is now a deprecation shim for google.adk.integrations.bigquery."
+  },
+  {
+    "framework": "Google ADK (google/adk-python)",
+    "tool": "FilesRetrieval / LlamaIndexRetrieval",
+    "category": "retrieval",
+    "default_cap": "returns only nodes[0].text, the single top chunk of LlamaIndex's default top-2 retrieval (as_retriever() default similarity_top_k=2)",
+    "kind": "selection",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/tools/retrieval/llama_index_retrieval.py",
+        "lines": "41",
+        "snippet": "    nodes = self.retriever.retrieve(args['query'])"
+      },
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/tools/retrieval/llama_index_retrieval.py",
+        "lines": "43-47",
+        "snippet": "    return (\n        f'No matching result found for the query: {args[\"query\"]}'\n        if not nodes\n        else nodes[0].text\n    )"
+      },
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/tools/retrieval/files_retrieval.py",
+        "lines": "90-93",
+        "snippet": "    retriever = VectorStoreIndex.from_documents(\n        SimpleDirectoryReader(input_dir).load_data(),\n        embed_model=embedding_model,\n    ).as_retriever()"
+      },
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/constants.py",
+        "lines": "12",
+        "snippet": "DEFAULT_SIMILARITY_TOP_K = 2"
+      }
+    ],
+    "notes": "Even when the retriever returns several nodes, the agent gets one chunk, with no score and no indication that other chunks matched. Only zero hits is announced ('No matching result found for the query: ...'). VertexAiRagRetrieval returns every context text for non-Gemini models (vertex_ai_rag_retrieval.py:120-124). With Gemini it runs as a server-side built-in (not auditable)."
+  },
+  {
+    "framework": "Google ADK (google/adk-python)",
+    "tool": "DiscoveryEngineSearchTool",
+    "category": "search",
+    "default_cap": "first page of results only; max_results=None leaves page_size unset (the server-default page size is not visible in source)",
+    "kind": "selection",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/tools/discovery_engine_search_tool.py",
+        "lines": "143",
+        "snippet": "      max_results: Optional[int] = None,"
+      },
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/tools/discovery_engine_search_tool.py",
+        "lines": "274-279",
+        "snippet": "    if self._max_results:\n      request.page_size = self._max_results\n\n    results = []\n    response = self._discovery_engine_client.search(request)\n    for item in response.results:"
+      },
+      {
+        "repo": "google/adk-python",
+        "commit": "9b9aac038fcc8a2358331bc93d58dca4b85d31d2",
+        "file": "src/google/adk/tools/discovery_engine_search_tool.py",
+        "lines": "290",
+        "snippet": "    return {'status': 'success', 'results': results}"
+      }
+    ],
+    "notes": "Iterates response.results (the first page's results) and returns only {'status': 'success', 'results': [...]}. No total and no next page are forwarded to the agent."
+  }
+]

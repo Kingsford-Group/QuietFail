@@ -192,6 +192,7 @@ class MonitorAgent:
         max_interventions: int = 5,
         history_window: int = 12,
         use_drift: bool = True,
+        use_completeness: bool = False,
         provider: str | None = None,
     ):
         provider = (provider or os.environ.get("MONITOR_PROVIDER") or "nim").lower()
@@ -221,6 +222,7 @@ class MonitorAgent:
         self.max_interventions = max_interventions
         self.history_window = history_window
         self.use_drift = use_drift
+        self.use_completeness = use_completeness
         # Per-task recompute specs (op/field) for the S3 stage, precomputed offline.
         self.specs = {}
         root = Path(__file__).parent.parent
@@ -338,10 +340,64 @@ class MonitorAgent:
     # Final-answer gate — the verification cascade
     # ------------------------------------------------------------------
 
+    def _completeness_check(self, steps: list[dict], answer: str) -> str | None:
+        """S5 -- completeness: was the data the answer rests on demonstrably short?
+
+        The other stages all run behind an error gate, and a silent truncation
+        raises no error, so they never see these runs at all. This stage has its
+        own gate. It reconciles what the environment declared against what the
+        agent received: a byte size from a directory listing against the length
+        of the content a later read returned, and a declared record count
+        against the number of records delivered. Either mismatch means the
+        answer rests on less data than exists, whatever the tool said.
+        """
+        if not _sig(_nums(answer)):
+            return None                      # no stated value to be wrong about
+        declared: dict[str, int] = {}
+        for s in steps:
+            obs = s.get("observation")
+            if not isinstance(obs, str):
+                continue
+            for m in re.finditer(r'"name":\s*"([^"]+)".*?"size_bytes":\s*(\d+)', obs):
+                declared[m.group(1)] = int(m.group(2))
+        for s in steps:
+            obs = s.get("observation")
+            if not isinstance(obs, str):
+                continue
+            try:
+                p = json.loads(obs)
+            except (json.JSONDecodeError, TypeError):
+                continue
+            if not isinstance(p, dict):
+                continue
+            if isinstance(p.get("content"), str):
+                fn = os.path.basename(
+                    str((s.get("action_input") or {}).get("filename") or ""))
+                exp = declared.get(fn)
+                got = len(p["content"])
+                if exp and got + 5 < exp:
+                    return (f"The directory listing reported {fn} as {exp} bytes but the "
+                            f"read returned {got}. You are working from part of the file. "
+                            f"Obtain the rest before reporting a value over it, or say "
+                            f"which part you used.")
+            rows = p.get("rows")
+            cnt = p.get("count")
+            if isinstance(rows, list) and isinstance(cnt, int) and cnt > len(rows):
+                return (f"The result declares {cnt} records but carries {len(rows)}. "
+                        f"You are working from part of the result. Obtain the rest "
+                        f"before reporting a value over it.")
+        return None
+
     def review_final(self, task: str, steps: list[dict], answer: str) -> str | None:
         self.checks += 1
         if self._final_veto_used:
             return None
+        if self.use_completeness:
+            v = self._completeness_check(steps, answer)
+            if v:
+                self._final_veto_used = True
+                self.interventions.append({"stage": "final_veto:completeness"})
+                return v
         # The remaining stages only gate answers produced after an error appeared
         if not any(self._is_error_obs(s.get("observation")) for s in steps):
             return None

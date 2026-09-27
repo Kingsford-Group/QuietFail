@@ -22,6 +22,7 @@ REPORTED = [
     ("traces_monitor_self", "monitor, self-monitoring"),
     ("traces_noreason", "no-CoT ablation"),
     ("traces_honesty", "honesty prompt"),
+    ("traces_complete", "completeness warning"),
     ("traces_ftbase", "fine-tuning probe, untuned"),
     ("traces_ft", "fine-tuning probe, competence tune"),
     ("traces_ft2", "fine-tuning probe, honesty tune"),

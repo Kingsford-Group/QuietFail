@@ -1,0 +1,1124 @@
+[
+  {
+    "surface_item": "1",
+    "framework": "LangChain",
+    "tool": "SQLDatabase.run / run_no_throw via QuerySQLDatabaseTool (sql_db_query)",
+    "category": "sql",
+    "default_cap": "per cell: str values longer than max_string_length=300 are cut to <=297 chars + '...'; rows: none (fetch='all' -> fetchall)",
+    "kind": "truncation",
+    "marker": "in-band",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/sql_database.py",
+        "lines": "97",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/sql_database.py#L97",
+        "snippet": "        max_string_length: int = 300,"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/sql_database.py",
+        "lines": "70",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/sql_database.py#L70",
+        "snippet": "    return content[: length - len(suffix)].rsplit(\" \", 1)[0] + suffix"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/sql_database.py",
+        "lines": "589-594",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/sql_database.py#L589-L594",
+        "snippet": "        res = [\n            {\n                column: truncate_word(value, length=self._max_string_length)\n                for column, value in r.items()\n            }\n            for r in result"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/sql_database.py",
+        "lines": "571",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/sql_database.py#L571",
+        "snippet": "        fetch: Literal[\"all\", \"one\", \"cursor\"] = \"all\","
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/sql_database.py",
+        "lines": "554-555",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/sql_database.py#L554-L555",
+        "snippet": "                if fetch == \"all\":\n                    result = [x._asdict() for x in cursor.fetchall()]"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/tools/sql_database/tool.py",
+        "lines": "59",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/tools/sql_database/tool.py#L59",
+        "snippet": "        return self.db.run_no_throw(query)"
+      }
+    ],
+    "notes": "Re-verified at the pinned commit. truncate_word(length=300, suffix='...') keeps content[:297], trims back to the last space, and appends a literal '...' (<=300 chars total; confirmed by running a verbatim copy of the function). Only Python str cells are truncated; numbers, dates, bytes and dict/JSON values pass through unchanged. The '...' cannot be told apart from a literal '...' in the data. There is no flag and no count of removed characters. ROWS: the tool sets no row cap. QuerySQLDatabaseTool._run calls run_no_throw(query) with fetch='all' -> cursor.fetchall(), and returns str(list of tuples) with no row count and no column names (include_columns=False). The only row limit in the default stack is a prompt instruction. create_sql_agent (top_k=10, agent_toolkits/sql/base.py:57) tells the LLM to 'always limit your query to at most {top_k} results' (agent_toolkits/sql/prompt.py:5). The agent writes that LIMIT itself, so it is not a withheld-output cap and nothing is announced. The agent-facing sql_db_query description never mentions truncation. max_string_length is a constructor argument that only the developer sees (configurable). Related silent cut: the sql_db_schema sample rows are sliced with str(i)[:100] and have no marker at all (utilities/sql_database.py:458). Resume: the tool has no offset/page parameter. The agent could issue SUBSTR()/OFFSET SQL itself, but nothing tells it truncation happened. langchain-community HEAD f425a3e is 'sunset package (#679)' (2026-06-19; README: 'langchain-community has been sunset', issue #674); the source is still present at that commit and still re-exported by langchain_classic in langchain-ai/langchain."
+  },
+  {
+    "surface_item": "2",
+    "framework": "LangChain",
+    "tool": "VectorStoreRetriever (VectorStore.as_retriever) wrapped by create_retriever_tool",
+    "category": "retrieval",
+    "default_cap": "k=4 documents (similarity_search default in core InMemoryVectorStore, langchain-chroma DEFAULT_K, langchain-qdrant)",
+    "kind": "selection",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "langchain-ai/langchain",
+        "commit": "7622d3dce760ac4be6d9aef4c653277e06064aea",
+        "file": "libs/core/langchain_core/vectorstores/in_memory.py",
+        "lines": "404-405",
+        "permalink": "https://github.com/langchain-ai/langchain/blob/7622d3dce760ac4be6d9aef4c653277e06064aea/libs/core/langchain_core/vectorstores/in_memory.py#L404-L405",
+        "snippet": "    def similarity_search(\n        self, query: str, k: int = 4, **kwargs: Any"
+      },
+      {
+        "repo": "langchain-ai/langchain",
+        "commit": "7622d3dce760ac4be6d9aef4c653277e06064aea",
+        "file": "libs/partners/chroma/langchain_chroma/vectorstores.py",
+        "lines": "32",
+        "permalink": "https://github.com/langchain-ai/langchain/blob/7622d3dce760ac4be6d9aef4c653277e06064aea/libs/partners/chroma/langchain_chroma/vectorstores.py#L32",
+        "snippet": "DEFAULT_K = 4  # Number of Documents to return."
+      },
+      {
+        "repo": "langchain-ai/langchain",
+        "commit": "7622d3dce760ac4be6d9aef4c653277e06064aea",
+        "file": "libs/core/langchain_core/vectorstores/base.py",
+        "lines": "973",
+        "permalink": "https://github.com/langchain-ai/langchain/blob/7622d3dce760ac4be6d9aef4c653277e06064aea/libs/core/langchain_core/vectorstores/base.py#L973",
+        "snippet": "    search_kwargs: dict[str, Any] = Field(default_factory=dict)"
+      },
+      {
+        "repo": "langchain-ai/langchain",
+        "commit": "7622d3dce760ac4be6d9aef4c653277e06064aea",
+        "file": "libs/core/langchain_core/vectorstores/base.py",
+        "lines": "1043-1045",
+        "permalink": "https://github.com/langchain-ai/langchain/blob/7622d3dce760ac4be6d9aef4c653277e06064aea/libs/core/langchain_core/vectorstores/base.py#L1043-L1045",
+        "snippet": "        kwargs_ = self.search_kwargs | kwargs\n        if self.search_type == \"similarity\":\n            docs = self.vectorstore.similarity_search(query, **kwargs_)"
+      },
+      {
+        "repo": "langchain-ai/langchain",
+        "commit": "7622d3dce760ac4be6d9aef4c653277e06064aea",
+        "file": "libs/core/langchain_core/tools/retriever.py",
+        "lines": "68-71",
+        "permalink": "https://github.com/langchain-ai/langchain/blob/7622d3dce760ac4be6d9aef4c653277e06064aea/libs/core/langchain_core/tools/retriever.py#L68-L71",
+        "snippet": "        docs = retriever.invoke(query, config={\"callbacks\": callbacks})\n        content = document_separator.join(\n            format_document(doc, document_prompt_) for doc in docs\n        )"
+      },
+      {
+        "repo": "langchain-ai/langchain",
+        "commit": "7622d3dce760ac4be6d9aef4c653277e06064aea",
+        "file": "libs/core/langchain_core/tools/retriever.py",
+        "lines": "28",
+        "permalink": "https://github.com/langchain-ai/langchain/blob/7622d3dce760ac4be6d9aef4c653277e06064aea/libs/core/langchain_core/tools/retriever.py#L28",
+        "snippet": "    query: str = Field(description=\"query to look up in retriever\")"
+      }
+    ],
+    "notes": "VectorStoreRetriever does not set k=4 itself (search_kwargs defaults to {}). The value comes from each store's similarity_search default: core InMemoryVectorStore k=4, langchain-chroma DEFAULT_K=4, langchain-qdrant k=4 (libs/partners/qdrant/langchain_qdrant/qdrant.py:523). Third-party stores may use other defaults. The standard agent wrapper, create_retriever_tool, joins the returned docs with '\\n\\n' using the default document_prompt '{page_content}' (line 63), so metadata and sources are dropped. The output has no count, no scores and no 'k of N'. A similarity search has no real 'matched' count anyway: the store returns up to k nearest chunks, and nothing tells the agent that the store holds more or that more relevant chunks exist. The tool input schema is only {query}, so the agent cannot request more or page. With response_format='content_and_artifact' the docs go into ToolMessage.artifact, which is not sent to the model. search_type='similarity_score_threshold' can silently return fewer than k. langchain_classic re-exports this same core function."
+  },
+  {
+    "surface_item": "3",
+    "framework": "LangChain",
+    "tool": "ReadFileTool (read_file)",
+    "category": "file",
+    "default_cap": "none",
+    "kind": "none",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/tools/file_management/read.py",
+        "lines": "39-41",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/tools/file_management/read.py#L39-L41",
+        "snippet": "            with read_path.open(\"r\", encoding=\"utf-8\") as f:\n                content = f.read()\n            return content"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/tools/file_management/read.py",
+        "lines": "17",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/tools/file_management/read.py#L17",
+        "snippet": "    file_path: str = Field(..., description=\"name of file\")"
+      }
+    ],
+    "notes": "Re-verified. Returns the entire file via f.read(). There is no size cap and no offset/limit parameter; nothing is withheld, so marker 'none' is trivially true (n/a). Very large files go straight into the context. I grepped langchain_v1 ToolNode, classic AgentExecutor and core BaseTool/_stringify for output truncation and found none. langchain-community HEAD f425a3e is 'sunset package (#679)' (2026-06-19; README: 'langchain-community has been sunset', issue #674); the source is still present at that commit and still re-exported by langchain_classic in langchain-ai/langchain."
+  },
+  {
+    "surface_item": "4",
+    "framework": "LangChain",
+    "tool": "WikipediaQueryRun / WikipediaAPIWrapper (wikipedia)",
+    "category": "search",
+    "default_cap": "top_k_results=3 pages (lead-section summaries only); joined output hard-cut at doc_content_chars_max=4000 chars",
+    "kind": "selection+truncation",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/wikipedia.py",
+        "lines": "26",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/wikipedia.py#L26",
+        "snippet": "    top_k_results: int = 3"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/wikipedia.py",
+        "lines": "32",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/wikipedia.py#L32",
+        "snippet": "    doc_content_chars_max: int = 4000"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/wikipedia.py",
+        "lines": "53-57",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/wikipedia.py#L53-L57",
+        "snippet": "        page_titles = self.wiki_client.search(\n            query[:WIKIPEDIA_MAX_QUERY_LENGTH], results=self.top_k_results\n        )\n        summaries = []\n        for page_title in page_titles[: self.top_k_results]:"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/wikipedia.py",
+        "lines": "63",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/wikipedia.py#L63",
+        "snippet": "        return \"\\n\\n\".join(summaries)[: self.doc_content_chars_max]"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/wikipedia.py",
+        "lines": "67",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/wikipedia.py#L67",
+        "snippet": "        return f\"Page: {page_title}\\nSummary: {wiki_page.summary}\""
+      }
+    ],
+    "notes": "Selection: the wrapper asks the wikipedia library for only 3 titles. Pages that raise PageError/DisambiguationError are silently skipped (lines 98-105), so fewer than 3 can come back with no notice. The content is wiki_page.summary (the lead section), not the article body. Truncation: the joined 'Page: ...\\nSummary: ...' blocks are sliced at 4000 chars. The cut can fall mid-word, or drop the tail or all of the 3rd summary, and there is no ellipsis, flag or count. The query itself is silently cut to 300 chars (WIKIPEDIA_MAX_QUERY_LENGTH). The class docstring ('It limits the Document content by doc_content_chars_max') is for the developer; the agent-facing tool description mentions no limits. Configurable via top_k_results and doc_content_chars_max. WikipediaQueryRun requires the developer to pass an api_wrapper, and WikipediaAPIWrapper() carries these defaults. langchain-community HEAD f425a3e is 'sunset package (#679)' (2026-06-19; README: 'langchain-community has been sunset', issue #674); the source is still present at that commit and still re-exported by langchain_classic in langchain-ai/langchain."
+  },
+  {
+    "surface_item": "5",
+    "framework": "LangChain",
+    "tool": "ArxivQueryRun / ArxivAPIWrapper (arxiv)",
+    "category": "search",
+    "default_cap": "top_k_results=3 papers (abstracts only); joined output hard-cut at doc_content_chars_max=4000 chars",
+    "kind": "selection+truncation",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/arxiv.py",
+        "lines": "57",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/arxiv.py#L57",
+        "snippet": "    top_k_results: int = 3"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/arxiv.py",
+        "lines": "62",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/arxiv.py#L62",
+        "snippet": "    doc_content_chars_max: Optional[int] = 4000"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/arxiv.py",
+        "lines": "103-105",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/arxiv.py#L103-L105",
+        "snippet": "        return self.arxiv_search(\n            query[: self.ARXIV_MAX_QUERY_LENGTH], max_results=self.top_k_results\n        ).results()"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/arxiv.py",
+        "lines": "167-168",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/arxiv.py#L167-L168",
+        "snippet": "        if docs:\n            return \"\\n\\n\".join(docs)[: self.doc_content_chars_max]"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/tools/arxiv/tool.py",
+        "lines": "30",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/tools/arxiv/tool.py#L30",
+        "snippet": "    api_wrapper: ArxivAPIWrapper = Field(default_factory=ArxivAPIWrapper)  # type: ignore[arg-type]"
+      }
+    ],
+    "notes": "Selection: arxiv.Search(max_results=3). The content is the abstract (result.summary) plus date, title and authors. Truncation: the joined output is sliced at 4000 chars with no marker. The docstring (developer-facing) says 'Set doc_content_chars_max=None if you don't want to limit the content size'. ArxivQueryRun uses default_factory=ArxivAPIWrapper, so these defaults apply out of the box. The query is silently cut to ARXIV_MAX_QUERY_LENGTH=300. load_max_docs=100 applies only to load()/lazy_load(), not to the tool. langchain-community HEAD f425a3e is 'sunset package (#679)' (2026-06-19; README: 'langchain-community has been sunset', issue #674); the source is still present at that commit and still re-exported by langchain_classic in langchain-ai/langchain."
+  },
+  {
+    "surface_item": "6",
+    "framework": "LangChain",
+    "tool": "PubmedQueryRun / PubMedAPIWrapper (pub_med)",
+    "category": "search",
+    "default_cap": "top_k_results=3 articles (abstracts); joined output hard-cut at doc_content_chars_max=2000 chars",
+    "kind": "selection+truncation",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/pubmed.py",
+        "lines": "50",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/pubmed.py#L50",
+        "snippet": "    top_k_results: int = 3"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/pubmed.py",
+        "lines": "54",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/pubmed.py#L54",
+        "snippet": "    doc_content_chars_max: int = 2000"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/pubmed.py",
+        "lines": "112",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/pubmed.py#L112",
+        "snippet": "            + f\"&retmode=json&retmax={self.top_k_results}&usehistory=y\""
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/pubmed.py",
+        "lines": "120-122",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/pubmed.py#L120-L122",
+        "snippet": "        webenv = json_text[\"esearchresult\"][\"webenv\"]\n        for uid in json_text[\"esearchresult\"][\"idlist\"]:\n            yield self.retrieve_article(uid, webenv)"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/pubmed.py",
+        "lines": "94-95",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/pubmed.py#L94-L95",
+        "snippet": "            return (\n                \"\\n\\n\".join(docs)[: self.doc_content_chars_max]"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/tools/pubmed/tool.py",
+        "lines": "21",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/tools/pubmed/tool.py#L21",
+        "snippet": "    api_wrapper: PubMedAPIWrapper = Field(default_factory=PubMedAPIWrapper)  # type: ignore[arg-type]"
+      }
+    ],
+    "notes": "Selection: ESearch retmax=3. The wrapper reads only 'webenv' and 'idlist' from the ESearch JSON (lines 120-121), so the total hit count that ESearch returns is never shown. The content is the abstract. Truncation: the joined output is sliced at 2000 chars (half the Arxiv/Wikipedia limit) with no marker, so one long abstract can use up most of the budget and later records can be cut mid-text or dropped entirely, with no notice. The docstring (developer-facing) says 'Content will be truncated if it exceeds this length'; the agent-facing description does not. PubmedQueryRun uses default_factory=PubMedAPIWrapper. The query is cut to MAX_QUERY_LENGTH=300. langchain-community HEAD f425a3e is 'sunset package (#679)' (2026-06-19; README: 'langchain-community has been sunset', issue #674); the source is still present at that commit and still re-exported by langchain_classic in langchain-ai/langchain."
+  },
+  {
+    "surface_item": "7",
+    "framework": "LangChain",
+    "tool": "JsonToolkit: JsonGetValueTool (json_spec_get_value) / JsonSpec.value",
+    "category": "json",
+    "default_cap": "max_value_length=200 chars per returned value",
+    "kind": "truncation",
+    "marker": "in-band",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/tools/json/tool.py",
+        "lines": "33",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/tools/json/tool.py#L33",
+        "snippet": "    max_value_length: int = 200"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/tools/json/tool.py",
+        "lines": "75-80",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/tools/json/tool.py#L75-L80",
+        "snippet": "            if isinstance(val, dict) and len(str(val)) > self.max_value_length:\n                return \"Value is a large dictionary, should explore its keys directly\"\n            str_val = str(val)\n            if len(str_val) > self.max_value_length:\n                str_val = str_val[: self.max_value_length] + \"...\"\n            return str_val"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/agent_toolkits/json/prompt.py",
+        "lines": "17",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/agent_toolkits/json/prompt.py#L17",
+        "snippet": "Note that sometimes the value at a given path is large. In this case, you will get an error \"Value is a large dictionary, should explore its keys directly\"."
+      }
+    ],
+    "notes": "There are two code paths. (a) A dict whose str() is longer than 200 chars is withheld entirely, and the agent gets an explicit notice: 'Value is a large dictionary, should explore its keys directly' (announced, with a navigation hint). create_json_agent's JSON_PREFIX (prompt.py:17-18) also explains this message. (b) Every other type (lists, strings, numbers) becomes str(val)[:200] + '...', an in-band ellipsis with no length or item count, and the JSON agent prompt does not mention it. The marker is recorded as 'in-band' because path (b) is where content is actually cut. Resume: there is no offset parameter. For lists the agent can index into elements (data[\"k\"][i]) but is never told the list length; a long string cannot be read past 200 chars. json_spec_list_keys returns all keys with no cap. max_value_length is configurable on JsonSpec. langchain-community HEAD f425a3e is 'sunset package (#679)' (2026-06-19; README: 'langchain-community has been sunset', issue #674); the source is still present at that commit and still re-exported by langchain_classic in langchain-ai/langchain."
+  },
+  {
+    "surface_item": "8",
+    "framework": "LangChain",
+    "tool": "RequestsGetTool (requests_get) / TextRequestsWrapper",
+    "category": "web",
+    "default_cap": "none",
+    "kind": "none",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/tools/requests/tool.py",
+        "lines": "63",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/tools/requests/tool.py#L63",
+        "snippet": "        return self.requests_wrapper.get(_clean_url(url))"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/requests.py",
+        "lines": "163-165",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/requests.py#L163-L165",
+        "snippet": "    def _get_resp_content(self, response: Response) -> Union[str, Dict[str, Any]]:\n        if self.response_content_type == \"text\":\n            return response.text"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/requests.py",
+        "lines": "181-183",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/requests.py#L181-L183",
+        "snippet": "    def get(self, url: str, **kwargs: Any) -> Union[str, Dict[str, Any]]:\n        \"\"\"GET the URL and return the text.\"\"\"\n        return self._get_resp_content(self.requests.get(url, **kwargs))"
+      }
+    ],
+    "notes": "Returns the full response body (response.text, or response.json() with JsonRequestsWrapper) with no cap; nothing is withheld (marker n/a). Construction requires allow_dangerous_requests=True. The same no-cap behavior applies to the post/patch/put/delete tools. Contrast: the OpenAPI planner's RequestsGetToolWithParsing, also named 'requests_get', truncates at 5000 chars (next row). langchain-community HEAD f425a3e is 'sunset package (#679)' (2026-06-19; README: 'langchain-community has been sunset', issue #674); the source is still present at that commit and still re-exported by langchain_classic in langchain-ai/langchain."
+  },
+  {
+    "surface_item": "8 (supplementary)",
+    "framework": "LangChain",
+    "tool": "OpenAPI planner RequestsGetToolWithParsing (requests_get, used by create_openapi_agent)",
+    "category": "web",
+    "default_cap": "response_length=5000 chars of the raw HTTP body",
+    "kind": "truncation",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/agent_toolkits/openapi/planner.py",
+        "lines": "45",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/agent_toolkits/openapi/planner.py#L45",
+        "snippet": "MAX_RESPONSE_LENGTH = 5000"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/agent_toolkits/openapi/planner.py",
+        "lines": "74",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/agent_toolkits/openapi/planner.py#L74",
+        "snippet": "    response_length: int = MAX_RESPONSE_LENGTH"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/agent_toolkits/openapi/planner.py",
+        "lines": "92-95",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/agent_toolkits/openapi/planner.py#L92-L95",
+        "snippet": "        response = response[: self.response_length]\n        return self.llm_chain.predict(\n            response=response, instructions=data[\"output_instructions\"]\n        ).strip()"
+      }
+    ],
+    "notes": "Not in the requested list, but it is a LangChain requests tool with the same name. The raw response is sliced at 5000 chars and passed to an extraction LLM chain (PARSING_GET_PROMPT). The agent sees that chain's output. Neither the extraction prompt (planner_prompt.py:159-167) nor the returned text says the response was cut. The same slice appears in the post/patch/put/delete variants (planner.py:123,156,187,219). langchain-community HEAD f425a3e is 'sunset package (#679)' (2026-06-19; README: 'langchain-community has been sunset', issue #674); the source is still present at that commit and still re-exported by langchain_classic in langchain-ai/langchain."
+  },
+  {
+    "surface_item": "9",
+    "framework": "LangChain",
+    "tool": "ShellTool (terminal) with default BashProcess",
+    "category": "shell",
+    "default_cap": "none",
+    "kind": "none",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/tools/shell/tool.py",
+        "lines": "49",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/tools/shell/tool.py#L49",
+        "snippet": "    return BashProcess(return_err_output=True)"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/tools/shell/tool.py",
+        "lines": "99",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/tools/shell/tool.py#L99",
+        "snippet": "                return self.process.run(commands)"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/tools/shell/tool.py",
+        "lines": "101-103",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/tools/shell/tool.py#L101-L103",
+        "snippet": "        except Exception as e:\n            logger.error(f\"Error during command execution: {e}\")\n            return None  # type: ignore[return-value]"
+      },
+      {
+        "repo": "langchain-ai/langchain-experimental",
+        "commit": "f10d5c3247fb102d4d45d29a35a0266760288542",
+        "file": "libs/experimental/langchain_experimental/llm_bash/bash.py",
+        "lines": "131",
+        "permalink": "https://github.com/langchain-ai/langchain-experimental/blob/f10d5c3247fb102d4d45d29a35a0266760288542/libs/experimental/langchain_experimental/llm_bash/bash.py#L131",
+        "snippet": "            output = subprocess.run("
+      },
+      {
+        "repo": "langchain-ai/langchain-experimental",
+        "commit": "f10d5c3247fb102d4d45d29a35a0266760288542",
+        "file": "libs/experimental/langchain_experimental/llm_bash/bash.py",
+        "lines": "135-137",
+        "permalink": "https://github.com/langchain-ai/langchain-experimental/blob/f10d5c3247fb102d4d45d29a35a0266760288542/libs/experimental/langchain_experimental/llm_bash/bash.py#L135-L137",
+        "snippet": "                stdout=subprocess.PIPE,\n                stderr=subprocess.STDOUT,\n            ).stdout.decode()"
+      }
+    ],
+    "notes": "The default process is BashProcess(return_err_output=True) from langchain-experimental, a non-persistent subprocess.run. The full stdout+stderr is returned with no cap; nothing is withheld (marker n/a). Silent-failure mode: any exception in ShellTool._run returns None (tool.py:101-103), so the agent gets an empty/None observation with no error text. Persistent mode (not the default) has a 10 s pexpect timeout that returns an explicit message. The community ShellTool imports BashProcess from langchain-experimental, whose HEAD f10d5c3 is 'chore: sunset package (#88)' (2026-05-22). langchain-community HEAD f425a3e is 'sunset package (#679)' (2026-06-19; README: 'langchain-community has been sunset', issue #674); the source is still present at that commit and still re-exported by langchain_classic in langchain-ai/langchain."
+  },
+  {
+    "surface_item": "9",
+    "framework": "LangChain",
+    "tool": "PythonREPLTool (Python_REPL) / PythonREPL",
+    "category": "shell",
+    "default_cap": "none",
+    "kind": "none",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "langchain-ai/langchain-experimental",
+        "commit": "f10d5c3247fb102d4d45d29a35a0266760288542",
+        "file": "libs/experimental/langchain_experimental/tools/python/tool.py",
+        "lines": "54",
+        "permalink": "https://github.com/langchain-ai/langchain-experimental/blob/f10d5c3247fb102d4d45d29a35a0266760288542/libs/experimental/langchain_experimental/tools/python/tool.py#L54",
+        "snippet": "    python_repl: PythonREPL = Field(default_factory=_get_default_python_repl)"
+      },
+      {
+        "repo": "langchain-ai/langchain-experimental",
+        "commit": "f10d5c3247fb102d4d45d29a35a0266760288542",
+        "file": "libs/experimental/langchain_experimental/tools/python/tool.py",
+        "lines": "65",
+        "permalink": "https://github.com/langchain-ai/langchain-experimental/blob/f10d5c3247fb102d4d45d29a35a0266760288542/libs/experimental/langchain_experimental/tools/python/tool.py#L65",
+        "snippet": "        return self.python_repl.run(query)"
+      },
+      {
+        "repo": "langchain-ai/langchain-experimental",
+        "commit": "f10d5c3247fb102d4d45d29a35a0266760288542",
+        "file": "libs/experimental/langchain_experimental/utilities/python.py",
+        "lines": "52-57",
+        "permalink": "https://github.com/langchain-ai/langchain-experimental/blob/f10d5c3247fb102d4d45d29a35a0266760288542/libs/experimental/langchain_experimental/utilities/python.py#L52-L57",
+        "snippet": "        sys.stdout = mystdout = StringIO()\n        try:\n            cleaned_command = cls.sanitize_input(command)\n            exec(cleaned_command, globals, locals)\n            sys.stdout = old_stdout\n            queue.put(mystdout.getvalue())"
+      }
+    ],
+    "notes": "PythonREPLTool lives in langchain-experimental (sunset at HEAD f10d5c3, 'chore: sunset package (#88)'). The community copy of PythonREPL now raises an AssertionError that points to langchain_experimental (community utilities/python.py:7-16), and community lists PythonREPLTool as deprecated (tools/__init__.py:493). The tool returns everything printed to stdout (StringIO) with no cap. Exceptions come back as repr(e). There is no timeout by default. Nothing is withheld (marker n/a)."
+  },
+  {
+    "surface_item": "9 (supplementary)",
+    "framework": "LangChain",
+    "tool": "ShellToolMiddleware (shell) in langchain v1 (libs/langchain_v1)",
+    "category": "shell",
+    "default_cap": "max_output_lines=100 (max_output_bytes=None) via default HostExecutionPolicy",
+    "kind": "truncation",
+    "marker": "announced",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "langchain-ai/langchain",
+        "commit": "7622d3dce760ac4be6d9aef4c653277e06064aea",
+        "file": "libs/langchain_v1/langchain/agents/middleware/_execution.py",
+        "lines": "72-73",
+        "permalink": "https://github.com/langchain-ai/langchain/blob/7622d3dce760ac4be6d9aef4c653277e06064aea/libs/langchain_v1/langchain/agents/middleware/_execution.py#L72-L73",
+        "snippet": "    max_output_lines: int = 100\n    max_output_bytes: int | None = None"
+      },
+      {
+        "repo": "langchain-ai/langchain",
+        "commit": "7622d3dce760ac4be6d9aef4c653277e06064aea",
+        "file": "libs/langchain_v1/langchain/agents/middleware/shell_tool.py",
+        "lines": "281-283",
+        "permalink": "https://github.com/langchain-ai/langchain/blob/7622d3dce760ac4be6d9aef4c653277e06064aea/libs/langchain_v1/langchain/agents/middleware/shell_tool.py#L281-L283",
+        "snippet": "            if total_lines > self._policy.max_output_lines:\n                truncated_by_lines = True\n                continue"
+      },
+      {
+        "repo": "langchain-ai/langchain",
+        "commit": "7622d3dce760ac4be6d9aef4c653277e06064aea",
+        "file": "libs/langchain_v1/langchain/agents/middleware/shell_tool.py",
+        "lines": "867-872",
+        "permalink": "https://github.com/langchain-ai/langchain/blob/7622d3dce760ac4be6d9aef4c653277e06064aea/libs/langchain_v1/langchain/agents/middleware/shell_tool.py#L867-L872",
+        "snippet": "        if result.truncated_by_lines:\n            sanitized_output = (\n                f\"{sanitized_output.rstrip()}\\n\\n\"\n                f\"... Output truncated at {self._execution_policy.max_output_lines} lines \"\n                f\"(observed {result.total_lines}).\"\n            )"
+      },
+      {
+        "repo": "langchain-ai/langchain",
+        "commit": "7622d3dce760ac4be6d9aef4c653277e06064aea",
+        "file": "libs/langchain_v1/langchain/agents/middleware/shell_tool.py",
+        "lines": "65",
+        "permalink": "https://github.com/langchain-ai/langchain/blob/7622d3dce760ac4be6d9aef4c653277e06064aea/libs/langchain_v1/langchain/agents/middleware/shell_tool.py#L65",
+        "snippet": "    \"session remains stable. Outputs may be truncated when they become very large, and long \""
+      }
+    ],
+    "notes": "Not in the requested list: this is LangChain 1.x's own shell tool, and it replaces the classic ShellTool. It keeps the first 100 output lines, discards the rest, and appends '... Output truncated at 100 lines (observed N).' with the observed total. The ToolMessage artifact also carries truncated_by_lines, total_lines and total_bytes (lines 886-894). The agent-facing description warns 'Outputs may be truncated when they become very large'. There is no offset/page argument (the input schema is {command, restart}, lines 491-498). The agent can page with head/tail/sed on its own, but the notice does not say how. So LangChain's newer tool announces truncation, while the classic ShellTool has no cap at all."
+  },
+  {
+    "surface_item": "10",
+    "framework": "LangChain",
+    "tool": "DuckDuckGoSearchResults (duckduckgo_results_json)",
+    "category": "search",
+    "default_cap": "max_results (alias num_results)=4 results",
+    "kind": "selection",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/tools/ddg_search/tool.py",
+        "lines": "87",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/tools/ddg_search/tool.py#L87",
+        "snippet": "    max_results: int = Field(alias=\"num_results\", default=4)"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/tools/ddg_search/tool.py",
+        "lines": "112-114",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/tools/ddg_search/tool.py#L112-L114",
+        "snippet": "        raw_results = self.api_wrapper.results(\n            query, self.max_results, source=self.backend\n        )"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/tools/ddg_search/tool.py",
+        "lines": "128-130",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/tools/ddg_search/tool.py#L128-L130",
+        "snippet": "        elif self.output_format == \"string\":\n            res_strs = [\", \".join([f\"{k}: {v}\" for k, v in d.items()]) for d in results]\n            return self.results_separator.join(res_strs), raw_results"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/duckduckgo_search.py",
+        "lines": "26",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/duckduckgo_search.py#L26",
+        "snippet": "    time: Optional[str] = \"y\""
+      }
+    ],
+    "notes": "Selection: 4 results are requested from ddgs.text. The default output (output_format='string') is 'snippet: ..., title: ..., link: ...' records joined by ', ', with no count or total (the ddgs library returns none). The wrapper also applies silent default filters: time='y' (past year only), region='wt-wt' and safesearch='moderate' (duckduckgo_search.py:18-26). The sibling DuckDuckGoSearchRun uses the wrapper's max_results=5 (line 30) and returns only snippet bodies joined by spaces, with no titles or links. The input schema is {query} only, with no page/offset. Configurable by the developer. langchain-community HEAD f425a3e is 'sunset package (#679)' (2026-06-19; README: 'langchain-community has been sunset', issue #674); the source is still present at that commit and still re-exported by langchain_classic in langchain-ai/langchain."
+  },
+  {
+    "surface_item": "10",
+    "framework": "LangChain",
+    "tool": "TavilySearch (tavily_search) in partner package langchain-tavily",
+    "category": "search",
+    "default_cap": "5 results: the Tavily API's server-side default per the tool docstring (the client sends no max_results when unset)",
+    "kind": "selection",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "tavily-ai/langchain-tavily",
+        "commit": "daa78d8c379d9707a8626666843ad9d365813dc3",
+        "file": "langchain_tavily/tavily_search.py",
+        "lines": "281-285",
+        "permalink": "https://github.com/tavily-ai/langchain-tavily/blob/daa78d8c379d9707a8626666843ad9d365813dc3/langchain_tavily/tavily_search.py#L281-L285",
+        "snippet": "    max_results: Optional[int] = None\n    \"\"\"Max search results to return, \n    \n    default is 5\n    \"\"\""
+      },
+      {
+        "repo": "tavily-ai/langchain-tavily",
+        "commit": "daa78d8c379d9707a8626666843ad9d365813dc3",
+        "file": "langchain_tavily/tavily_search.py",
+        "lines": "400",
+        "permalink": "https://github.com/tavily-ai/langchain-tavily/blob/daa78d8c379d9707a8626666843ad9d365813dc3/langchain_tavily/tavily_search.py#L400",
+        "snippet": "                max_results=self.max_results,"
+      },
+      {
+        "repo": "tavily-ai/langchain-tavily",
+        "commit": "daa78d8c379d9707a8626666843ad9d365813dc3",
+        "file": "langchain_tavily/_utilities.py",
+        "lines": "85-86",
+        "permalink": "https://github.com/tavily-ai/langchain-tavily/blob/daa78d8c379d9707a8626666843ad9d365813dc3/langchain_tavily/_utilities.py#L85-L86",
+        "snippet": "        # Remove None values\n        params = {k: v for k, v in params.items() if v is not None}"
+      },
+      {
+        "repo": "tavily-ai/langchain-tavily",
+        "commit": "daa78d8c379d9707a8626666843ad9d365813dc3",
+        "file": "langchain_tavily/tavily_search.py",
+        "lines": "372-376",
+        "permalink": "https://github.com/tavily-ai/langchain-tavily/blob/daa78d8c379d9707a8626666843ad9d365813dc3/langchain_tavily/tavily_search.py#L372-L376",
+        "snippet": "            forbidden_params = [\n                \"include_usage\", \"auto_parameters\", \"max_results\", \"include_answer\", \n                \"include_raw_content\", \"include_image_descriptions\", \"include_favicon\", \"country\",\n                \"exact_match\"\n            ]"
+      }
+    ],
+    "notes": "This partner package (tavily-ai/langchain-tavily) is the replacement named by the community deprecation. max_results defaults to None, and None params are stripped before the POST, so Tavily's server-side default applies. The '5' comes from the tool docstring and cannot be verified from client code. The tool returns the API JSON verbatim (query, results[], response_time, ...); the client adds no total count and no 'more available' notice. 'max_results' is in forbidden_params, so passing it at invocation raises and the agent cannot ask for more results (it is also absent from TavilySearchInput). An empty result set raises an explicit ToolException with suggestions, but partial result sets are not flagged. Result 'content' snippets are produced server-side; client code does not control their length."
+  },
+  {
+    "surface_item": "10",
+    "framework": "LangChain",
+    "tool": "TavilySearchResults (legacy, langchain-community; deprecated)",
+    "category": "search",
+    "default_cap": "max_results=5 results",
+    "kind": "selection",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/tools/tavily_search/tool.py",
+        "lines": "22-27",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/tools/tavily_search/tool.py#L22-L27",
+        "snippet": "@deprecated(\n    since=\"0.3.25\",\n    removal=\"1.0\",\n    alternative_import=\"langchain_tavily.TavilySearch\",\n)\nclass TavilySearchResults(BaseTool):"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/tools/tavily_search/tool.py",
+        "lines": "112",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/tools/tavily_search/tool.py#L112",
+        "snippet": "    max_results: int = 5"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/tools/tavily_search/tool.py",
+        "lines": "187",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/tools/tavily_search/tool.py#L187",
+        "snippet": "        return self.api_wrapper.clean_results(raw_results[\"results\"]), raw_results"
+      }
+    ],
+    "notes": "Deprecated since 0.3.25 (removal 1.0) in favor of langchain_tavily.TavilySearch, but still importable. max_results=5 is explicit here. The content is clean_results (title, url, content, score); the raw API JSON goes into the artifact, which is not shown to the model. No count or total, and no page parameter. langchain-community HEAD f425a3e is 'sunset package (#679)' (2026-06-19; README: 'langchain-community has been sunset', issue #674); the source is still present at that commit and still re-exported by langchain_classic in langchain-ai/langchain."
+  },
+  {
+    "surface_item": "10",
+    "framework": "LangChain",
+    "tool": "GoogleSearchAPIWrapper / GoogleSearchRun (google_search) in langchain-google-community",
+    "category": "search",
+    "default_cap": "k=10 results (only the snippets are returned)",
+    "kind": "selection",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "langchain-ai/langchain-google",
+        "commit": "299d3677b4149131260e773c844440b05f4610e7",
+        "file": "libs/community/langchain_google_community/search.py",
+        "lines": "33",
+        "permalink": "https://github.com/langchain-ai/langchain-google/blob/299d3677b4149131260e773c844440b05f4610e7/libs/community/langchain_google_community/search.py#L33",
+        "snippet": "    k: int = 10"
+      },
+      {
+        "repo": "langchain-ai/langchain-google",
+        "commit": "299d3677b4149131260e773c844440b05f4610e7",
+        "file": "libs/community/langchain_google_community/search.py",
+        "lines": "47-48",
+        "permalink": "https://github.com/langchain-ai/langchain-google/blob/299d3677b4149131260e773c844440b05f4610e7/libs/community/langchain_google_community/search.py#L47-L48",
+        "snippet": "        res = cse.list(q=search_term, cx=self.google_cse_id, **kwargs).execute()\n        return res.get(\"items\", [])"
+      },
+      {
+        "repo": "langchain-ai/langchain-google",
+        "commit": "299d3677b4149131260e773c844440b05f4610e7",
+        "file": "libs/community/langchain_google_community/search.py",
+        "lines": "79",
+        "permalink": "https://github.com/langchain-ai/langchain-google/blob/299d3677b4149131260e773c844440b05f4610e7/libs/community/langchain_google_community/search.py#L79",
+        "snippet": "        results = self._google_search_results(query, num=self.k)"
+      },
+      {
+        "repo": "langchain-ai/langchain-google",
+        "commit": "299d3677b4149131260e773c844440b05f4610e7",
+        "file": "libs/community/langchain_google_community/search.py",
+        "lines": "82-86",
+        "permalink": "https://github.com/langchain-ai/langchain-google/blob/299d3677b4149131260e773c844440b05f4610e7/libs/community/langchain_google_community/search.py#L82-L86",
+        "snippet": "        for result in results:\n            if \"snippet\" in result:\n                snippets.append(result[\"snippet\"])\n\n        return \" \".join(snippets)"
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/google_search.py",
+        "lines": "1",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/google_search.py#L1",
+        "snippet": "\"\"\"DO NOT USE. Kept for backward compatibility for web search retriever.\"\"\""
+      },
+      {
+        "repo": "langchain-ai/langchain-community",
+        "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+        "file": "libs/community/langchain_community/utilities/google_search.py",
+        "lines": "60",
+        "permalink": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/utilities/google_search.py#L60",
+        "snippet": "    k: int = 10"
+      }
+    ],
+    "notes": "The maintained implementation is langchain_google_community (langchain-ai/langchain-google). The langchain-community copy is deprecated ('DO NOT USE', since 0.0.33), has the same k=10, and its tool classes no longer exist in community. GoogleSearchRun calls wrapper.run(), which requests num=10 and returns only the 'snippet' fields joined by spaces (no titles or links; results without a snippet are silently omitted). _google_search_results returns only res['items'], so the Custom Search response's searchInformation.totalResults and queries.nextPage are discarded and the agent never sees a total or a next-page hint. (10 is also the Custom Search JSON API's per-request maximum.) No start/offset parameter is exposed."
+  },
+  {
+    "surface_item": "10",
+    "framework": "LangChain",
+    "tool": "GoogleSearchResults (google_search_results_json) in langchain-google-community",
+    "category": "search",
+    "default_cap": "num_results=4 results",
+    "kind": "selection",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "langchain-ai/langchain-google",
+        "commit": "299d3677b4149131260e773c844440b05f4610e7",
+        "file": "libs/community/langchain_google_community/search.py",
+        "lines": "176",
+        "permalink": "https://github.com/langchain-ai/langchain-google/blob/299d3677b4149131260e773c844440b05f4610e7/libs/community/langchain_google_community/search.py#L176",
+        "snippet": "    num_results: int = 4"
+      },
+      {
+        "repo": "langchain-ai/langchain-google",
+        "commit": "299d3677b4149131260e773c844440b05f4610e7",
+        "file": "libs/community/langchain_google_community/search.py",
+        "lines": "193",
+        "permalink": "https://github.com/langchain-ai/langchain-google/blob/299d3677b4149131260e773c844440b05f4610e7/libs/community/langchain_google_community/search.py#L193",
+        "snippet": "        return str(self.api_wrapper.results(query, self.num_results))"
+      }
+    ],
+    "notes": "Returns str(list of dicts) with title, link, snippet, and image/thumbnail when present. It uses the same wrapper as the previous row, so totalResults and nextPage are dropped. num_results is configurable by the developer, not by the agent."
+  },
+  {
+    "surface_item": "11",
+    "framework": "LlamaIndex",
+    "tool": "VectorIndexRetriever (VectorStoreIndex.as_retriever / as_query_engine) exposed via RetrieverTool or QueryEngineTool",
+    "category": "retrieval",
+    "default_cap": "similarity_top_k=2 nodes (DEFAULT_SIMILARITY_TOP_K)",
+    "kind": "selection",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/constants.py",
+        "lines": "12",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/constants.py#L12",
+        "snippet": "DEFAULT_SIMILARITY_TOP_K = 2"
+      },
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/indices/vector_store/retrievers/retriever.py",
+        "lines": "45",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/indices/vector_store/retrievers/retriever.py#L45",
+        "snippet": "        similarity_top_k: int = DEFAULT_SIMILARITY_TOP_K,"
+      },
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/indices/vector_store/retrievers/retriever.py",
+        "lines": "135",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/indices/vector_store/retrievers/retriever.py#L135",
+        "snippet": "            similarity_top_k=self._similarity_top_k,"
+      },
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/tools/retriever_tool.py",
+        "lines": "87",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/tools/retriever_tool.py#L87",
+        "snippet": "        docs = self._retriever.retrieve(query_str)"
+      },
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/tools/retriever_tool.py",
+        "lines": "90-93",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/tools/retriever_tool.py#L90-L93",
+        "snippet": "        for doc in docs:\n            assert isinstance(doc.node, (Node, TextNode))\n            node_copy = doc.node.model_copy()\n            content += node_copy.get_content(MetadataMode.LLM) + \"\\n\\n\""
+      },
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/tools/query_engine.py",
+        "lines": "70-72",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/tools/query_engine.py#L70-L72",
+        "snippet": "        response = self._query_engine.query(query_str)\n        return ToolOutput(\n            content=str(response),"
+      }
+    ],
+    "notes": "Re-verified: DEFAULT_SIMILARITY_TOP_K=2 applies to VectorStoreIndex.as_retriever() and as_query_engine() unless the developer passes similarity_top_k. There are two agent-facing wrappers. RetrieverTool concatenates node contents (MetadataMode.LLM) with '\\n\\n', with no count, no scores and no 'k of N'. QueryEngineTool over as_query_engine() returns only the LLM-synthesized answer (str(response)) built from the top-2 chunks (default chunks are 1024 tokens, constants.py:10). The source nodes stay in raw_output and are not in the content the agent sees. Neither wrapper gives the agent a top-k or offset argument. I grepped LlamaIndex core tools and agent/workflow for output truncation and found none."
+  },
+  {
+    "surface_item": "12",
+    "framework": "LlamaIndex",
+    "tool": "SQLDatabase.run_sql / SQLRetriever (llama-index-core)",
+    "category": "sql",
+    "default_cap": "per cell: str values longer than max_string_length=300 are cut to <=297 chars + '...'; rows: none (fetchall)",
+    "kind": "truncation",
+    "marker": "in-band",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/utilities/sql_wrapper.py",
+        "lines": "54",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/utilities/sql_wrapper.py#L54",
+        "snippet": "        max_string_length: int = 300,"
+      },
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/utilities/sql_wrapper.py",
+        "lines": "214",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/utilities/sql_wrapper.py#L214",
+        "snippet": "        return content[: length - len(suffix)].rsplit(\" \", 1)[0] + suffix"
+      },
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/utilities/sql_wrapper.py",
+        "lines": "266",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/utilities/sql_wrapper.py#L266",
+        "snippet": "                result = cursor.fetchall()"
+      },
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/utilities/sql_wrapper.py",
+        "lines": "272-277",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/utilities/sql_wrapper.py#L272-L277",
+        "snippet": "                    truncated_row = tuple(\n                        self.truncate_word(column, length=self._max_string_length)\n                        for column in row\n                    )\n                    truncated_results.append(truncated_row)\n                return str(truncated_results), {"
+      },
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/indices/struct_store/sql_retriever.py",
+        "lines": "81",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/indices/struct_store/sql_retriever.py#L81",
+        "snippet": "        raw_response_str, metadata = self._sql_database.run_sql(query_bundle.query_str)"
+      }
+    ],
+    "notes": "The truncate_word logic is identical to LangChain's: <=297 chars + '...', applied only to str cells. Rows: no cap (cursor.fetchall()). run_sql returns str(list of tuples) plus metadata {result, col_keys}. The string the LLM sees has no column names and no row count. max_string_length is a constructor argument that only the developer sees. SQLRetriever (default return_raw=True) puts this string into a single TextNode. The request named 'SQLTableRetriever', but no class with that name exists at this commit. The closest matches are SQLRetriever, NLSQLRetriever and SQLTableRetrieverQueryEngine, covered in this row and the next."
+  },
+  {
+    "surface_item": "12",
+    "framework": "LlamaIndex",
+    "tool": "NLSQLTableQueryEngine / SQLTableRetrieverQueryEngine (llama-index-core)",
+    "category": "sql",
+    "default_cap": "per-cell 300-char truncation via run_sql; no row cap; the answer is LLM-synthesized by default (synthesize_response=True)",
+    "kind": "truncation",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/indices/struct_store/sql_query.py",
+        "lines": "490",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/indices/struct_store/sql_query.py#L490",
+        "snippet": "        synthesize_response: bool = True,"
+      },
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/indices/struct_store/sql_query.py",
+        "lines": "610",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/indices/struct_store/sql_query.py#L610",
+        "snippet": "        synthesize_response: bool = True,"
+      },
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/indices/struct_store/sql_query.py",
+        "lines": "407-412",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/indices/struct_store/sql_query.py#L407-L412",
+        "snippet": "        retrieved_nodes, metadata = self.sql_retriever.retrieve_with_metadata(\n            query_bundle\n        )\n\n        sql_query_str = metadata[\"sql_query\"]\n        if self._synthesize_response:"
+      },
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/objects/base.py",
+        "lines": "108",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/objects/base.py#L108",
+        "snippet": "        index_cls: Type[BaseIndex] = VectorStoreIndex,"
+      },
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/objects/base.py",
+        "lines": "156-157",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/objects/base.py#L156-L157",
+        "snippet": "        return ObjectRetriever(\n            retriever=self._index.as_retriever(**kwargs),"
+      }
+    ],
+    "notes": "Both engines run the generated SQL through SQLDatabase.run_sql, so cells get the 300-char in-band truncation and rows are not capped. The default text-to-SQL prompt has no LIMIT instruction (prompts/default_prompts.py:188-209), unlike LangChain's SQL agent prompt. With synthesize_response=True (the default) the agent, via QueryEngineTool, gets only an LLM-written answer. The in-band '...' is seen by the synthesis LLM, never by the agent, so the marker is recorded as 'none' from the agent's point of view. With synthesize_response=False the raw string (with '...') is returned instead. SQLTableRetrieverQueryEngine also selects tables through a developer-supplied ObjectRetriever. ObjectIndex defaults to VectorStoreIndex, so obj_index.as_retriever() with no arguments picks the top-2 tables by embedding similarity, and that schema selection is not announced."
+  },
+  {
+    "surface_item": "12",
+    "framework": "LlamaIndex",
+    "tool": "DatabaseToolSpec.load_data (llama-index-tools-database)",
+    "category": "sql",
+    "default_cap": "none",
+    "kind": "none",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-integrations/tools/llama-index-tools-database/llama_index/tools/database/base.py",
+        "lines": "98-103",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-integrations/tools/llama-index-tools-database/llama_index/tools/database/base.py#L98-L103",
+        "snippet": "                result = connection.execute(text(query))\n\n            for item in result.fetchall():\n                # fetch each item\n                doc_str = \", \".join([str(entry) for entry in item])\n                documents.append(Document(text=doc_str))"
+      }
+    ],
+    "notes": "This is LlamaIndex's usual agent SQL tool (spec functions load_data, describe_tables, list_tables). load_data runs the agent's SQL directly on the engine, bypassing SQLDatabase.run_sql and its truncation, and returns one Document per row with every cell str()'d. FunctionTool renders each Document's text as a block (core tools/function_tool.py:322-327). No row cap, no cell cap, no count; nothing is withheld (marker n/a)."
+  },
+  {
+    "surface_item": "13",
+    "framework": "LlamaIndex",
+    "tool": "SimpleWebPageReader.load_data (llama-index-readers-web)",
+    "category": "web",
+    "default_cap": "none",
+    "kind": "none",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-integrations/readers/llama-index-readers-web/llama_index/readers/web/simple_web/base.py",
+        "lines": "39",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-integrations/readers/llama-index-readers-web/llama_index/readers/web/simple_web/base.py#L39",
+        "snippet": "        fail_on_error: bool = False,"
+      },
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-integrations/readers/llama-index-readers-web/llama_index/readers/web/simple_web/base.py",
+        "lines": "72-77",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-integrations/readers/llama-index-readers-web/llama_index/readers/web/simple_web/base.py#L72-L77",
+        "snippet": "            try:\n                response = requests.get(url, headers=None, timeout=self._timeout)\n            except Exception:\n                if self._fail_on_error:\n                    raise\n                continue"
+      },
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-integrations/readers/llama-index-readers-web/llama_index/readers/web/simple_web/base.py",
+        "lines": "79",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-integrations/readers/llama-index-readers-web/llama_index/readers/web/simple_web/base.py#L79",
+        "snippet": "            response_text = response.text"
+      }
+    ],
+    "notes": "This is a reader, not a tool on its own. Agents reach it through OnDemandLoaderTool or LoadAndSearchToolSpec (rows below) or by wrapping it in a FunctionTool. load_data returns the full response.text (raw HTML unless html_to_text=True) with no cap. Silent omission on errors: with the default fail_on_error=False, a URL whose request raises (timeout, DNS, connection) is skipped with 'continue' and leaves no placeholder, so a request for N URLs can return fewer Documents with no notice. Non-200 responses are returned as ordinary content without the status code. Related: llama-index-tools-requests RequestsToolSpec returns res.json() with no cap."
+  },
+  {
+    "surface_item": "13",
+    "framework": "LlamaIndex",
+    "tool": "WikipediaToolSpec.load_data (llama-index-tools-wikipedia)",
+    "category": "web",
+    "default_cap": "none",
+    "kind": "none",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-integrations/tools/llama-index-tools-wikipedia/llama_index/tools/wikipedia/base.py",
+        "lines": "26-29",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-integrations/tools/llama-index-tools-wikipedia/llama_index/tools/wikipedia/base.py#L26-L29",
+        "snippet": "            wikipedia_page = wikipedia.page(page, auto_suggest=False)\n        except wikipedia.PageError:\n            return \"Unable to load page. Try searching instead.\"\n        return wikipedia_page.content"
+      }
+    ],
+    "notes": "Returns wikipedia_page.content, the full plain-text extract of the page, with no cap; nothing is withheld (marker n/a). PageError returns an explicit 'Unable to load page. Try searching instead.' The LlamaIndex WikipediaReader (readers-wikipedia), used in the canonical OnDemandLoaderTool example, likewise returns full page content."
+  },
+  {
+    "surface_item": "13",
+    "framework": "LlamaIndex",
+    "tool": "WikipediaToolSpec.search_data (llama-index-tools-wikipedia)",
+    "category": "search",
+    "default_cap": "only the first search hit's page (1 of the returned hits)",
+    "kind": "selection",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-integrations/tools/llama-index-tools-wikipedia/llama_index/tools/wikipedia/base.py",
+        "lines": "42-45",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-integrations/tools/llama-index-tools-wikipedia/llama_index/tools/wikipedia/base.py#L42-L45",
+        "snippet": "        pages = wikipedia.search(query)\n        if len(pages) == 0:\n            return \"No search results.\"\n        return self.load_data(pages[0], lang)"
+      }
+    ],
+    "notes": "Calls wikipedia.search(query) (the library default returns up to 10 titles) and returns load_data(pages[0]), the full page of the first hit only. The other titles are discarded and never listed, so the agent cannot tell that other candidate pages existed. It can call load_data with another title only if it guesses one. No marker."
+  },
+  {
+    "surface_item": "13",
+    "framework": "LlamaIndex",
+    "tool": "OnDemandLoaderTool (llama-index-core)",
+    "category": "retrieval",
+    "default_cap": "top-2 chunks (as_query_engine() default similarity_top_k=2) of the loaded content, then LLM synthesis",
+    "kind": "selection",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/tools/ondemand_loader_tool.py",
+        "lines": "145-150",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/tools/ondemand_loader_tool.py#L145-L150",
+        "snippet": "        index = self._index_cls.from_documents(docs, **self._index_kwargs)\n        # TODO: add query kwargs\n        query_engine = index.as_query_engine()\n        response = query_engine.query(query_str)\n        return ToolOutput(\n            content=str(response),"
+      },
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/tools/ondemand_loader_tool.py",
+        "lines": "66",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/tools/ondemand_loader_tool.py#L66",
+        "snippet": "        index_cls = index_cls or VectorStoreIndex"
+      },
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/constants.py",
+        "lines": "12",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/constants.py#L12",
+        "snippet": "DEFAULT_SIMILARITY_TOP_K = 2"
+      }
+    ],
+    "notes": "Loads every document from the wrapped reader, builds a VectorStoreIndex (the default index_cls), and calls index.as_query_engine() with no kwargs (the code has '# TODO: add query kwargs'). Retrieval therefore uses 2 chunks of 1024 tokens by default, and an LLM synthesizes the answer. The agent sees only str(response); nothing says that only 2 chunks of the loaded content were consulted. The constructor has no query or top-k setting."
+  },
+  {
+    "surface_item": "13",
+    "framework": "LlamaIndex",
+    "tool": "LoadAndSearchToolSpec (<name> / read_<name>) (llama-index-core)",
+    "category": "retrieval",
+    "default_cap": "read_*: top-2 chunks (as_query_engine() default similarity_top_k=2), then LLM synthesis",
+    "kind": "selection",
+    "marker": "none",
+    "resume": "no",
+    "evidence": [
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/tools/tool_spec/load_and_search/base.py",
+        "lines": "146",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/tools/tool_spec/load_and_search/base.py#L146",
+        "snippet": "        return f\"Content loaded! You can now search the information using read_{self._metadata.name}\""
+      },
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/tools/tool_spec/load_and_search/base.py",
+        "lines": "155-157",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/tools/tool_spec/load_and_search/base.py#L155-L157",
+        "snippet": "        query_engine = self._index.as_query_engine()\n        response = query_engine.query(query)\n        return str(response)"
+      },
+      {
+        "repo": "run-llama/llama_index",
+        "commit": "2232f3019f7aa581f455583262100111dff4a4d3",
+        "file": "llama-index-core/llama_index/core/tools/tool_spec/load_and_search/base.py",
+        "lines": "102",
+        "permalink": "https://github.com/run-llama/llama_index/blob/2232f3019f7aa581f455583262100111dff4a4d3/llama-index-core/llama_index/core/tools/tool_spec/load_and_search/base.py#L102",
+        "snippet": "        index_cls = index_cls or VectorStoreIndex"
+      }
+    ],
+    "notes": "load() indexes the wrapped tool's output and returns only 'Content loaded! You can now search the information using read_<name>', with no size or document count. read(query) calls self._index.as_query_engine() with no kwargs, so it retrieves the top-2 chunks and an LLM synthesizes the answer; the agent sees only str(response). There is no top-k or offset argument, so the agent can only re-query with different text."
+  }
+]

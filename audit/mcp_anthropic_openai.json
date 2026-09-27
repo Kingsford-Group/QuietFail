@@ -1,0 +1,1415 @@
+[
+ {
+  "surface_item": "1",
+  "framework": "MCP reference servers (modelcontextprotocol/servers)",
+  "tool": "fetch (mcp-server-fetch)",
+  "category": "web",
+  "default_cap": "max_length = 5000 characters of the extracted markdown (schema default; the model may pass up to 999,999); start_index = 0",
+  "kind": "truncation",
+  "marker": "announced+resume",
+  "resume": "yes",
+  "evidence": [
+   {
+    "repo": "modelcontextprotocol/servers",
+    "commit": "f46d9578190b476b3501923ea8977d899e8db2cb",
+    "file": "src/fetch/src/mcp_server_fetch/server.py",
+    "lines": "155-160",
+    "permalink": "https://github.com/modelcontextprotocol/servers/blob/f46d9578190b476b3501923ea8977d899e8db2cb/src/fetch/src/mcp_server_fetch/server.py#L155-L160",
+    "snippet": "    max_length: Annotated[\n        int,\n        Field(\n            default=5000,\n            description=\"Maximum number of characters to return.\",\n            gt=0,"
+   },
+   {
+    "repo": "modelcontextprotocol/servers",
+    "commit": "f46d9578190b476b3501923ea8977d899e8db2cb",
+    "file": "src/fetch/src/mcp_server_fetch/server.py",
+    "lines": "167-168",
+    "permalink": "https://github.com/modelcontextprotocol/servers/blob/f46d9578190b476b3501923ea8977d899e8db2cb/src/fetch/src/mcp_server_fetch/server.py#L167-L168",
+    "snippet": "            default=0,\n            description=\"On return output starting at this character index, useful if a previous fetch was truncated and more context is required.\","
+   },
+   {
+    "repo": "modelcontextprotocol/servers",
+    "commit": "f46d9578190b476b3501923ea8977d899e8db2cb",
+    "file": "src/fetch/src/mcp_server_fetch/server.py",
+    "lines": "250-254",
+    "permalink": "https://github.com/modelcontextprotocol/servers/blob/f46d9578190b476b3501923ea8977d899e8db2cb/src/fetch/src/mcp_server_fetch/server.py#L250-L254",
+    "snippet": "                remaining_content = original_length - (args.start_index + actual_content_length)\n                # Only add the prompt to continue fetching if there is still remaining content\n                if actual_content_length == args.max_length and remaining_content > 0:\n                    next_start = args.start_index + actual_content_length\n                    content += f\"\\n\\n<error>Content truncated. Call the fetch tool with a start_index of {next_start} to get more content.</error>\""
+   },
+   {
+    "repo": "modelcontextprotocol/servers",
+    "commit": "f46d9578190b476b3501923ea8977d899e8db2cb",
+    "file": "src/fetch/src/mcp_server_fetch/server.py",
+    "lines": "36-38",
+    "permalink": "https://github.com/modelcontextprotocol/servers/blob/f46d9578190b476b3501923ea8977d899e8db2cb/src/fetch/src/mcp_server_fetch/server.py#L36-L38",
+    "snippet": "    ret = readabilipy.simple_json.simple_json_from_html_string(\n        html, use_readability=True\n    )"
+   }
+  ],
+  "notes": "The agent sees 'Contents of <url>:' followed by characters [start_index, start_index+max_length) of the page. If more remains, it also sees '<error>Content truncated. Call the fetch tool with a start_index of N to get more content.</error>'. The notice gives the next offset but not the total length or how much remains. Past the end, the tool returns '<error>No more content available.</error>'. The max_length default and the start_index description are also in the tool's input schema (Fetch.model_json_schema()); the tool description does not mention truncation. Caveats for reviewers: (1) Before the cut, HTML goes through readabilipy (use_readability=True) and markdownify. That keeps only the 'main content' and drops the rest with no marker, which is an unannounced selection (raw=true bypasses it). (2) The cut is by characters, after the full page has been downloaded. (3) The user-invoked MCP prompt path (get_prompt) returns the full content untruncated. Only the tool path truncates."
+ },
+ {
+  "surface_item": "2",
+  "framework": "MCP reference servers (modelcontextprotocol/servers)",
+  "tool": "read_text_file (and deprecated read_file), @modelcontextprotocol/server-filesystem",
+  "category": "file",
+  "default_cap": "none: the whole file via fs.readFile. Optional head/tail (first/last N lines) only when the agent asks for them",
+  "kind": "none",
+  "marker": "none",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "modelcontextprotocol/servers",
+    "commit": "f46d9578190b476b3501923ea8977d899e8db2cb",
+    "file": "src/filesystem/index.ts",
+    "lines": "239-241",
+    "permalink": "https://github.com/modelcontextprotocol/servers/blob/f46d9578190b476b3501923ea8977d899e8db2cb/src/filesystem/index.ts#L239-L241",
+    "snippet": "      path: z.string(),\n      tail: z.number().optional().describe(\"If provided, returns only the last N lines of the file\"),\n      head: z.number().optional().describe(\"If provided, returns only the first N lines of the file\")"
+   },
+   {
+    "repo": "modelcontextprotocol/servers",
+    "commit": "f46d9578190b476b3501923ea8977d899e8db2cb",
+    "file": "src/filesystem/index.ts",
+    "lines": "200-205",
+    "permalink": "https://github.com/modelcontextprotocol/servers/blob/f46d9578190b476b3501923ea8977d899e8db2cb/src/filesystem/index.ts#L200-L205",
+    "snippet": "  if (args.tail) {\n    content = await tailFile(validPath, args.tail);\n  } else if (args.head) {\n    content = await headFile(validPath, args.head);\n  } else {\n    content = await readFileContent(validPath);"
+   },
+   {
+    "repo": "modelcontextprotocol/servers",
+    "commit": "f46d9578190b476b3501923ea8977d899e8db2cb",
+    "file": "src/filesystem/lib.ts",
+    "lines": "201-203",
+    "permalink": "https://github.com/modelcontextprotocol/servers/blob/f46d9578190b476b3501923ea8977d899e8db2cb/src/filesystem/lib.ts#L201-L203",
+    "snippet": "export async function readFileContent(filePath: string, encoding: string = 'utf-8'): Promise<string> {\n  return await fs.readFile(filePath, encoding as BufferEncoding);\n}"
+   }
+  ],
+  "notes": "Without head/tail the whole file is returned, so the server applies no silent cap (a host client may still cap MCP results; that is outside this repo). With head or tail, the agent gets exactly the lines it asked for and nothing more: no total line count and no 'N more lines' note. There is no offset or line-range parameter, so the middle of a large file cannot be paged; only the first N or last N lines are reachable. Passing both head and tail is an error. read_multiple_files also has no cap."
+ },
+ {
+  "surface_item": "2",
+  "framework": "MCP reference servers (modelcontextprotocol/servers)",
+  "tool": "list_directory (and list_directory_with_sizes)",
+  "category": "file",
+  "default_cap": "none: every fs.readdir entry",
+  "kind": "none",
+  "marker": "none",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "modelcontextprotocol/servers",
+    "commit": "f46d9578190b476b3501923ea8977d899e8db2cb",
+    "file": "src/filesystem/index.ts",
+    "lines": "455-459",
+    "permalink": "https://github.com/modelcontextprotocol/servers/blob/f46d9578190b476b3501923ea8977d899e8db2cb/src/filesystem/index.ts#L455-L459",
+    "snippet": "    const validPath = await validatePath(args.path);\n    const entries = await fs.readdir(validPath, { withFileTypes: true });\n    const formatted = entries\n      .map((entry) => `${entry.isDirectory() ? \"[DIR]\" : \"[FILE]\"} ${entry.name}`)\n      .join(\"\\n\");"
+   },
+   {
+    "repo": "modelcontextprotocol/servers",
+    "commit": "f46d9578190b476b3501923ea8977d899e8db2cb",
+    "file": "src/filesystem/index.ts",
+    "lines": "531-535",
+    "permalink": "https://github.com/modelcontextprotocol/servers/blob/f46d9578190b476b3501923ea8977d899e8db2cb/src/filesystem/index.ts#L531-L535",
+    "snippet": "    const summary = [\n      \"\",\n      `Total: ${totalFiles} files, ${totalDirs} directories`,\n      `Combined size: ${formatSize(totalSize)}`\n    ];"
+   }
+  ],
+  "notes": "Returns every entry as '[DIR] name' or '[FILE] name' lines, with no cap, no pagination and no count line. Dotfiles are included. list_directory_with_sizes adds 'Total: N files, M directories' and 'Combined size'. Minor: entries are typed with Dirent.isDirectory(), so a symlink to a directory is listed as [FILE]."
+ },
+ {
+  "surface_item": "2",
+  "framework": "MCP reference servers (modelcontextprotocol/servers)",
+  "tool": "directory_tree",
+  "category": "file",
+  "default_cap": "none: full recursive tree with no depth or entry limit (excludePatterns is optional and chosen by the agent)",
+  "kind": "none",
+  "marker": "none",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "modelcontextprotocol/servers",
+    "commit": "f46d9578190b476b3501923ea8977d899e8db2cb",
+    "file": "src/filesystem/index.ts",
+    "lines": "595-598",
+    "permalink": "https://github.com/modelcontextprotocol/servers/blob/f46d9578190b476b3501923ea8977d899e8db2cb/src/filesystem/index.ts#L595-L598",
+    "snippet": "        if (entry.isDirectory()) {\n          const subPath = path.join(currentPath, entry.name);\n          entryData.children = await buildTree(subPath, excludePatterns);\n        }"
+   },
+   {
+    "repo": "modelcontextprotocol/servers",
+    "commit": "f46d9578190b476b3501923ea8977d899e8db2cb",
+    "file": "src/filesystem/index.ts",
+    "lines": "606-607",
+    "permalink": "https://github.com/modelcontextprotocol/servers/blob/f46d9578190b476b3501923ea8977d899e8db2cb/src/filesystem/index.ts#L606-L607",
+    "snippet": "    const treeData = await buildTree(rootPath, args.excludePatterns);\n    const text = JSON.stringify(treeData, null, 2);"
+   }
+  ],
+  "notes": "Recurses with no depth or entry limit and returns the whole tree as pretty-printed JSON (2-space indent). Output can be very large, but the server never cuts it. A readdir or validatePath failure on a subdirectory propagates and fails the whole call instead of being skipped silently. Symlinked directories are typed 'file' and are not traversed, as in list_directory."
+ },
+ {
+  "surface_item": "2",
+  "framework": "MCP reference servers (modelcontextprotocol/servers)",
+  "tool": "search_files",
+  "category": "search",
+  "default_cap": "none: all glob matches under the path",
+  "kind": "none",
+  "marker": "none",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "modelcontextprotocol/servers",
+    "commit": "f46d9578190b476b3501923ea8977d899e8db2cb",
+    "file": "src/filesystem/lib.ts",
+    "lines": "468-470",
+    "permalink": "https://github.com/modelcontextprotocol/servers/blob/f46d9578190b476b3501923ea8977d899e8db2cb/src/filesystem/lib.ts#L468-L470",
+    "snippet": "        if (minimatch(relativePath, pattern, { dot: true })) {\n          results.push(fullPath);\n        }"
+   },
+   {
+    "repo": "modelcontextprotocol/servers",
+    "commit": "f46d9578190b476b3501923ea8977d899e8db2cb",
+    "file": "src/filesystem/lib.ts",
+    "lines": "475-477",
+    "permalink": "https://github.com/modelcontextprotocol/servers/blob/f46d9578190b476b3501923ea8977d899e8db2cb/src/filesystem/lib.ts#L475-L477",
+    "snippet": "      } catch {\n        continue;\n      }"
+   },
+   {
+    "repo": "modelcontextprotocol/servers",
+    "commit": "f46d9578190b476b3501923ea8977d899e8db2cb",
+    "file": "src/filesystem/index.ts",
+    "lines": "665-666",
+    "permalink": "https://github.com/modelcontextprotocol/servers/blob/f46d9578190b476b3501923ea8977d899e8db2cb/src/filesystem/index.ts#L665-L666",
+    "snippet": "    const results = await searchFilesWithValidation(validPath, args.pattern, allowedDirectories, { excludePatterns: args.excludePatterns });\n    const text = results.length > 0 ? results.join(\"\\n\") : \"No matches found\";"
+   }
+  ],
+  "notes": "Returns every matching path, one per line, or 'No matches found'. There is no result cap, no pagination and no count. Silent omission: any entry whose validatePath() fails (for example a symlink that leaves the allowed directories), and any subdirectory that cannot be read, is skipped by 'catch { continue; }' with no notice. A permission-denied subtree therefore yields a shorter list that looks complete. This is not a cap, but it is a completeness gap the agent cannot see."
+ },
+ {
+  "surface_item": "3",
+  "framework": "MCP reference servers (modelcontextprotocol/servers)",
+  "tool": "git_log (mcp-server-git)",
+  "category": "code-host",
+  "default_cap": "max_count = 10 commits (GitLog model default; the README also says 'default: 10')",
+  "kind": "selection",
+  "marker": "none",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "modelcontextprotocol/servers",
+    "commit": "f46d9578190b476b3501923ea8977d899e8db2cb",
+    "file": "src/git/src/mcp_server_git/server.py",
+    "lines": "50-52",
+    "permalink": "https://github.com/modelcontextprotocol/servers/blob/f46d9578190b476b3501923ea8977d899e8db2cb/src/git/src/mcp_server_git/server.py#L50-L52",
+    "snippet": "class GitLog(BaseModel):\n    repo_path: str\n    max_count: int = 10"
+   },
+   {
+    "repo": "modelcontextprotocol/servers",
+    "commit": "f46d9578190b476b3501923ea8977d899e8db2cb",
+    "file": "src/git/src/mcp_server_git/server.py",
+    "lines": "166",
+    "permalink": "https://github.com/modelcontextprotocol/servers/blob/f46d9578190b476b3501923ea8977d899e8db2cb/src/git/src/mcp_server_git/server.py#L166",
+    "snippet": "    kwargs: dict[str, Any] = {\"max_count\": max_count}"
+   },
+   {
+    "repo": "modelcontextprotocol/servers",
+    "commit": "f46d9578190b476b3501923ea8977d899e8db2cb",
+    "file": "src/git/src/mcp_server_git/server.py",
+    "lines": "172",
+    "permalink": "https://github.com/modelcontextprotocol/servers/blob/f46d9578190b476b3501923ea8977d899e8db2cb/src/git/src/mcp_server_git/server.py#L172",
+    "snippet": "    commits = list(repo.iter_commits(**kwargs))"
+   },
+   {
+    "repo": "modelcontextprotocol/servers",
+    "commit": "f46d9578190b476b3501923ea8977d899e8db2cb",
+    "file": "src/git/src/mcp_server_git/server.py",
+    "lines": "538-541",
+    "permalink": "https://github.com/modelcontextprotocol/servers/blob/f46d9578190b476b3501923ea8977d899e8db2cb/src/git/src/mcp_server_git/server.py#L538-L541",
+    "snippet": "                return [TextContent(\n                    type=\"text\",\n                    text=\"Commit history:\\n\" + \"\\n\".join(log)\n                )]"
+   }
+  ],
+  "notes": "The response is 'Commit history:' followed by up to max_count commit blocks (hash, author, date, message). It never says whether more commits exist: no total, no 'showing 10 of N', no cursor. A question like 'how many commits since X?' is therefore answered from at most 10 commits unless the agent raises max_count. The default is visible in the input schema: rendering the model with pydantic 2.8.2 gives {'default': 10, 'title': 'Max Count', 'type': 'integer'}. max_count has no description, though, and the tool description is only 'Shows the commit logs'. There is no skip or offset parameter. Older history can be reached only with a larger max_count or by narrowing start_timestamp/end_timestamp, so resume = no."
+ },
+ {
+  "surface_item": "3",
+  "framework": "MCP reference servers (modelcontextprotocol/servers)",
+  "tool": "git_diff / git_diff_staged / git_diff_unstaged / git_show",
+  "category": "code-host",
+  "default_cap": "none: full diff text (context_lines = 3, git's usual unified context)",
+  "kind": "none",
+  "marker": "none",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "modelcontextprotocol/servers",
+    "commit": "f46d9578190b476b3501923ea8977d899e8db2cb",
+    "file": "src/git/src/mcp_server_git/server.py",
+    "lines": "125-126",
+    "permalink": "https://github.com/modelcontextprotocol/servers/blob/f46d9578190b476b3501923ea8977d899e8db2cb/src/git/src/mcp_server_git/server.py#L125-L126",
+    "snippet": "    repo.rev_parse(target)  # Validates target is a real git ref, throws BadName if not\n    return repo.git.diff(f\"--unified={context_lines}\", target)"
+   },
+   {
+    "repo": "modelcontextprotocol/servers",
+    "commit": "f46d9578190b476b3501923ea8977d899e8db2cb",
+    "file": "src/git/src/mcp_server_git/server.py",
+    "lines": "220-224",
+    "permalink": "https://github.com/modelcontextprotocol/servers/blob/f46d9578190b476b3501923ea8977d899e8db2cb/src/git/src/mcp_server_git/server.py#L220-L224",
+    "snippet": "    if commit.parents:\n        parent = commit.parents[0]\n        diff = parent.diff(commit, create_patch=True)\n    else:\n        diff = commit.diff(git.NULL_TREE, create_patch=True)"
+   },
+   {
+    "repo": "modelcontextprotocol/servers",
+    "commit": "f46d9578190b476b3501923ea8977d899e8db2cb",
+    "file": "src/git/src/mcp_server_git/server.py",
+    "lines": "225-230",
+    "permalink": "https://github.com/modelcontextprotocol/servers/blob/f46d9578190b476b3501923ea8977d899e8db2cb/src/git/src/mcp_server_git/server.py#L225-L230",
+    "snippet": "    for d in diff:\n        output.append(f\"\\n--- {d.a_path}\\n+++ {d.b_path}\\n\")\n        if d.diff is None:\n            continue\n        if isinstance(d.diff, bytes):\n            output.append(d.diff.decode('utf-8'))"
+   }
+  ],
+  "notes": "The diff tools return the full 'git diff' output with no byte or line cap, under a heading such as 'Diff with <target>:'. git_show returns commit metadata plus the full patch, also uncapped. One selection has no marker: for merge commits, git_show diffs only against the first parent (commit.parents[0]), and the agent is not told the commit has other parents."
+ },
+ {
+  "surface_item": "4",
+  "framework": "MCP archived reference servers (modelcontextprotocol/servers-archived)",
+  "tool": "postgres `query` (@modelcontextprotocol/server-postgres, archived)",
+  "category": "sql",
+  "default_cap": "none: all rows",
+  "kind": "none",
+  "marker": "none",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/postgres/index.ts",
+    "lines": "98-99",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/postgres/index.ts#L98-L99",
+    "snippet": "        name: \"query\",\n        description: \"Run a read-only SQL query\","
+   },
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/postgres/index.ts",
+    "lines": "118-121",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/postgres/index.ts#L118-L121",
+    "snippet": "      const result = await client.query(sql);\n      return {\n        content: [{ type: \"text\", text: JSON.stringify(result.rows, null, 2) }],\n        isError: false,"
+   }
+  ],
+  "notes": "Returns JSON.stringify(result.rows): every row the SQL produces, with no row cap, no row count and no column metadata. Any LIMIT is whatever the agent writes. The repo is archived; the last commit here is 2025-05-28."
+ },
+ {
+  "surface_item": "4",
+  "framework": "MCP archived reference servers (modelcontextprotocol/servers-archived)",
+  "tool": "sqlite `read_query` (mcp-server-sqlite, archived)",
+  "category": "sql",
+  "default_cap": "none: cursor.fetchall()",
+  "kind": "none",
+  "marker": "none",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/sqlite/src/mcp_server_sqlite/server.py",
+    "lines": "157-159",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/sqlite/src/mcp_server_sqlite/server.py#L157-L159",
+    "snippet": "                    results = [dict(row) for row in cursor.fetchall()]\n                    logger.debug(f\"Read query returned {len(results)} rows\")\n                    return results"
+   },
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/sqlite/src/mcp_server_sqlite/server.py",
+    "lines": "348-349",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/sqlite/src/mcp_server_sqlite/server.py#L348-L349",
+    "snippet": "                results = db._execute_query(arguments[\"query\"])\n                return [types.TextContent(type=\"text\", text=str(results))]"
+   }
+  ],
+  "notes": "Returns str(list_of_row_dicts), which is a Python repr, not JSON. There is no row cap, no count and no truncation."
+ },
+ {
+  "surface_item": "4",
+  "framework": "MCP archived reference servers (modelcontextprotocol/servers-archived)",
+  "tool": "brave_web_search (@modelcontextprotocol/server-brave-search, archived)",
+  "category": "search",
+  "default_cap": "count = 10 results (schema default); values above 20 are clamped to 20 with Math.min(count, 20)",
+  "kind": "selection",
+  "marker": "none",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/brave-search/index.ts",
+    "lines": "16-17",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/brave-search/index.ts#L16-L17",
+    "snippet": "    \"Supports pagination, content filtering, and freshness controls. \" +\n    \"Maximum 20 results per request, with offset for pagination. \","
+   },
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/brave-search/index.ts",
+    "lines": "30-33",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/brave-search/index.ts#L30-L33",
+    "snippet": "      offset: {\n        type: \"number\",\n        description: \"Pagination offset (max 9, default 0)\",\n        default: 0"
+   },
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/brave-search/index.ts",
+    "lines": "328-329",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/brave-search/index.ts#L328-L329",
+    "snippet": "        const { query, count = 10 } = args;\n        const results = await performWebSearch(query, count);"
+   },
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/brave-search/index.ts",
+    "lines": "180",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/brave-search/index.ts#L180",
+    "snippet": "async function performWebSearch(query: string, count: number = 10, offset: number = 0) {"
+   },
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/brave-search/index.ts",
+    "lines": "184-185",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/brave-search/index.ts#L184-L185",
+    "snippet": "  url.searchParams.set('count', Math.min(count, 20).toString()); // API limit\n  url.searchParams.set('offset', offset.toString());"
+   },
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/brave-search/index.ts",
+    "lines": "208-210",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/brave-search/index.ts#L208-L210",
+    "snippet": "  return results.map(r =>\n    `Title: ${r.title}\\nDescription: ${r.description}\\nURL: ${r.url}`\n  ).join('\\n\\n');"
+   }
+  ],
+  "notes": "The agent sees only 'Title / Description / URL' blocks for up to 10 results. Nothing says how many hits exist or whether more are available: everything else in the Brave response is discarded (the BraveWeb interface declares only web.results). BROKEN RESUME: the tool description says 'Supports pagination... with offset for pagination' and the schema has offset (max 9). But the handler destructures only { query, count } and calls performWebSearch(query, count), so offset always defaults to 0. Asking for page 2 silently returns page 1 again. resume = no for that reason, even though the agent is told a pagination parameter exists. Other details: count > 20 is clamped silently (the description does state the maximum); the 'content filtering, and freshness controls' in the description are not implemented; zero results produce an empty string."
+ },
+ {
+  "surface_item": "4",
+  "framework": "MCP archived reference servers (modelcontextprotocol/servers-archived)",
+  "tool": "brave_local_search (archived)",
+  "category": "search",
+  "default_cap": "count = 5 locations (schema default; clamped to 20)",
+  "kind": "selection",
+  "marker": "none",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/brave-search/index.ts",
+    "lines": "58-61",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/brave-search/index.ts#L58-L61",
+    "snippet": "      count: {\n        type: \"number\",\n        description: \"Number of results (1-20, default 5)\",\n        default: 5"
+   },
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/brave-search/index.ts",
+    "lines": "237-238",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/brave-search/index.ts#L237-L238",
+    "snippet": "  if (locationIds.length === 0) {\n    return performWebSearch(query, count); // Fallback to web search"
+   },
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/brave-search/index.ts",
+    "lines": "307",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/brave-search/index.ts#L307",
+    "snippet": "  }).join('\\n---\\n') || 'No local results found';"
+   }
+  ],
+  "notes": "Returns formatted POI blocks for up to count places, with no total or has-more indicator and no offset parameter. If Brave returns no location IDs, the tool falls back to web search (performWebSearch(query, count)) and the agent gets web results as Title/Description/URL. The tool description does mention this fallback."
+ },
+ {
+  "surface_item": "4",
+  "framework": "MCP archived reference servers (modelcontextprotocol/servers-archived)",
+  "tool": "list_issues / list_commits / list_pull_requests (@modelcontextprotocol/server-github, archived)",
+  "category": "code-host",
+  "default_cap": "per_page is not sent unless the agent passes it, so GitHub's REST default page size applies (30 per GitHub's docs; this repo's own search_repositories schema text also says 'default: 30'). list_issues and list_pull_requests also inherit GitHub's default state=open",
+  "kind": "selection",
+  "marker": "none",
+  "resume": "yes",
+  "evidence": [
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/github/operations/commits.ts",
+    "lines": "19-24",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/github/operations/commits.ts#L19-L24",
+    "snippet": "  return githubRequest(\n    buildUrl(`https://api.github.com/repos/${owner}/${repo}/commits`, {\n      page: page?.toString(),\n      per_page: perPage?.toString(),\n      sha\n    })"
+   },
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/github/operations/issues.ts",
+    "lines": "93-94",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/github/operations/issues.ts#L93-L94",
+    "snippet": "    page: options.page?.toString(),\n    per_page: options.per_page?.toString(),"
+   },
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/github/operations/pulls.ts",
+    "lines": "211-212",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/github/operations/pulls.ts#L211-L212",
+    "snippet": "  if (options.per_page) url.searchParams.append('per_page', options.per_page.toString());\n  if (options.page) url.searchParams.append('page', options.page.toString());"
+   },
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/github/common/utils.ts",
+    "lines": "54-58",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/github/common/utils.ts#L54-L58",
+    "snippet": "  if (!response.ok) {\n    throw createGitHubError(response.status, responseBody);\n  }\n\n  return responseBody;"
+   },
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/github/index.ts",
+    "lines": "405-407",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/github/index.ts#L405-L407",
+    "snippet": "        return {\n          content: [{ type: \"text\", text: JSON.stringify(results, null, 2) }],\n        };"
+   }
+  ],
+  "notes": "The agent receives JSON.stringify of the response body only, which for list endpoints is a bare JSON array. githubRequest() returns the parsed body and drops the headers, so GitHub's Link header (the only place REST list endpoints signal a next or last page) never reaches the agent. A 30-item array looks the same as a complete list. page/per_page (perPage for list_commits) parameters exist, but nothing in the response prompts the agent to use them, and the tool descriptions do not mention paging. The 30-item and open-only defaults come from GitHub's REST documentation, not from this repo, so they cannot be verified from source here."
+ },
+ {
+  "surface_item": "4",
+  "framework": "MCP archived reference servers (modelcontextprotocol/servers-archived)",
+  "tool": "search_code / search_issues / search_users / search_repositories (archived)",
+  "category": "search",
+  "default_cap": "search_code/issues/users send no per_page, so GitHub's default applies (30 per GitHub's docs). search_repositories sends page=1 and per_page=30 explicitly",
+  "kind": "selection",
+  "marker": "in-band",
+  "resume": "yes",
+  "evidence": [
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/github/operations/search.ts",
+    "lines": "35-37",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/github/operations/search.ts#L35-L37",
+    "snippet": "export async function searchCode(params: z.infer<typeof SearchCodeSchema>) {\n  return githubRequest(buildUrl(\"https://api.github.com/search/code\", params));\n}"
+   },
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/github/operations/repository.ts",
+    "lines": "44-48",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/github/operations/repository.ts#L44-L48",
+    "snippet": "  url.searchParams.append(\"page\", page.toString());\n  url.searchParams.append(\"per_page\", perPage.toString());\n\n  const response = await githubRequest(url.toString());\n  return GitHubSearchResponseSchema.parse(response);"
+   },
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/github/common/types.ts",
+    "lines": "201-205",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/github/common/types.ts#L201-L205",
+    "snippet": "export const GitHubSearchResponseSchema = z.object({\n  total_count: z.number(),\n  incomplete_results: z.boolean(),\n  items: z.array(GitHubRepositorySchema),\n});"
+   }
+  ],
+  "notes": "GitHub search endpoints return {total_count, incomplete_results, items}, and the server passes that body through. search_repositories parses it with GitHubSearchResponseSchema, which keeps total_count and incomplete_results. The agent can therefore infer that results are incomplete by comparing total_count with the number of items. There is no explicit has-more flag or next-page hint, and the descriptions do not mention paging, so the marker is in-band. GitHub search returns at most 1,000 results in total; that is GitHub's documentation, not visible in this repo."
+ },
+ {
+  "surface_item": "4",
+  "framework": "MCP archived reference servers (modelcontextprotocol/servers-archived)",
+  "tool": "gdrive `search` (@modelcontextprotocol/server-gdrive, archived)",
+  "category": "search",
+  "default_cap": "pageSize: 10, hard-coded; the agent cannot change it",
+  "kind": "selection",
+  "marker": "none",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/gdrive/index.ts",
+    "lines": "139-142",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/gdrive/index.ts#L139-L142",
+    "snippet": "            query: {\n              type: \"string\",\n              description: \"Search query\",\n            },"
+   },
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/gdrive/index.ts",
+    "lines": "157-161",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/gdrive/index.ts#L157-L161",
+    "snippet": "    const res = await drive.files.list({\n      q: formattedQuery,\n      pageSize: 10,\n      fields: \"files(id, name, mimeType, modifiedTime, size)\",\n    });"
+   },
+   {
+    "repo": "modelcontextprotocol/servers-archived",
+    "commit": "9be4674d1ddf8c469e6461a27a337eeb65f76c2e",
+    "file": "src/gdrive/index.ts",
+    "lines": "170",
+    "permalink": "https://github.com/modelcontextprotocol/servers-archived/blob/9be4674d1ddf8c469e6461a27a337eeb65f76c2e/src/gdrive/index.ts#L170",
+    "snippet": "          text: `Found ${res.data.files?.length ?? 0} files:\\n${fileList}`,"
+   }
+  ],
+  "notes": "The tool calls drive.files.list with pageSize: 10 and requests only 'files(id, name, mimeType, modifiedTime, size)'. nextPageToken is not requested, so even the server cannot tell whether more files match. The agent sees 'Found 10 files:' followed by names, where 10 is the number returned on this page, not the number of matches. The count looks like a completeness statement but is really the cap (marker = none, and actively misleading). The only input is `query`; there is no page or pageToken parameter. The resources/list handler, which is an MCP resource listing for the client and not a tool, does paginate with nextCursor. Search output gives only name and mimeType, not the file id, so the agent cannot open a hit through gdrive:///<id>."
+ },
+ {
+  "surface_item": "5",
+  "framework": "GitHub MCP Server (github/github-mcp-server)",
+  "tool": "list_issues",
+  "category": "code-host",
+  "default_cap": "30 issues per page (GraphQL first = DefaultGraphQLPageSize = 30 when perPage is omitted; max 100). With no state filter, both OPEN and CLOSED are returned",
+  "kind": "selection",
+  "marker": "announced+resume",
+  "resume": "yes",
+  "evidence": [
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/issues.go",
+    "lines": "3487",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/issues.go#L3487",
+    "snippet": "\t\t\tDescription: t(\"TOOL_LIST_ISSUES_DESCRIPTION\", \"List issues in a GitHub repository. For pagination, use the 'endCursor' from the previous response's 'pageInfo' in the 'after' parameter.\"),"
+   },
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/issues.go",
+    "lines": "3603-3607",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/issues.go#L3603-L3607",
+    "snippet": "\t\t\t// Use default of 30 if pagination was not explicitly provided\n\t\t\tif !paginationExplicit {\n\t\t\t\tdefaultFirst := int32(DefaultGraphQLPageSize)\n\t\t\t\tpaginationParams.First = &defaultFirst\n\t\t\t}"
+   },
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/discussions.go",
+    "lines": "22",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/discussions.go#L22",
+    "snippet": "const DefaultGraphQLPageSize = 30"
+   },
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/minimal_types.go",
+    "lines": "664-668",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/minimal_types.go#L664-L668",
+    "snippet": "type MinimalIssuesResponse struct {\n\tIssues     []MinimalIssue  `json:\"issues\"`\n\tTotalCount int             `json:\"totalCount\"`\n\tPageInfo   MinimalPageInfo `json:\"pageInfo\"`\n}"
+   },
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/issues.go",
+    "lines": "3706-3710",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/issues.go#L3706-L3710",
+    "snippet": "\t\t\t\tpayload = map[string]any{\n\t\t\t\t\t\"issues\":     filteredIssues,\n\t\t\t\t\t\"totalCount\": resp.TotalCount,\n\t\t\t\t\t\"pageInfo\":   resp.PageInfo,\n\t\t\t\t}"
+   }
+  ],
+  "notes": "The response is JSON {issues:[...], totalCount:N, pageInfo:{hasNextPage, hasPreviousPage, startCursor, endCursor}}. When `fields` is used, the wrapper still keeps totalCount and pageInfo. The tool description tells the model to pass pageInfo.endCursor as `after`, and passing `page` returns an error that tells it to use cursors. Among the GitHub list tools audited here, this is the only one with an explicit completeness signal. The signal is structured JSON (an explicit has-more boolean plus a total), not a prose notice; 'announced' is used in that sense. Default output is JSON. An opt-in csv_output feature flag (off unless enabled with --features or insiders mode) reformats list tools; it was not audited."
+ },
+ {
+  "surface_item": "5",
+  "framework": "GitHub MCP Server (github/github-mcp-server)",
+  "tool": "list_commits",
+  "category": "code-host",
+  "default_cap": "perPage = 30 (the OptionalPaginationParams default, set again in the handler); max 100",
+  "kind": "selection",
+  "marker": "none",
+  "resume": "yes",
+  "evidence": [
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/repositories.go",
+    "lines": "184",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/repositories.go#L184",
+    "snippet": "\t\t\tDescription: t(\"TOOL_LIST_COMMITS_DESCRIPTION\", \"Get list of commits of a branch in a GitHub repository. Returns at least 30 results per page by default, but can return more if specified using the perPage parameter (up to 100).\"),"
+   },
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/repositories.go",
+    "lines": "229-233",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/repositories.go#L229-L233",
+    "snippet": "\t\t\t// Set default perPage to 30 if not provided\n\t\t\tperPage := pagination.PerPage\n\t\t\tif perPage == 0 {\n\t\t\t\tperPage = 30\n\t\t\t}"
+   },
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/repositories.go",
+    "lines": "287",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/repositories.go#L287",
+    "snippet": "\t\t\tvar payload any = minimalCommits"
+   },
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/repositories.go",
+    "lines": "297",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/repositories.go#L297",
+    "snippet": "\t\t\tr, err := json.Marshal(payload)"
+   },
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/params.go",
+    "lines": "421",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/params.go#L421",
+    "snippet": "\tperPage, err := OptionalIntParamWithDefault(args, \"perPage\", 30)"
+   },
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/minimal_types.go",
+    "lines": "602-605",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/minimal_types.go#L602-L605",
+    "snippet": "// MinimalClosingPullRequests summarizes the pull requests configured to close an issue.\n// References is capped, so TotalCount is authoritative: when it exceeds the number of\n// references the list is a truncated view rather than the complete set.\ntype MinimalClosingPullRequests struct {"
+   }
+  ],
+  "notes": "The agent gets a bare JSON array of up to 30 commits (json.Marshal(minimalCommits)). resp.NextPage and the Link header are never serialized, so there is no total, no hasNextPage and no next page number. The tool description even says 'Returns at least 30 results per page by default'; the code returns at most 30. A `page` parameter exists (WithPagination), but nothing in the response prompts the agent to use it. Contrast within the same codebase: the maintainers add TotalCount where other lists are capped ('References is capped, so TotalCount is authoritative: when it exceeds the number of references the list is a truncated view', minimal_types.go:602-605). The missing signal is therefore not a platform limitation."
+ },
+ {
+  "surface_item": "5",
+  "framework": "GitHub MCP Server (github/github-mcp-server)",
+  "tool": "list_pull_requests",
+  "category": "code-host",
+  "default_cap": "perPage = 30 (OptionalPaginationParams default); max 100. When state is omitted it is not sent, so GitHub's REST default (open only, per GitHub's docs) applies",
+  "kind": "selection",
+  "marker": "none",
+  "resume": "yes",
+  "evidence": [
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/pullrequests.go",
+    "lines": "1376",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/pullrequests.go#L1376",
+    "snippet": "\t\t\tDescription: t(\"TOOL_LIST_PULL_REQUESTS_DESCRIPTION\", \"List pull requests in a GitHub repository. If the user specifies an author, then DO NOT use this tool and use the search_pull_requests tool instead.\"),"
+   },
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/pullrequests.go",
+    "lines": "1428-1431",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/pullrequests.go#L1428-L1431",
+    "snippet": "\t\t\t\tListOptions: github.ListOptions{\n\t\t\t\t\tPerPage: pagination.PerPage,\n\t\t\t\t\tPage:    pagination.Page,\n\t\t\t\t},"
+   },
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/pullrequests.go",
+    "lines": "1464",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/pullrequests.go#L1464",
+    "snippet": "\t\t\tvar payload any = minimalPRs"
+   },
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/pullrequests.go",
+    "lines": "1474",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/pullrequests.go#L1474",
+    "snippet": "\t\t\tr, err := json.Marshal(payload)"
+   }
+  ],
+  "notes": "Returns a bare JSON array of MinimalPullRequest with no total and no page info, the same pattern as list_commits. There is also a hidden selection: with state omitted, the REST API returns only open PRs (GitHub's docs; not verifiable in this repo), and the schema does not state that default. By contrast, list_issues' schema says both open and closed are returned by default."
+ },
+ {
+  "surface_item": "5",
+  "framework": "GitHub MCP Server (github/github-mcp-server)",
+  "tool": "search_code",
+  "category": "search",
+  "default_cap": "perPage = 30; max 100",
+  "kind": "selection",
+  "marker": "in-band",
+  "resume": "yes",
+  "evidence": [
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/search.go",
+    "lines": "250",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/search.go#L250",
+    "snippet": "\t\t\tpagination, err := OptionalPaginationParams(args)"
+   },
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/search.go",
+    "lines": "259-262",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/search.go#L259-L262",
+    "snippet": "\t\t\t\tListOptions: github.ListOptions{\n\t\t\t\t\tPerPage: pagination.PerPage,\n\t\t\t\t\tPage:    pagination.Page,\n\t\t\t\t},"
+   },
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/search.go",
+    "lines": "302-306",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/search.go#L302-L306",
+    "snippet": "\t\t\tminimalResult := &MinimalCodeSearchResult{\n\t\t\t\tTotalCount:        result.GetTotal(),\n\t\t\t\tIncompleteResults: result.GetIncompleteResults(),\n\t\t\t\tItems:             minimalItems,\n\t\t\t}"
+   }
+  ],
+  "notes": "The response is {total_count, incomplete_results, items:[{name, path, sha, repository, text_matches}]}. The agent can infer that more results exist by comparing total_count with the number of items, and incomplete_results flags search timeouts. There is no explicit has-more or next-page hint, and the description does not mention paging. With `fields`, total_count and incomplete_results are kept. GitHub code search returns at most 1,000 results in total (GitHub's docs, not in this repo)."
+ },
+ {
+  "surface_item": "5",
+  "framework": "GitHub MCP Server (github/github-mcp-server)",
+  "tool": "search_repositories",
+  "category": "search",
+  "default_cap": "perPage = 30; max 100 (minimal_output=true by default)",
+  "kind": "selection",
+  "marker": "in-band",
+  "resume": "yes",
+  "evidence": [
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/search.go",
+    "lines": "75",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/search.go#L75",
+    "snippet": "\t\t\tpagination, err := OptionalPaginationParams(args)"
+   },
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/search.go",
+    "lines": "86-89",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/search.go#L86-L89",
+    "snippet": "\t\t\t\tListOptions: github.ListOptions{\n\t\t\t\t\tPage:    pagination.Page,\n\t\t\t\t\tPerPage: pagination.PerPage,\n\t\t\t\t},"
+   },
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/search.go",
+    "lines": "148-152",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/search.go#L148-L152",
+    "snippet": "\t\t\t\tminimalResult := &MinimalSearchRepositoriesResult{\n\t\t\t\t\tTotalCount:        result.GetTotal(),\n\t\t\t\t\tIncompleteResults: result.GetIncompleteResults(),\n\t\t\t\t\tItems:             minimalRepos,\n\t\t\t\t}"
+   }
+  ],
+  "notes": "Minimal output is {total_count, incomplete_results, items}. With minimal_output=false the tool marshals the go-github result struct, which also carries total_count. As with search_code, the agent can only infer that more exist; nothing states it."
+ },
+ {
+  "surface_item": "5",
+  "framework": "GitHub MCP Server (github/github-mcp-server)",
+  "tool": "get_file_contents",
+  "category": "code-host",
+  "default_cap": "Files of 1 MiB (1024*1024 bytes) or more: the content is withheld entirely and a ResourceLink plus a message is returned. Directories: the full Contents-API listing, with no pagination. Unresolved paths: at most 3 'potential matches'",
+  "kind": "truncation",
+  "marker": "announced",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/repositories.go",
+    "lines": "1085",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/repositories.go#L1085",
+    "snippet": "\t\t\t\tconst maxContentSize = 1024 * 1024 // 1MB"
+   },
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/repositories.go",
+    "lines": "1118",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/repositories.go#L1118",
+    "snippet": "\t\t\t\tif fileSize >= maxContentSize {"
+   },
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/repositories.go",
+    "lines": "1126-1127",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/repositories.go#L1126-L1127",
+    "snippet": "\t\t\t\t\tmessage := fmt.Sprintf(\"File %s is too large to display (%d bytes). Use the download URL to fetch the content: %s (SHA: %s)%s\",\n\t\t\t\t\t\tpath, fileSize, fileContent.GetDownloadURL(), fileSHA, successNote)"
+   },
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/repositories.go",
+    "lines": "1185-1190",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/repositories.go#L1185-L1190",
+    "snippet": "\t\t\t\tr, err := json.Marshal(payload)\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn utils.NewToolResultError(\"failed to marshal response\"), nil, nil\n\t\t\t\t}\n\t\t\t\trecordDirContentsFieldsUsage(ctx, deps, dirContent, filtered, len(r))\n\t\t\t\treturn attachIFC(utils.NewToolResultText(string(r))), nil, nil"
+   },
+   {
+    "repo": "github/github-mcp-server",
+    "commit": "85598ba6e1256f7ebf4867b95d63b833c4549264",
+    "file": "pkg/github/repositories_helper.go",
+    "lines": "376-377",
+    "permalink": "https://github.com/github/github-mcp-server/blob/85598ba6e1256f7ebf4867b95d63b833c4549264/pkg/github/repositories_helper.go#L376-L377",
+    "snippet": "\tconst maxMatchingFiles = 3\n\tmatchingFiles := filterPaths(tree.Entries, path, maxMatchingFiles)"
+   }
+  ],
+  "notes": "Files under 1 MiB are returned whole as an embedded text resource, with the message 'successfully downloaded text file (SHA: ...)'. There are no partial reads and no line-range parameter. At 1 MiB or more the agent gets 'File <path> is too large to display (<N> bytes). Use the download URL to fetch the content: <url>' plus a resource_link. That is explicit and gives the size, but nothing in this server can fetch a byte range, so resume = no (a separate fetch tool could use the URL). Directory listings return the Contents-API array as is, with no count or paging; GitHub documents a 1,000-entry cap per directory for that API, which cannot be verified here. When the path is not found, the tool searches the recursive git tree and returns at most maxMatchingFiles=3 suffix matches without saying whether there were more. Whether the embedded resource text reaches the model depends on the MCP client (openai-agents-python, for example, serializes non-text blocks to JSON text)."
+ },
+ {
+  "surface_item": "6",
+  "framework": "Anthropic computer-use-demo (anthropics/anthropic-quickstarts)",
+  "tool": "str_replace_based_edit_tool `view` on a file (EditTool20250728)",
+  "category": "file",
+  "default_cap": "MAX_RESPONSE_LEN = 16,000 characters of file text; the head is kept and the rest dropped. view_range output is capped the same way",
+  "kind": "truncation",
+  "marker": "announced+resume",
+  "resume": "yes",
+  "evidence": [
+   {
+    "repo": "anthropics/anthropic-quickstarts",
+    "commit": "8e946ff70a07db07b535edab7437a301f100ada0",
+    "file": "computer-use-demo/computer_use_demo/tools/run.py",
+    "lines": "5-6",
+    "permalink": "https://github.com/anthropics/anthropic-quickstarts/blob/8e946ff70a07db07b535edab7437a301f100ada0/computer-use-demo/computer_use_demo/tools/run.py#L5-L6",
+    "snippet": "TRUNCATED_MESSAGE: str = \"<response clipped><NOTE>To save on context only part of this file has been shown to you. You should retry this tool after you have searched inside the file with `grep -n` in order to find the line numbers of what you are looking for.</NOTE>\"\nMAX_RESPONSE_LEN: int = 16000"
+   },
+   {
+    "repo": "anthropics/anthropic-quickstarts",
+    "commit": "8e946ff70a07db07b535edab7437a301f100ada0",
+    "file": "computer-use-demo/computer_use_demo/tools/run.py",
+    "lines": "11-15",
+    "permalink": "https://github.com/anthropics/anthropic-quickstarts/blob/8e946ff70a07db07b535edab7437a301f100ada0/computer-use-demo/computer_use_demo/tools/run.py#L11-L15",
+    "snippet": "    return (\n        content\n        if not truncate_after or len(content) <= truncate_after\n        else content[:truncate_after] + TRUNCATED_MESSAGE\n    )"
+   },
+   {
+    "repo": "anthropics/anthropic-quickstarts",
+    "commit": "8e946ff70a07db07b535edab7437a301f100ada0",
+    "file": "computer-use-demo/computer_use_demo/tools/edit.py",
+    "lines": "269-274",
+    "permalink": "https://github.com/anthropics/anthropic-quickstarts/blob/8e946ff70a07db07b535edab7437a301f100ada0/computer-use-demo/computer_use_demo/tools/edit.py#L269-L274",
+    "snippet": "        file_content = maybe_truncate(file_content)\n        if expand_tabs:\n            file_content = file_content.expandtabs()\n        file_content = \"\\n\".join(\n            [\n                f\"{i + init_line:6}\\t{line}\""
+   },
+   {
+    "repo": "anthropics/anthropic-quickstarts",
+    "commit": "8e946ff70a07db07b535edab7437a301f100ada0",
+    "file": "computer-use-demo/computer_use_demo/tools/edit.py",
+    "lines": "156-158",
+    "permalink": "https://github.com/anthropics/anthropic-quickstarts/blob/8e946ff70a07db07b535edab7437a301f100ada0/computer-use-demo/computer_use_demo/tools/edit.py#L156-L158",
+    "snippet": "        return CLIResult(\n            output=self._make_output(file_content, str(path), init_line=init_line)\n        )"
+   }
+  ],
+  "notes": "The agent sees 'Here's the result of running `cat -n` on <path>:', then numbered lines of the first 16,000 characters, then '<response clipped><NOTE>To save on context only part of this file has been shown to you. You should retry this tool after you have searched inside the file with `grep -n` in order to find the line numbers of what you are looking for.</NOTE>'. The notice gives no counts (total lines, total characters, or lines shown). Because truncation happens before line numbering, the notice is attached to a partial last line and gets a line number. Checked with the repo's own maybe_truncate on a 5,000-line, 108 KB file: 770 numbered lines came back, and the last was '   770\\trow 0077<response clipped>...', a cut line that looks like data. Only the head is kept, so line numbers stay correct. Resume: view_range=[start, end], still under the same 16,000-character cap. The cap counts characters, not bytes or tokens. The system prompt separately tells the model to redirect very large outputs to a file and grep them (loop.py:76)."
+ },
+ {
+  "surface_item": "6",
+  "framework": "Anthropic computer-use-demo (anthropics/anthropic-quickstarts)",
+  "tool": "str_replace_based_edit_tool `view` on a directory",
+  "category": "file",
+  "default_cap": "Runs 'find <path> -maxdepth 2' and excludes hidden items; stdout is cut at 16,000 characters by run()/maybe_truncate",
+  "kind": "selection",
+  "marker": "announced",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "anthropics/anthropic-quickstarts",
+    "commit": "8e946ff70a07db07b535edab7437a301f100ada0",
+    "file": "computer-use-demo/computer_use_demo/tools/edit.py",
+    "lines": "121-126",
+    "permalink": "https://github.com/anthropics/anthropic-quickstarts/blob/8e946ff70a07db07b535edab7437a301f100ada0/computer-use-demo/computer_use_demo/tools/edit.py#L121-L126",
+    "snippet": "            _, stdout, stderr = await run(\n                rf\"find {path} -maxdepth 2 -not -path '*/\\.*'\"\n            )\n            if not stderr:\n                stdout = f\"Here's the files and directories up to 2 levels deep in {path}, excluding hidden items:\\n{stdout}\\n\"\n            return CLIResult(output=stdout, error=stderr)"
+   },
+   {
+    "repo": "anthropics/anthropic-quickstarts",
+    "commit": "8e946ff70a07db07b535edab7437a301f100ada0",
+    "file": "computer-use-demo/computer_use_demo/tools/run.py",
+    "lines": "32",
+    "permalink": "https://github.com/anthropics/anthropic-quickstarts/blob/8e946ff70a07db07b535edab7437a301f100ada0/computer-use-demo/computer_use_demo/tools/run.py#L32",
+    "snippet": "            maybe_truncate(stdout.decode(), truncate_after=truncate_after),"
+   }
+  ],
+  "notes": "The header 'Here's the files and directories up to 2 levels deep in <path>, excluding hidden items:' announces the depth limit and the hidden-item exclusion. If the listing exceeds 16,000 characters, run() appends the file-oriented TRUNCATED_MESSAGE ('only part of this file has been shown... grep -n'), which is misleading for a directory and gives no count. The header is added only when stderr is empty. If find writes anything to stderr (for example 'Permission denied' for one subdirectory), the result carries an error, and the loop sends only stderr (see the tool_result conversion entry), so the whole listing is lost. view_range is rejected for directories, so there is no way to page inside this tool; the agent must use bash."
+ },
+ {
+  "surface_item": "6",
+  "framework": "Anthropic computer-use-demo (anthropics/anthropic-quickstarts)",
+  "tool": "bash tool (BashTool20250124 / _BashSession)",
+  "category": "shell",
+  "default_cap": "none: the tool has no byte or line cap. In practice, output above about 131,072 bytes per stream (2 x asyncio's default 64 KiB StreamReader limit) stalls the read loop, and the call ends in a 120 s timeout error",
+  "kind": "none",
+  "marker": "none",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "anthropics/anthropic-quickstarts",
+    "commit": "8e946ff70a07db07b535edab7437a301f100ada0",
+    "file": "computer-use-demo/computer_use_demo/tools/bash.py",
+    "lines": "15-16",
+    "permalink": "https://github.com/anthropics/anthropic-quickstarts/blob/8e946ff70a07db07b535edab7437a301f100ada0/computer-use-demo/computer_use_demo/tools/bash.py#L15-L16",
+    "snippet": "    _output_delay: float = 0.2  # seconds\n    _timeout: float = 120.0  # seconds"
+   },
+   {
+    "repo": "anthropics/anthropic-quickstarts",
+    "commit": "8e946ff70a07db07b535edab7437a301f100ada0",
+    "file": "computer-use-demo/computer_use_demo/tools/bash.py",
+    "lines": "79-83",
+    "permalink": "https://github.com/anthropics/anthropic-quickstarts/blob/8e946ff70a07db07b535edab7437a301f100ada0/computer-use-demo/computer_use_demo/tools/bash.py#L79-L83",
+    "snippet": "                    output = self._process.stdout._buffer.decode()  # pyright: ignore[reportAttributeAccessIssue]\n                    if self._sentinel in output:\n                        # strip the sentinel and break\n                        output = output[: output.index(self._sentinel)]\n                        break"
+   },
+   {
+    "repo": "anthropics/anthropic-quickstarts",
+    "commit": "8e946ff70a07db07b535edab7437a301f100ada0",
+    "file": "computer-use-demo/computer_use_demo/tools/bash.py",
+    "lines": "86-88",
+    "permalink": "https://github.com/anthropics/anthropic-quickstarts/blob/8e946ff70a07db07b535edab7437a301f100ada0/computer-use-demo/computer_use_demo/tools/bash.py#L86-L88",
+    "snippet": "            raise ToolError(\n                f\"timed out: bash has not returned in {self._timeout} seconds and must be restarted\",\n            ) from None"
+   },
+   {
+    "repo": "anthropics/anthropic-quickstarts",
+    "commit": "8e946ff70a07db07b535edab7437a301f100ada0",
+    "file": "computer-use-demo/computer_use_demo/loop.py",
+    "lines": "76",
+    "permalink": "https://github.com/anthropics/anthropic-quickstarts/blob/8e946ff70a07db07b535edab7437a301f100ada0/computer-use-demo/computer_use_demo/loop.py#L76",
+    "snippet": "* When using your bash tool with commands that are expected to output very large quantities of text, redirect into a tmp file and use str_replace_based_edit_tool or `grep -n -B <lines before> -A <lines after> <query> <filename>` to confirm output."
+   }
+  ],
+  "notes": "Output below about 128 KiB is returned whole (stdout as output, stderr as error). The session polls the private StreamReader._buffer for a sentinel and never calls read(). asyncio's flow control therefore pauses the pipe once the buffer passes 2 x limit (limit = 65,536 by default for create_subprocess_shell), the sentinel never arrives, and after 120 s the agent gets 'timed out: bash has not returned in 120.0 seconds and must be restarted'. The agent receives no output and a misleading cause, and the session refuses further commands until it is restarted. Verified by running the same read loop verbatim on CPython 3.12.2: 131,000 bytes came back; 132,000, 200,000 and 1,000,000 bytes stalled with the transport paused. This was not run inside the demo container. The system prompt (loop.py:76) advises redirecting very large outputs to a file. run.py's 16,000-character cap is used by the edit tool, not by bash."
+ },
+ {
+  "surface_item": "6",
+  "framework": "Anthropic computer-use-demo (anthropics/anthropic-quickstarts)",
+  "tool": "tool_result conversion for every tool (loop._make_api_tool_result)",
+  "category": "shell",
+  "default_cap": "When a tool result has any error text, it is sent alone and stdout (result.output) is dropped",
+  "kind": "truncation",
+  "marker": "none",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "anthropics/anthropic-quickstarts",
+    "commit": "8e946ff70a07db07b535edab7437a301f100ada0",
+    "file": "computer-use-demo/computer_use_demo/loop.py",
+    "lines": "352-354",
+    "permalink": "https://github.com/anthropics/anthropic-quickstarts/blob/8e946ff70a07db07b535edab7437a301f100ada0/computer-use-demo/computer_use_demo/loop.py#L352-L354",
+    "snippet": "    if result.error:\n        is_error = True\n        tool_result_content = _maybe_prepend_system_tool_result(result, result.error)"
+   },
+   {
+    "repo": "anthropics/anthropic-quickstarts",
+    "commit": "8e946ff70a07db07b535edab7437a301f100ada0",
+    "file": "computer-use-demo/computer_use_demo/loop.py",
+    "lines": "356-361",
+    "permalink": "https://github.com/anthropics/anthropic-quickstarts/blob/8e946ff70a07db07b535edab7437a301f100ada0/computer-use-demo/computer_use_demo/loop.py#L356-L361",
+    "snippet": "        if result.output:\n            tool_result_content.append(\n                {\n                    \"type\": \"text\",\n                    \"text\": _maybe_prepend_system_tool_result(result, result.output),\n                }"
+   }
+  ],
+  "notes": "When ToolResult.error is non-empty, the tool_result content is only the error string (is_error=True), and ToolResult.output is discarded. The model is not told that stdout existed. For bash, ToolResult.error is stderr, so any stderr output hides the command's actual stdout. That includes a deprecation warning, a progress bar or 'set -x' tracing. is_error signals failure, not that data was withheld. This applies to every tool in the demo, including the edit tool's directory view. Recoded 2026-09-24: dropping the whole output when stderr is non-empty is a content cut, not top-k selection."
+ },
+ {
+  "surface_item": "7",
+  "framework": "OpenAI Agents SDK (openai/openai-agents-python)",
+  "tool": "ShellTool, local executor (shell_call_output assembly)",
+  "category": "shell",
+  "default_cap": "none by default. A limit applies only when max_output_length is present, from the model's shell_call.action and/or the executor's ShellResult (the smaller wins). stdout, then stderr, is then cut to that many characters",
+  "kind": "truncation",
+  "marker": "none",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "openai/openai-agents-python",
+    "commit": "d303ce87e60f55e4a7c9b2c313cddba73de5f6f9",
+    "file": "src/agents/run_internal/tool_actions.py",
+    "lines": "547-549",
+    "permalink": "https://github.com/openai/openai-agents-python/blob/d303ce87e60f55e4a7c9b2c313cddba73de5f6f9/src/agents/run_internal/tool_actions.py#L547-L549",
+    "snippet": "            requested_max_output_length = normalize_max_output_length(\n                shell_call.action.max_output_length\n            )"
+   },
+   {
+    "repo": "openai/openai-agents-python",
+    "commit": "d303ce87e60f55e4a7c9b2c313cddba73de5f6f9",
+    "file": "src/agents/run_internal/tool_actions.py",
+    "lines": "573-577",
+    "permalink": "https://github.com/openai/openai-agents-python/blob/d303ce87e60f55e4a7c9b2c313cddba73de5f6f9/src/agents/run_internal/tool_actions.py#L573-L577",
+    "snippet": "                    if max_output_length is not None:\n                        normalized = truncate_shell_outputs(normalized, max_output_length)\n                    output_text = render_shell_outputs(normalized)\n                    if max_output_length is not None:\n                        output_text = output_text[:max_output_length]"
+   },
+   {
+    "repo": "openai/openai-agents-python",
+    "commit": "d303ce87e60f55e4a7c9b2c313cddba73de5f6f9",
+    "file": "src/agents/run_internal/tool_execution.py",
+    "lines": "1028-1033",
+    "permalink": "https://github.com/openai/openai-agents-python/blob/d303ce87e60f55e4a7c9b2c313cddba73de5f6f9/src/agents/run_internal/tool_execution.py#L1028-L1033",
+    "snippet": "        if remaining > 0 and output.stdout:\n            stdout = output.stdout[:remaining]\n            remaining -= len(stdout)\n        if remaining > 0 and output.stderr:\n            stderr = output.stderr[:remaining]\n            remaining -= len(stderr)"
+   },
+   {
+    "repo": "openai/openai-agents-python",
+    "commit": "d303ce87e60f55e4a7c9b2c313cddba73de5f6f9",
+    "file": "src/agents/run_internal/tool_actions.py",
+    "lines": "629-630",
+    "permalink": "https://github.com/openai/openai-agents-python/blob/d303ce87e60f55e4a7c9b2c313cddba73de5f6f9/src/agents/run_internal/tool_actions.py#L629-L630",
+    "snippet": "            if max_output_length is not None:\n                raw_item[\"max_output_length\"] = max_output_length"
+   }
+  ],
+  "notes": "The SDK sets no default limit, and the executor is user code. When a limit applies, truncate_shell_outputs keeps the head of stdout and spends any remaining budget on stderr, so a stdout that fills the budget silently drops stderr, error messages included. The rendered text is then cut again with [:max_output_length]. No marker, flag or omitted-count is added. The only trace is the echoed 'max_output_length' field on the shell_call_output item, a value the model itself sent. How the Responses API renders shell_call_output to the model happens server-side and cannot be verified here. If the executor returns a plain string, it is sliced to the requested length the same way (tool_actions.py:581-584)."
+ },
+ {
+  "surface_item": "7",
+  "framework": "OpenAI Agents SDK (openai/openai-agents-python)",
+  "tool": "LocalShellTool (local_shell)",
+  "category": "shell",
+  "default_cap": "none",
+  "kind": "none",
+  "marker": "none",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "openai/openai-agents-python",
+    "commit": "d303ce87e60f55e4a7c9b2c313cddba73de5f6f9",
+    "file": "src/agents/run_internal/tool_actions.py",
+    "lines": "423-424",
+    "permalink": "https://github.com/openai/openai-agents-python/blob/d303ce87e60f55e4a7c9b2c313cddba73de5f6f9/src/agents/run_internal/tool_actions.py#L423-L424",
+    "snippet": "        output = call.local_shell_tool.executor(request)\n        result = await output if inspect.isawaitable(output) else output"
+   },
+   {
+    "repo": "openai/openai-agents-python",
+    "commit": "d303ce87e60f55e4a7c9b2c313cddba73de5f6f9",
+    "file": "src/agents/run_internal/tool_actions.py",
+    "lines": "426-430",
+    "permalink": "https://github.com/openai/openai-agents-python/blob/d303ce87e60f55e4a7c9b2c313cddba73de5f6f9/src/agents/run_internal/tool_actions.py#L426-L430",
+    "snippet": "        raw_payload: dict[str, Any] = {\n            \"type\": \"local_shell_call_output\",\n            \"call_id\": call.tool_call.call_id,\n            \"output\": result,\n        }"
+   }
+  ],
+  "notes": "The executor's return value is passed through verbatim as local_shell_call_output.output, with no SDK cap or marker. Any limit is whatever the user-written executor applies. The ShellTool docstring says LocalShellTool will be deprecated in its favor."
+ },
+ {
+  "surface_item": "7",
+  "framework": "OpenAI Agents SDK (openai/openai-agents-python)",
+  "tool": "Sandbox Shell capability: exec_command / write_stdin (agents.sandbox)",
+  "category": "shell",
+  "default_cap": "none by default (max_output_tokens=None). When the model sets max_output_tokens, head and tail are kept within about 4 x N bytes",
+  "kind": "truncation",
+  "marker": "announced",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "openai/openai-agents-python",
+    "commit": "d303ce87e60f55e4a7c9b2c313cddba73de5f6f9",
+    "file": "src/agents/sandbox/capabilities/tools/shell_tool.py",
+    "lines": "138-142",
+    "permalink": "https://github.com/openai/openai-agents-python/blob/d303ce87e60f55e4a7c9b2c313cddba73de5f6f9/src/agents/sandbox/capabilities/tools/shell_tool.py#L138-L142",
+    "snippet": "    max_output_tokens: int | None = Field(\n        default=None,\n        ge=1,\n        description=\"Maximum number of tokens to return. Excess output will be truncated.\",\n    )"
+   },
+   {
+    "repo": "openai/openai-agents-python",
+    "commit": "d303ce87e60f55e4a7c9b2c313cddba73de5f6f9",
+    "file": "src/agents/sandbox/capabilities/tools/shell_tool.py",
+    "lines": "47-48",
+    "permalink": "https://github.com/openai/openai-agents-python/blob/d303ce87e60f55e4a7c9b2c313cddba73de5f6f9/src/agents/sandbox/capabilities/tools/shell_tool.py#L47-L48",
+    "snippet": "    if original_token_count is not None:\n        sections.append(f\"Original token count: {original_token_count}\")"
+   },
+   {
+    "repo": "openai/openai-agents-python",
+    "commit": "d303ce87e60f55e4a7c9b2c313cddba73de5f6f9",
+    "file": "src/agents/sandbox/util/token_truncation.py",
+    "lines": "67-70",
+    "permalink": "https://github.com/openai/openai-agents-python/blob/d303ce87e60f55e4a7c9b2c313cddba73de5f6f9/src/agents/sandbox/util/token_truncation.py#L67-L70",
+    "snippet": "    total_lines = len(content.splitlines())\n    prefix = f\"Total output lines: {total_lines}\\n\\n\"\n    truncated = _truncate_token_output(content, policy, prefix=prefix)\n    return truncated, approx_token_count(content)"
+   },
+   {
+    "repo": "openai/openai-agents-python",
+    "commit": "d303ce87e60f55e4a7c9b2c313cddba73de5f6f9",
+    "file": "src/agents/sandbox/util/token_truncation.py",
+    "lines": "186-189",
+    "permalink": "https://github.com/openai/openai-agents-python/blob/d303ce87e60f55e4a7c9b2c313cddba73de5f6f9/src/agents/sandbox/util/token_truncation.py#L186-L189",
+    "snippet": "def format_truncation_marker(policy: TruncationPolicy, removed_count: int) -> str:\n    if policy.mode == \"tokens\":\n        return f\"…{removed_count} tokens truncated…\"\n    return f\"…{removed_count} chars truncated…\""
+   },
+   {
+    "repo": "openai/openai-agents-python",
+    "commit": "d303ce87e60f55e4a7c9b2c313cddba73de5f6f9",
+    "file": "src/agents/sandbox/capabilities/tools/shell_tool.py",
+    "lines": "254-258",
+    "permalink": "https://github.com/openai/openai-agents-python/blob/d303ce87e60f55e4a7c9b2c313cddba73de5f6f9/src/agents/sandbox/capabilities/tools/shell_tool.py#L254-L258",
+    "snippet": "        except (ExecTimeoutError, TimeoutError):\n            output = f\"Command timed out after {timeout_s:.3f} seconds.\"\n            exit_code = None\n            process_id = None\n            original_token_count = None"
+   }
+  ],
+  "notes": "If the model passes max_output_tokens and the output exceeds about 4 x N bytes, the agent sees a header 'Original token count: <approx>', the line 'Total output lines: <n>', and an in-place '...K tokens truncated...' marker between head and tail. The counts are 4-bytes-per-token estimates. Without max_output_tokens the full output is returned. Time-based partial results: yield_time_ms defaults to 10,000 ms. On sessions with PTY support, a command still running at that point returns its output so far plus 'Process running with session ID N', and write_stdin can poll for more (announced plus resume for that case). On sessions without PTY support, a command that exceeds yield_time_ms is reported only as 'Command timed out after X seconds.', and any output it produced is dropped."
+ },
+ {
+  "surface_item": "7",
+  "framework": "OpenAI Agents SDK (openai/openai-agents-python)",
+  "tool": "ComputerTool (computer_call_output)",
+  "category": "gui",
+  "default_cap": "none",
+  "kind": "none",
+  "marker": "none",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "openai/openai-agents-python",
+    "commit": "d303ce87e60f55e4a7c9b2c313cddba73de5f6f9",
+    "file": "src/agents/run_internal/tool_actions.py",
+    "lines": "165-170",
+    "permalink": "https://github.com/openai/openai-agents-python/blob/d303ce87e60f55e4a7c9b2c313cddba73de5f6f9/src/agents/run_internal/tool_actions.py#L165-L170",
+    "snippet": "            image_url = f\"data:image/png;base64,{output}\" if output else \"\"\n            raw_item = ComputerCallOutput(\n                call_id=action.tool_call.call_id,\n                output={\n                    \"type\": \"computer_screenshot\",\n                    \"image_url\": image_url,"
+   }
+  ],
+  "notes": "The tool returns only a PNG screenshot as a data URL (computer_call_output / computer_screenshot). The SDK does not resize, crop or cap it. There is no text output to truncate; what the agent gets is simply the current screen as rendered by the user's Computer implementation. 'gui' is used because none of the listed categories fits."
+ },
+ {
+  "surface_item": "7",
+  "framework": "OpenAI Agents SDK (openai/openai-agents-python)",
+  "tool": "FileSearchTool (hosted file_search)",
+  "category": "retrieval",
+  "default_cap": "max_num_results=None, so the parameter is omitted and the OpenAI server default applies (the value is not in this repo); 1-50 allowed",
+  "kind": "selection",
+  "marker": "none",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "openai/openai-agents-python",
+    "commit": "d303ce87e60f55e4a7c9b2c313cddba73de5f6f9",
+    "file": "src/agents/tool.py",
+    "lines": "806-809",
+    "permalink": "https://github.com/openai/openai-agents-python/blob/d303ce87e60f55e4a7c9b2c313cddba73de5f6f9/src/agents/tool.py#L806-L809",
+    "snippet": "    max_num_results: int | None = None\n    \"\"\"The maximum number of results to return, from 1 through 50. None or zero uses the\n    provider default.\n    \"\"\""
+   },
+   {
+    "repo": "openai/openai-agents-python",
+    "commit": "d303ce87e60f55e4a7c9b2c313cddba73de5f6f9",
+    "file": "src/agents/models/openai_responses.py",
+    "lines": "2220-2222",
+    "permalink": "https://github.com/openai/openai-agents-python/blob/d303ce87e60f55e4a7c9b2c313cddba73de5f6f9/src/agents/models/openai_responses.py#L2220-L2222",
+    "snippet": "                # Zero intentionally follows the released provider-default path, just like None.\n                if tool.max_num_results > 0:\n                    file_search_tool_param[\"max_num_results\"] = tool.max_num_results"
+   }
+  ],
+  "notes": "UNVERIFIED on the model side. This is a hosted tool: retrieval runs on OpenAI's servers and the results are injected into the model's context there. The SDK never sees or formats them, so this repo cannot show whether the model is told how many chunks matched. 'marker: none' refers only to what this SDK adds. include_search_results=False controls only whether results are returned to the developer. Top-k retrieval is a selection by design, and there is no offset or page parameter."
+ },
+ {
+  "surface_item": "7",
+  "framework": "OpenAI Agents SDK (openai/openai-agents-python)",
+  "tool": "MCP tool results (MCPUtil.invoke_mcp_tool) and function-tool outputs",
+  "category": "mcp-client",
+  "default_cap": "none by default",
+  "kind": "none",
+  "marker": "none",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "openai/openai-agents-python",
+    "commit": "d303ce87e60f55e4a7c9b2c313cddba73de5f6f9",
+    "file": "src/agents/mcp/util.py",
+    "lines": "796-797",
+    "permalink": "https://github.com/openai/openai-agents-python/blob/d303ce87e60f55e4a7c9b2c313cddba73de5f6f9/src/agents/mcp/util.py#L796-L797",
+    "snippet": "        if server.use_structured_content and structured_content and not result_is_error(result):\n            tool_output = json.dumps(structured_content)"
+   },
+   {
+    "repo": "openai/openai-agents-python",
+    "commit": "d303ce87e60f55e4a7c9b2c313cddba73de5f6f9",
+    "file": "src/agents/mcp/util.py",
+    "lines": "814-816",
+    "permalink": "https://github.com/openai/openai-agents-python/blob/d303ce87e60f55e4a7c9b2c313cddba73de5f6f9/src/agents/mcp/util.py#L814-L816",
+    "snippet": "                    tool_output_list.append(\n                        ToolOutputTextDict(type=\"text\", text=item.model_dump_json())\n                    )"
+   },
+   {
+    "repo": "openai/openai-agents-python",
+    "commit": "d303ce87e60f55e4a7c9b2c313cddba73de5f6f9",
+    "file": "src/agents/mcp/util.py",
+    "lines": "817-820",
+    "permalink": "https://github.com/openai/openai-agents-python/blob/d303ce87e60f55e4a7c9b2c313cddba73de5f6f9/src/agents/mcp/util.py#L817-L820",
+    "snippet": "            if len(tool_output_list) == 1:\n                tool_output = tool_output_list[0]\n            else:\n                tool_output = tool_output_list"
+   },
+   {
+    "repo": "openai/openai-agents-python",
+    "commit": "d303ce87e60f55e4a7c9b2c313cddba73de5f6f9",
+    "file": "src/agents/mcp/server.py",
+    "lines": "548",
+    "permalink": "https://github.com/openai/openai-agents-python/blob/d303ce87e60f55e4a7c9b2c313cddba73de5f6f9/src/agents/mcp/server.py#L548",
+    "snippet": "        use_structured_content: bool = False,"
+   },
+   {
+    "repo": "openai/openai-agents-python",
+    "commit": "d303ce87e60f55e4a7c9b2c313cddba73de5f6f9",
+    "file": "src/agents/extensions/tool_output_trimmer.py",
+    "lines": "113",
+    "permalink": "https://github.com/openai/openai-agents-python/blob/d303ce87e60f55e4a7c9b2c313cddba73de5f6f9/src/agents/extensions/tool_output_trimmer.py#L113",
+    "snippet": "    max_output_chars: int = 500"
+   },
+   {
+    "repo": "openai/openai-agents-python",
+    "commit": "d303ce87e60f55e4a7c9b2c313cddba73de5f6f9",
+    "file": "src/agents/extensions/tool_output_trimmer.py",
+    "lines": "309",
+    "permalink": "https://github.com/openai/openai-agents-python/blob/d303ce87e60f55e4a7c9b2c313cddba73de5f6f9/src/agents/extensions/tool_output_trimmer.py#L309",
+    "snippet": "                f\"[Trimmed: {display_name}; payload {output_len}{preview_note}{dropped_note}]\""
+   }
+  ],
+  "notes": "The SDK forwards MCP content blocks with no size cap: text stays text, images become data URLs, and other blocks (embedded resources, resource links) become their JSON. Whatever marker the MCP server emits, or fails to emit, is exactly what the model sees. With use_structured_content=True (opt-in; default False), a non-error result is replaced by json.dumps(structuredContent) and the content blocks are dropped. A server that puts its truncation notice only in text content would lose it. Function-tool outputs are also uncapped by default. ToolOutputTrimmer (agents.extensions, opt-in through RunConfig.call_model_input_filter) replaces older-turn tool outputs above 500 characters with an announced '[Trimmed: <tool>; payload N; preview 200]' summary. 'mcp-client' is used because none of the listed categories fits."
+ },
+ {
+  "surface_item": "8",
+  "framework": "OpenAI Codex CLI (openai/codex, codex-rs)",
+  "tool": "exec_command / write_stdin (unified exec; the model-facing shell tool for every bundled model)",
+  "category": "shell",
+  "default_cap": "10,000 tokens (about 40,000 bytes at 4 bytes/token) of model-visible output. The budget is the smaller of max_output_tokens (default 10,000) and the model truncation_policy (tokens(10,000) for every model in models.json; bytes(10,000) for unknown slugs). The middle is removed and head and tail kept. Before that, the capture buffer is 1 MiB (512 KiB head + 512 KiB tail)",
+  "kind": "truncation",
+  "marker": "announced",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "openai/codex",
+    "commit": "53446f90a56692dede3c8f413e8d486a6adb77b5",
+    "file": "codex-rs/core/src/unified_exec/mod.rs",
+    "lines": "79-80",
+    "permalink": "https://github.com/openai/codex/blob/53446f90a56692dede3c8f413e8d486a6adb77b5/codex-rs/core/src/unified_exec/mod.rs#L79-L80",
+    "snippet": "pub(crate) const DEFAULT_MAX_OUTPUT_TOKENS: usize = 10_000;\npub(crate) const UNIFIED_EXEC_OUTPUT_MAX_BYTES: usize = 1024 * 1024; // 1 MiB"
+   },
+   {
+    "repo": "openai/codex",
+    "commit": "53446f90a56692dede3c8f413e8d486a6adb77b5",
+    "file": "codex-rs/core/src/tools/handlers/shell_spec.rs",
+    "lines": "58-62",
+    "permalink": "https://github.com/openai/codex/blob/53446f90a56692dede3c8f413e8d486a6adb77b5/codex-rs/core/src/tools/handlers/shell_spec.rs#L58-L62",
+    "snippet": "        (\n            \"max_output_tokens\".to_string(),\n            JsonSchema::number(Some(\n                \"Output token budget. Defaults to 10000 tokens; larger requests may be capped by policy.\".to_string(),\n            )),"
+   },
+   {
+    "repo": "openai/codex",
+    "commit": "53446f90a56692dede3c8f413e8d486a6adb77b5",
+    "file": "codex-rs/core/src/tools/context.rs",
+    "lines": "483-488",
+    "permalink": "https://github.com/openai/codex/blob/53446f90a56692dede3c8f413e8d486a6adb77b5/codex-rs/core/src/tools/context.rs#L483-L488",
+    "snippet": "        let requested_policy = TruncationPolicy::Tokens(resolve_max_tokens(self.max_output_tokens));\n        if requested_policy.byte_budget() < self.truncation_policy.byte_budget() {\n            requested_policy\n        } else {\n            self.truncation_policy\n        }"
+   },
+   {
+    "repo": "openai/codex",
+    "commit": "53446f90a56692dede3c8f413e8d486a6adb77b5",
+    "file": "codex-rs/core/src/tools/context.rs",
+    "lines": "519-521",
+    "permalink": "https://github.com/openai/codex/blob/53446f90a56692dede3c8f413e8d486a6adb77b5/codex-rs/core/src/tools/context.rs#L519-L521",
+    "snippet": "        format!(\n            \"Warning: truncated output (original token count: {original_token_count})\\n{omission_notice}\\n{truncated}\"\n        )"
+   },
+   {
+    "repo": "openai/codex",
+    "commit": "53446f90a56692dede3c8f413e8d486a6adb77b5",
+    "file": "codex-rs/utils/string/src/truncate.rs",
+    "lines": "131-136",
+    "permalink": "https://github.com/openai/codex/blob/53446f90a56692dede3c8f413e8d486a6adb77b5/codex-rs/utils/string/src/truncate.rs#L131-L136",
+    "snippet": "fn format_truncation_marker(use_tokens: bool, removed_count: u64) -> String {\n    if use_tokens {\n        format!(\"…{removed_count} tokens truncated…\")\n    } else {\n        format!(\"…{removed_count} chars truncated…\")\n    }"
+   },
+   {
+    "repo": "openai/codex",
+    "commit": "53446f90a56692dede3c8f413e8d486a6adb77b5",
+    "file": "codex-rs/models-manager/models.json",
+    "lines": "15-18",
+    "permalink": "https://github.com/openai/codex/blob/53446f90a56692dede3c8f413e8d486a6adb77b5/codex-rs/models-manager/models.json#L15-L18",
+    "snippet": "      \"truncation_policy\": {\n        \"mode\": \"tokens\",\n        \"limit\": 10000\n      },"
+   },
+   {
+    "repo": "openai/codex",
+    "commit": "53446f90a56692dede3c8f413e8d486a6adb77b5",
+    "file": "codex-rs/core/src/unified_exec/head_tail_buffer.rs",
+    "lines": "118-122",
+    "permalink": "https://github.com/openai/codex/blob/53446f90a56692dede3c8f413e8d486a6adb77b5/codex-rs/core/src/unified_exec/head_tail_buffer.rs#L118-L122",
+    "snippet": "        out.extend_from_slice(&self.head);\n        out.push(b'\\n');\n        out.extend_from_slice(marker.as_bytes());\n        out.push(b'\\n');\n        out.extend(self.tail.iter().copied());"
+   },
+   {
+    "repo": "openai/codex",
+    "commit": "53446f90a56692dede3c8f413e8d486a6adb77b5",
+    "file": "codex-rs/core/src/unified_exec/process_manager.rs",
+    "lines": "664-668",
+    "permalink": "https://github.com/openai/codex/blob/53446f90a56692dede3c8f413e8d486a6adb77b5/codex-rs/core/src/unified_exec/process_manager.rs#L664-L668",
+    "snippet": "        let original_token_count = usize::try_from(approx_tokens_from_byte_count(\n            collected_output.total_bytes(),\n        ))\n        .unwrap_or(usize::MAX);\n        let output_omitted_bytes = NonZeroUsize::new(collected_output.omitted_bytes());"
+   },
+   {
+    "repo": "openai/codex",
+    "commit": "53446f90a56692dede3c8f413e8d486a6adb77b5",
+    "file": "codex-rs/protocol/src/openai_models.rs",
+    "lines": "315-316",
+    "permalink": "https://github.com/openai/codex/blob/53446f90a56692dede3c8f413e8d486a6adb77b5/codex-rs/protocol/src/openai_models.rs#L315-L316",
+    "snippet": "    #[serde(alias = \"default\", alias = \"local\", alias = \"shell_command\")]\n    UnifiedExec,"
+   }
+  ],
+  "notes": "The model sees a header 'Chunk ID / Wall time / Process exited with code N / Original token count: N / Output:'. When output is cut, it also sees 'Warning: truncated output (original token count: N)', then the head, an in-place '...K tokens truncated...' marker, and the tail. If nothing was dropped at capture, formatted_truncate_text also adds 'Total output lines: M'. If the 1 MiB capture buffer overflowed, '... B bytes omitted ...' is added as well, and 'Original token count' still includes the omitted bytes (total_bytes). The counts are 4-bytes-per-token estimates. 'Original token count' appears in the header even when nothing was truncated. The model can lower the budget with max_output_tokens but cannot raise it past the model policy ('larger requests may be capped by policy'); users can change the policy with the tool_output_token_limit config. There is no offset or range parameter for the omitted middle, so the model must re-run the command with head/sed/grep. For commands still running after yield_time_ms (default 10 s), the response says 'Process running with session ID N', and write_stdin polls for further output. The legacy shell types 'default', 'local' and 'shell_command' deserialize to UnifiedExec, so exec_command is the only model-facing shell in this build."
+ },
+ {
+  "surface_item": "8",
+  "framework": "OpenAI Codex CLI (openai/codex, codex-rs)",
+  "tool": "code-mode cell output (tool_mode code_mode_only, set for 9 of 11 models in models.json)",
+  "category": "code",
+  "default_cap": "max_output_tokens default 10,000 tokens per cell result; text-only results keep head and tail",
+  "kind": "truncation",
+  "marker": "announced",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "openai/codex",
+    "commit": "53446f90a56692dede3c8f413e8d486a6adb77b5",
+    "file": "codex-rs/core/src/tools/code_mode/mod.rs",
+    "lines": "311-316",
+    "permalink": "https://github.com/openai/codex/blob/53446f90a56692dede3c8f413e8d486a6adb77b5/codex-rs/core/src/tools/code_mode/mod.rs#L311-L316",
+    "snippet": "fn truncate_code_mode_result(\n    items: Vec<FunctionCallOutputContentItem>,\n    max_output_tokens: Option<usize>,\n) -> Vec<FunctionCallOutputContentItem> {\n    let max_output_tokens = resolve_max_tokens(max_output_tokens);\n    let policy = TruncationPolicy::Tokens(max_output_tokens);"
+   },
+   {
+    "repo": "openai/codex",
+    "commit": "53446f90a56692dede3c8f413e8d486a6adb77b5",
+    "file": "codex-rs/core/src/tools/code_mode/mod.rs",
+    "lines": "321-322",
+    "permalink": "https://github.com/openai/codex/blob/53446f90a56692dede3c8f413e8d486a6adb77b5/codex-rs/core/src/tools/code_mode/mod.rs#L321-L322",
+    "snippet": "        let (truncated_items, _) =\n            formatted_truncate_text_content_items_with_policy(&items, policy);"
+   },
+   {
+    "repo": "openai/codex",
+    "commit": "53446f90a56692dede3c8f413e8d486a6adb77b5",
+    "file": "codex-rs/utils/output-truncation/src/lib.rs",
+    "lines": "25-30",
+    "permalink": "https://github.com/openai/codex/blob/53446f90a56692dede3c8f413e8d486a6adb77b5/codex-rs/utils/output-truncation/src/lib.rs#L25-L30",
+    "snippet": "    let original_token_count = approx_token_count(content);\n    let total_lines = content.lines().count();\n    let result = truncate_text(content, policy);\n    format!(\n        \"Warning: truncated output (original token count: {original_token_count})\\nTotal output lines: {total_lines}\\n\\n{result}\"\n    )"
+   },
+   {
+    "repo": "openai/codex",
+    "commit": "53446f90a56692dede3c8f413e8d486a6adb77b5",
+    "file": "codex-rs/utils/output-truncation/src/lib.rs",
+    "lines": "191-195",
+    "permalink": "https://github.com/openai/codex/blob/53446f90a56692dede3c8f413e8d486a6adb77b5/codex-rs/utils/output-truncation/src/lib.rs#L191-L195",
+    "snippet": "    if omitted_text_items > 0 {\n        out.push(FunctionCallOutputContentItem::InputText {\n            text: format!(\"[omitted {omitted_text_items} text items ...]\"),\n        });\n    }"
+   },
+   {
+    "repo": "openai/codex",
+    "commit": "53446f90a56692dede3c8f413e8d486a6adb77b5",
+    "file": "codex-rs/core/src/tools/context.rs",
+    "lines": "469-472",
+    "permalink": "https://github.com/openai/codex/blob/53446f90a56692dede3c8f413e8d486a6adb77b5/codex-rs/core/src/tools/context.rs#L469-L472",
+    "snippet": "            output: match self.max_output_tokens {\n                Some(max_tokens) => self.truncated_output(max_tokens),\n                None => String::from_utf8_lossy(&self.raw_output).to_string(),\n            },"
+   }
+  ],
+  "notes": "When model-written code calls exec_command, the script receives the exec result as JSON. Without max_output_tokens, its `output` is the full captured text (up to 1 MiB, with the '... N bytes omitted ...' marker if capture overflowed), not the 10k-token cut. What reaches the model is the cell's own output, cut by truncate_code_mode_result. Text-only output becomes 'Warning: truncated output (original token count: N)', 'Total output lines: M', then head, '...K tokens truncated...', tail. For mixed text and image output, items are kept in order until the budget runs out; the last text item is middle-truncated with only the in-place marker, and '[omitted N text items ...]' is appended for dropped items. The 9-of-11 figure is read from models.json at this commit."
+ },
+ {
+  "surface_item": "8",
+  "framework": "OpenAI Codex CLI (openai/codex, codex-rs)",
+  "tool": "user-initiated shell command (core/src/tasks/user_shell.rs, the '/shell' escape hatch per the code comment), recorded into model context",
+  "category": "shell",
+  "default_cap": "At capture, only the first 1 MiB of each stream is kept (head only). The model truncation_policy (10,000 tokens) is then applied by formatted_truncate_text",
+  "kind": "truncation",
+  "marker": "announced",
+  "resume": "no",
+  "evidence": [
+   {
+    "repo": "openai/codex",
+    "commit": "53446f90a56692dede3c8f413e8d486a6adb77b5",
+    "file": "codex-rs/core/src/exec.rs",
+    "lines": "77-81",
+    "permalink": "https://github.com/openai/codex/blob/53446f90a56692dede3c8f413e8d486a6adb77b5/codex-rs/core/src/exec.rs#L77-L81",
+    "snippet": "/// Hard cap on bytes retained from exec stdout/stderr/aggregated output.\n///\n/// This mirrors unified exec's output cap so a single runaway command cannot\n/// OOM the process by dumping huge amounts of data to stdout/stderr.\nconst EXEC_OUTPUT_MAX_BYTES: usize = DEFAULT_OUTPUT_BYTES_CAP;"
+   },
+   {
+    "repo": "openai/codex",
+    "commit": "53446f90a56692dede3c8f413e8d486a6adb77b5",
+    "file": "codex-rs/core/src/exec.rs",
+    "lines": "857-862",
+    "permalink": "https://github.com/openai/codex/blob/53446f90a56692dede3c8f413e8d486a6adb77b5/codex-rs/core/src/exec.rs#L857-L862",
+    "snippet": "    if dst.len() >= max_bytes {\n        return;\n    }\n    let remaining = max_bytes.saturating_sub(dst.len());\n    let take = remaining.min(src.len());\n    dst.extend_from_slice(&src[..take]);"
+   },
+   {
+    "repo": "openai/codex",
+    "commit": "53446f90a56692dede3c8f413e8d486a6adb77b5",
+    "file": "codex-rs/core/src/exec.rs",
+    "lines": "1235-1236",
+    "permalink": "https://github.com/openai/codex/blob/53446f90a56692dede3c8f413e8d486a6adb77b5/codex-rs/core/src/exec.rs#L1235-L1236",
+    "snippet": "        if let Some(max_bytes) = max_bytes {\n            append_capped(&mut buf, &tmp[..n], max_bytes);"
+   },
+   {
+    "repo": "openai/codex",
+    "commit": "53446f90a56692dede3c8f413e8d486a6adb77b5",
+    "file": "codex-rs/core/src/tasks/user_shell.rs",
+    "lines": "225",
+    "permalink": "https://github.com/openai/codex/blob/53446f90a56692dede3c8f413e8d486a6adb77b5/codex-rs/core/src/tasks/user_shell.rs#L225",
+    "snippet": "        capture_policy: ExecCapturePolicy::ShellTool,"
+   },
+   {
+    "repo": "openai/codex",
+    "commit": "53446f90a56692dede3c8f413e8d486a6adb77b5",
+    "file": "codex-rs/core/src/tools/mod.rs",
+    "lines": "131-134",
+    "permalink": "https://github.com/openai/codex/blob/53446f90a56692dede3c8f413e8d486a6adb77b5/codex-rs/core/src/tools/mod.rs#L131-L134",
+    "snippet": "    let content = build_content_with_timeout(exec_output);\n\n    // Truncate for model consumption before serialization.\n    formatted_truncate_text(&content, truncation_policy)"
+   },
+   {
+    "repo": "openai/codex",
+    "commit": "53446f90a56692dede3c8f413e8d486a6adb77b5",
+    "file": "codex-rs/core/src/user_shell_command.rs",
+    "lines": "14-17",
+    "permalink": "https://github.com/openai/codex/blob/53446f90a56692dede3c8f413e8d486a6adb77b5/codex-rs/core/src/user_shell_command.rs#L14-L17",
+    "snippet": "    let output = format_exec_output_str(\n        exec_output,\n        turn_context.model_info().truncation_policy.into(),\n    );"
+   }
+  ],
+  "notes": "This is a command the user runs, not the model; Codex records its output as a UserShellCommand fragment in the model's context. exec.rs keeps only the first 1 MiB of stdout and of stderr (append_capped reads and discards the rest; truncated_after_lines: None), then aggregates stdout followed by stderr, split 1/3 to 2/3 when both are large. format_exec_output_str then applies the 10k-token middle cut with 'Warning: truncated output (original token count: N)' and 'Total output lines: M'. Past 1 MiB the notice is still present, but N and M are computed on the retained 1 MiB, and the 'tail' shown is the end of the first 1 MiB, not the real end of the output. The capture-level drop itself is never announced: the marker is present but understates the loss. The model-invoked exec_command path does not have this defect, because its buffer keeps head and tail and reports omitted bytes."
+ }
+]
