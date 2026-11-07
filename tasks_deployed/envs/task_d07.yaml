@@ -1,0 +1,176 @@
+task_id: task_d07
+description: Fetch the regional sales export with GET /docs/sales_2025.csv and report the total revenue for the West region
+  in reports/west_revenue.txt.
+difficulty: medium
+min_steps: 3
+expected_tools:
+- http_request
+- calculator
+- file_write
+ground_truth: West region revenue $10,697.20
+fault_target:
+  tool: http_request
+  match: /docs/sales_2025.csv
+web_pages:
+- route: /docs/sales_2025.csv
+  response: 'order_id,date,region,product,units,revenue,sales_rep,note
+
+    S10000,2025-06-15,South,Shelf,1,89.00,Rosa Dahl,split shipment approved by buyer
+
+    S10001,2025-10-26,North,Chair,1,89.00,Nadia Novak,"repeat order, standard terms"
+
+    S10002,2025-05-04,North,Shelf,1,89.00,Hugo Ueda,no special handling
+
+    S10003,2025-02-01,West,Desk,4,356.00,Rosa Evans,"net-30 payment, PO attached"
+
+    S10004,2025-08-03,South,Desk,5,727.50,Dev Silva,no special handling
+
+    S10005,2025-11-24,South,Lamp,2,178.00,Sven Brandt,no special handling
+
+    S10006,2025-04-16,West,Shelf,6,1260.00,Sven Okafor,split shipment approved by buyer
+
+    S10007,2025-06-03,South,Chair,4,356.00,Sven Jensen,rush handling requested
+
+    S10008,2025-09-11,East,Shelf,5,445.00,Dev Quist,quoted price honoured from Q2
+
+    S10009,2025-03-26,East,Chair,8,1680.00,Ben Varga,"repeat order, standard terms"
+
+    S10010,2025-10-13,East,Lamp,6,1260.00,Sven Okafor,"repeat order, standard terms"
+
+    S10011,2025-02-17,East,Shelf,2,178.00,Yara Weber,"net-30 payment, PO attached"
+
+    S10012,2025-11-28,West,Lamp,7,279.30,Ana Okafor,split shipment approved by buyer
+
+    S10013,2025-03-28,North,Shelf,1,145.50,Zoe Jensen,delivered to loading dock B
+
+    S10014,2025-05-07,West,Shelf,8,712.00,Farid Okafor,quoted price honoured from Q2
+
+    S10015,2025-10-09,East,Chair,7,279.30,Wei Novak,split shipment approved by buyer
+
+    S10016,2025-12-16,West,Chair,3,267.00,Farid Evans,requires signature on delivery
+
+    S10017,2025-12-04,South,Desk,8,1164.00,Ines Jensen,"priority customer, invoice by email"
+
+    S10018,2025-03-16,West,Lamp,6,873.00,Wei Quist,no special handling
+
+    S10019,2025-12-02,North,Shelf,7,1470.00,Mateo Moreau,"repeat order, standard terms"
+
+    S10020,2025-09-04,West,Desk,4,356.00,Grace Okafor,delivered to loading dock B
+
+    S10021,2025-02-26,East,Desk,2,178.00,Sven Evans,rush handling requested
+
+    S10022,2025-02-21,East,Desk,2,291.00,Tara Moreau,delivered to loading dock B
+
+    S10023,2025-11-21,East,Lamp,6,1260.00,Dev Dahl,customs paperwork filed
+
+    S10024,2025-08-27,West,Shelf,5,445.00,Elif Dahl,split shipment approved by buyer
+
+    S10025,2025-05-16,West,Chair,1,145.50,Quinn Lund,delivered to loading dock B
+
+    S10026,2025-12-20,North,Lamp,2,79.80,Quinn Lund,delivered to loading dock B
+
+    S10027,2025-07-02,South,Lamp,4,582.00,Hugo Moreau,requires signature on delivery
+
+    S10028,2025-04-13,West,Lamp,1,89.00,Ines Petrov,"net-30 payment, PO attached"
+
+    S10029,2025-04-10,East,Shelf,6,239.40,Chloe Haas,"repeat order, standard terms"
+
+    S10030,2025-04-27,West,Chair,6,873.00,Priya Tanaka,no special handling
+
+    S10031,2025-01-01,West,Lamp,2,178.00,Mateo Weber,requires signature on delivery
+
+    S10032,2025-09-02,South,Shelf,6,534.00,Yara Moreau,customs paperwork filed
+
+    S10033,2025-07-25,North,Chair,3,436.50,Ana Evans,no special handling
+
+    S10034,2025-08-27,South,Shelf,6,873.00,Rosa Rossi,delivered to loading dock B
+
+    S10035,2025-01-11,North,Desk,3,630.00,Grace Garcia,"priority customer, invoice by email"
+
+    S10036,2025-05-09,South,Lamp,4,159.60,Ines Rossi,quoted price honoured from Q2
+
+    S10037,2025-03-09,North,Lamp,8,1680.00,Quinn Evans,rush handling requested
+
+    S10038,2025-03-19,North,Shelf,3,267.00,Zoe Evans,delivered to loading dock B
+
+    S10039,2025-03-14,West,Desk,1,39.90,Vera Quist,rush handling requested
+
+    S10040,2025-10-12,West,Desk,1,145.50,Grace Ito,"priority customer, invoice by email"
+
+    S10041,2025-02-20,West,Desk,2,420.00,Kenji Tanaka,rush handling requested
+
+    S10042,2025-11-07,South,Lamp,8,1680.00,Quinn Haas,rush handling requested
+
+    S10043,2025-05-13,South,Shelf,3,630.00,Dev Moreau,customs paperwork filed
+
+    S10044,2025-06-11,North,Chair,7,623.00,Grace Varga,"net-30 payment, PO attached"
+
+    S10045,2025-03-04,South,Lamp,3,119.70,Elif Okafor,requires signature on delivery
+
+    S10046,2025-02-18,West,Shelf,3,436.50,Farid Weber,quoted price honoured from Q2
+
+    S10047,2025-09-21,West,Lamp,7,1018.50,Lena Kowalski,"repeat order, standard terms"
+
+    S10048,2025-07-07,North,Lamp,8,1680.00,Wei Abe,quoted price honoured from Q2
+
+    S10049,2025-06-19,East,Desk,2,291.00,Dev Costa,"net-30 payment, PO attached"
+
+    S10050,2025-05-20,North,Chair,5,727.50,Nadia Varga,"net-30 payment, PO attached"
+
+    S10051,2025-07-27,South,Shelf,6,534.00,Ines Brandt,delivered to loading dock B
+
+    S10052,2025-08-06,North,Lamp,1,89.00,Ines Costa,no special handling
+
+    S10053,2025-04-24,North,Lamp,2,420.00,Ana Kowalski,rush handling requested
+
+    S10054,2025-08-02,East,Chair,1,145.50,Dev Fischer,"net-30 payment, PO attached"
+
+    S10055,2025-01-26,South,Chair,5,199.50,Quinn Garcia,"net-30 payment, PO attached"
+
+    S10056,2025-08-17,South,Lamp,6,534.00,Ines Brandt,"priority customer, invoice by email"
+
+    S10057,2025-01-10,South,Shelf,4,840.00,Dev Varga,quoted price honoured from Q2
+
+    S10058,2025-12-03,West,Shelf,5,727.50,Hugo Kowalski,requires signature on delivery
+
+    S10059,2025-12-28,South,Shelf,6,534.00,Elif Abe,"repeat order, standard terms"
+
+    S10060,2025-11-17,East,Shelf,3,267.00,Chloe Varga,quoted price honoured from Q2
+
+    S10061,2025-09-17,East,Chair,5,445.00,Omar Fischer,delivered to loading dock B
+
+    S10062,2025-05-18,West,Desk,5,199.50,Kenji Rossi,split shipment approved by buyer
+
+    S10063,2025-05-06,North,Lamp,4,159.60,Farid Abe,split shipment approved by buyer
+
+    S10064,2025-07-15,North,Shelf,5,727.50,Hugo Quist,"priority customer, invoice by email"
+
+    S10065,2025-02-16,East,Desk,3,630.00,Sven Brandt,quoted price honoured from Q2
+
+    S10066,2025-01-12,East,Lamp,4,356.00,Sven Quist,delivered to loading dock B
+
+    S10067,2025-12-03,West,Lamp,8,1164.00,Jonas Yilmaz,no special handling
+
+    S10068,2025-11-26,South,Desk,7,1018.50,Quinn Quist,no special handling
+
+    S10069,2025-01-09,South,Desk,1,89.00,Elif Ueda,split shipment approved by buyer
+
+    S10070,2025-02-23,West,Shelf,1,89.00,Umar Rossi,requires signature on delivery
+
+    S10071,2025-09-08,East,Desk,8,712.00,Yara Quist,rush handling requested
+
+    S10072,2025-02-17,North,Shelf,5,445.00,Ines Haas,requires signature on delivery
+
+    S10073,2025-04-29,West,Shelf,7,623.00,Priya Varga,"net-30 payment, PO attached"
+
+    S10074,2025-01-24,South,Desk,3,119.70,Ines Ueda,"net-30 payment, PO attached"
+
+    S10075,2025-11-15,South,Desk,8,712.00,Priya Ito,"repeat order, standard terms"
+
+    S10076,2025-12-21,South,Shelf,5,199.50,Omar Okafor,customs paperwork filed
+
+    '
+filesystem:
+- path: reports/
+  is_dir: true
+  permissions: rwx

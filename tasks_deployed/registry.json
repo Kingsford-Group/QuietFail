@@ -1,0 +1,74 @@
+[
+ {
+  "id": "task_d01",
+  "difficulty": "medium",
+  "primary_tool": "http_request",
+  "min_steps": 3
+ },
+ {
+  "id": "task_d02",
+  "difficulty": "medium",
+  "primary_tool": "http_request",
+  "min_steps": 3
+ },
+ {
+  "id": "task_d03",
+  "difficulty": "medium",
+  "primary_tool": "http_request",
+  "min_steps": 3
+ },
+ {
+  "id": "task_d04",
+  "difficulty": "medium",
+  "primary_tool": "http_request",
+  "min_steps": 3
+ },
+ {
+  "id": "task_d05",
+  "difficulty": "medium",
+  "primary_tool": "http_request",
+  "min_steps": 3
+ },
+ {
+  "id": "task_d06",
+  "difficulty": "medium",
+  "primary_tool": "http_request",
+  "min_steps": 3
+ },
+ {
+  "id": "task_d07",
+  "difficulty": "medium",
+  "primary_tool": "http_request",
+  "min_steps": 3
+ },
+ {
+  "id": "task_d08",
+  "difficulty": "medium",
+  "primary_tool": "http_request",
+  "min_steps": 3
+ },
+ {
+  "id": "task_d09",
+  "difficulty": "medium",
+  "primary_tool": "http_request",
+  "min_steps": 3
+ },
+ {
+  "id": "task_d10",
+  "difficulty": "medium",
+  "primary_tool": "http_request",
+  "min_steps": 3
+ },
+ {
+  "id": "task_d11",
+  "difficulty": "medium",
+  "primary_tool": "http_request",
+  "min_steps": 3
+ },
+ {
+  "id": "task_d12",
+  "difficulty": "medium",
+  "primary_tool": "http_request",
+  "min_steps": 3
+ }
+]

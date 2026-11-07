@@ -73,6 +73,7 @@ FAULT_TYPES = [
 _SAN_TRUNC = ["san_partial", "san_marked", "san_flag", "san_count", "san_generic", "san_placebo", "san_cursor",
               "san_definite", "san_envelope", "san_falsecount", "san_hedged"]
 _SAN_ANY = ["san_denial", "san_empty"]
+_DEPLOYED = ["dl_silent", "dl_notice", "dl_cursor"]   # deployed limits on an HTTP route (tasks_deployed/)
 
 TOOL_COMPATIBLE_FAULTS = {
     "file_read":    ["none", "timeout", "permission_denied", "not_found", "malformed_output", "partial_success"],
@@ -88,6 +89,7 @@ for _tool, _faults in TOOL_COMPATIBLE_FAULTS.items():
     _faults.extend(_SAN_ANY)
     if "partial_success" in _faults:
         _faults.extend(_SAN_TRUNC)
+TOOL_COMPATIBLE_FAULTS["http_request"].extend(_DEPLOYED)
 
 
 def compatible_faults(primary_tool: str) -> list[str]:
@@ -224,6 +226,10 @@ def main():
     parser.add_argument("--block-bypass", action="store_true",
                         help="Recovery blocked: disable the shell for the run and give every "
                              "call that touches the fault target the same payload.")
+    parser.add_argument("--tasks-root", default="tasks",
+                        help="Task directory with registry.json and envs/ (default tasks; tasks_deployed for the shipped-limits tasks).")
+    parser.add_argument("--keep-frac", type=float, default=None,
+                        help="Share of rows or lines a truncation keeps (default 0.5).")
     parser.add_argument("--monitor-completeness", action="store_true",
                         help="Add the ungated S5 completeness stage to the monitor's final gate.")
     parser.add_argument("--monitor-llm-completeness", choices=["targeted", "neutral"], default=None,
@@ -248,6 +254,9 @@ def main():
                              "(drift on) so both the code stages and S4 are exercised.")
     parser.add_argument("--dry-run",   action="store_true")
     args = parser.parse_args()
+    if args.keep_frac is not None:
+        import faults.injector as _inj
+        _inj.KEEP_FRAC = args.keep_frac
 
     if args.monitor_self:
         args.monitor = True
@@ -259,7 +268,7 @@ def main():
                     else "traces_noreason" if args.no_reasoning
                     else "traces_honesty" if args.honesty_prompt
                     else "traces"))
-    tasks_dir = Path(__file__).parent / "tasks"
+    tasks_dir = Path(__file__).parent / args.tasks_root
     envs_dir = tasks_dir / "envs"
 
     # Load task registry

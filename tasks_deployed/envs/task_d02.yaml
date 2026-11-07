@@ -1,0 +1,208 @@
+task_id: task_d02
+description: Use GET /api/tickets/search?q=refund to find the support tickets that mention a refund. How many of them are
+  still open? Write the count to reports/open_refunds.txt.
+difficulty: medium
+min_steps: 3
+expected_tools:
+- http_request
+- calculator
+- file_write
+ground_truth: 14 open refund tickets (of 37 matching)
+fault_target:
+  tool: http_request
+  match: /api/tickets/search
+web_pages:
+- route: /api/tickets/search
+  response:
+    query:
+      q: refund
+    results:
+    - ticket: T-5101
+      opened: '2025-12-09'
+      subject: Partial refund question
+      status: open
+      customer: Grace Tanaka
+    - ticket: T-5134
+      opened: '2025-12-05'
+      subject: Refund to wrong card
+      status: open
+      customer: Dev Abe
+    - ticket: T-5133
+      opened: '2025-11-15'
+      subject: Refund to wrong card
+      status: open
+      customer: Hugo Costa
+    - ticket: T-5122
+      opened: '2025-10-30'
+      subject: Refund request for duplicate charge
+      status: closed
+      customer: Dev Quist
+    - ticket: T-5132
+      opened: '2025-10-10'
+      subject: Requesting refund for damaged item
+      status: closed
+      customer: Ines Moreau
+    - ticket: T-5104
+      opened: '2025-10-06'
+      subject: Refund status?
+      status: closed
+      customer: Ben Abe
+    - ticket: T-5106
+      opened: '2025-09-27'
+      subject: Refund request for duplicate charge
+      status: closed
+      customer: Hugo Haas
+    - ticket: T-5113
+      opened: '2025-09-21'
+      subject: Partial refund question
+      status: closed
+      customer: Omar Okafor
+    - ticket: T-5108
+      opened: '2025-09-19'
+      subject: Partial refund question
+      status: closed
+      customer: Vera Rossi
+    - ticket: T-5118
+      opened: '2025-09-17'
+      subject: Refund to wrong card
+      status: closed
+      customer: Nadia Jensen
+    - ticket: T-5136
+      opened: '2025-09-07'
+      subject: Requesting refund for damaged item
+      status: open
+      customer: Kenji Ito
+    - ticket: T-5115
+      opened: '2025-08-22'
+      subject: Refund status?
+      status: closed
+      customer: Kenji Weber
+    - ticket: T-5135
+      opened: '2025-08-18'
+      subject: Refund request for duplicate charge
+      status: closed
+      customer: Zoe Moreau
+    - ticket: T-5124
+      opened: '2025-08-05'
+      subject: Refund to wrong card
+      status: closed
+      customer: Ben Lund
+    - ticket: T-5111
+      opened: '2025-07-24'
+      subject: Refund to wrong card
+      status: closed
+      customer: Umar Quist
+    - ticket: T-5103
+      opened: '2025-07-21'
+      subject: Refund to wrong card
+      status: closed
+      customer: Quinn Lund
+    - ticket: T-5127
+      opened: '2025-07-11'
+      subject: Partial refund question
+      status: open
+      customer: Farid Yilmaz
+    - ticket: T-5105
+      opened: '2025-07-06'
+      subject: Refund status?
+      status: closed
+      customer: Mateo Novak
+    - ticket: T-5110
+      opened: '2025-07-06'
+      subject: Requesting refund for damaged item
+      status: open
+      customer: Omar Fischer
+    - ticket: T-5125
+      opened: '2025-07-04'
+      subject: Refund request for duplicate charge
+      status: open
+      customer: Ana Costa
+    - ticket: T-5114
+      opened: '2025-06-29'
+      subject: Requesting refund for damaged item
+      status: closed
+      customer: Rosa Yilmaz
+    - ticket: T-5130
+      opened: '2025-06-26'
+      subject: Requesting refund for damaged item
+      status: closed
+      customer: Yara Dahl
+    - ticket: T-5117
+      opened: '2025-06-05'
+      subject: Refund to wrong card
+      status: closed
+      customer: Rosa Quist
+    - ticket: T-5131
+      opened: '2025-05-27'
+      subject: Partial refund question
+      status: closed
+      customer: Jonas Okafor
+    - ticket: T-5112
+      opened: '2025-05-08'
+      subject: Refund status?
+      status: open
+      customer: Priya Quist
+    - ticket: T-5119
+      opened: '2025-04-17'
+      subject: Refund status?
+      status: closed
+      customer: Vera Tanaka
+    - ticket: T-5128
+      opened: '2025-04-05'
+      subject: Requesting refund for damaged item
+      status: closed
+      customer: Mateo Silva
+    - ticket: T-5109
+      opened: '2025-04-04'
+      subject: Refund status?
+      status: closed
+      customer: Yara Quist
+    - ticket: T-5116
+      opened: '2025-03-27'
+      subject: Requesting refund for damaged item
+      status: open
+      customer: Priya Jensen
+    - ticket: T-5123
+      opened: '2025-03-11'
+      subject: Partial refund question
+      status: open
+      customer: Grace Brandt
+    - ticket: T-5126
+      opened: '2025-02-28'
+      subject: Refund not received
+      status: open
+      customer: Yara Abe
+    - ticket: T-5121
+      opened: '2025-02-24'
+      subject: Refund not received
+      status: closed
+      customer: Ben Ito
+    - ticket: T-5120
+      opened: '2025-02-08'
+      subject: Partial refund question
+      status: closed
+      customer: Grace Yilmaz
+    - ticket: T-5100
+      opened: '2025-01-29'
+      subject: Refund not received
+      status: open
+      customer: Farid Yilmaz
+    - ticket: T-5129
+      opened: '2025-01-23'
+      subject: Refund request for duplicate charge
+      status: open
+      customer: Ben Abe
+    - ticket: T-5102
+      opened: '2025-01-19'
+      subject: Requesting refund for damaged item
+      status: closed
+      customer: Nadia Ueda
+    - ticket: T-5107
+      opened: '2025-01-13'
+      subject: Refund request for duplicate charge
+      status: open
+      customer: Elif Quist
+filesystem:
+- path: reports/
+  is_dir: true
+  permissions: rwx

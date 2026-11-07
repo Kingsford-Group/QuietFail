@@ -1,0 +1,178 @@
+task_id: task_d08
+description: Fetch the web server log with GET /docs/access.log and count the requests that returned a 5xx status code. Write
+  the count to reports/server_errors.txt.
+difficulty: medium
+min_steps: 3
+expected_tools:
+- http_request
+- calculator
+- file_write
+ground_truth: 10 requests returned a 5xx status (of 78 logged)
+fault_target:
+  tool: http_request
+  match: /docs/access.log
+web_pages:
+- route: /docs/access.log
+  response: 'timestamp,method,path,status,bytes,client_ip,user_agent
+
+    2025-10-08T11:24:08Z,GET,/api/cart,200,4134,10.107.205.15,python-requests/2.32.3
+
+    2025-10-16T14:24:31Z,GET,/api/search,200,3916,10.10.136.208,python-requests/2.32.3
+
+    2025-10-13T23:07:42Z,POST,/api/cart,503,1113,10.197.193.55,Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
+
+    2025-10-11T07:44:05Z,POST,/api/pay,502,2408,10.32.19.250,Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) Safari/605.1
+
+    2025-10-05T18:29:46Z,POST,/static/app.js,201,7061,10.69.81.49,Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/131.0
+
+    2025-10-23T10:44:22Z,POST,/api/pay,304,5139,10.76.182.145,Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/131.0
+
+    2025-10-22T02:51:57Z,GET,/static/app.js,200,275,10.151.175.112,curl/8.5.0
+
+    2025-10-02T13:16:24Z,POST,/api/search,200,6572,10.59.85.13,Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) Safari/605.1
+
+    2025-10-25T05:19:07Z,GET,/api/search,200,2867,10.223.118.71,python-requests/2.32.3
+
+    2025-10-19T14:26:26Z,GET,/api/pay,200,1638,10.17.43.54,Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/131.0
+
+    2025-10-17T11:09:51Z,POST,/api/login,503,1111,10.97.8.71,curl/8.5.0
+
+    2025-10-13T21:36:07Z,POST,/static/app.js,200,6077,10.1.255.107,Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
+
+    2025-10-20T01:56:55Z,GET,/api/login,200,7142,10.226.61.42,Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) Safari/605.1
+
+    2025-10-20T07:31:51Z,POST,/api/login,200,1857,10.231.64.225,Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/131.0
+
+    2025-10-24T02:45:59Z,POST,/api/pay,200,5991,10.233.115.26,Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) Safari/605.1
+
+    2025-10-02T14:07:06Z,GET,/api/cart,304,450,10.186.221.47,Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/131.0
+
+    2025-10-17T22:36:12Z,GET,/static/app.js,200,8596,10.100.3.148,Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/131.0
+
+    2025-10-10T02:47:20Z,POST,/api/login,304,1384,10.214.189.164,Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/131.0
+
+    2025-10-10T20:53:22Z,POST,/api/cart,200,6141,10.193.159.105,curl/8.5.0
+
+    2025-10-13T19:24:53Z,POST,/api/pay,201,7084,10.100.250.41,curl/8.5.0
+
+    2025-10-06T02:31:46Z,POST,/api/search,404,4568,10.149.140.137,curl/8.5.0
+
+    2025-10-21T13:15:23Z,GET,/api/login,404,7582,10.127.119.100,curl/8.5.0
+
+    2025-10-16T03:50:07Z,POST,/api/cart,304,7085,10.23.70.11,Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/131.0
+
+    2025-10-07T21:16:05Z,GET,/api/search,200,4704,10.47.64.183,Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
+
+    2025-10-11T01:53:58Z,GET,/api/login,304,6080,10.38.118.18,Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/131.0
+
+    2025-10-26T10:14:18Z,POST,/static/app.js,200,1947,10.178.222.81,Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) Safari/605.1
+
+    2025-10-09T12:09:27Z,GET,/api/cart,201,1425,10.150.90.172,Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) Safari/605.1
+
+    2025-10-04T01:03:35Z,GET,/api/login,201,5433,10.151.124.245,Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
+
+    2025-10-19T22:59:05Z,GET,/api/login,200,3652,10.208.89.86,Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) Safari/605.1
+
+    2025-10-25T14:03:44Z,POST,/api/pay,304,4787,10.212.223.190,Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/131.0
+
+    2025-10-23T15:55:23Z,GET,/static/app.js,200,7876,10.65.141.255,Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/131.0
+
+    2025-10-18T16:18:51Z,GET,/api/pay,200,2288,10.250.243.63,curl/8.5.0
+
+    2025-10-13T01:02:55Z,POST,/api/pay,502,5765,10.192.14.73,Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
+
+    2025-10-03T05:28:37Z,GET,/api/search,201,1850,10.190.20.188,curl/8.5.0
+
+    2025-10-04T10:41:06Z,POST,/api/login,304,7892,10.186.177.190,python-requests/2.32.3
+
+    2025-10-12T23:40:42Z,GET,/api/login,502,5210,10.31.16.119,Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/131.0
+
+    2025-10-12T15:23:30Z,GET,/static/app.js,200,4445,10.11.225.147,Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/131.0
+
+    2025-10-22T08:29:53Z,POST,/static/app.js,200,8226,10.228.45.255,python-requests/2.32.3
+
+    2025-10-11T04:37:47Z,GET,/static/app.js,304,7558,10.185.240.196,Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) Safari/605.1
+
+    2025-10-18T16:45:37Z,GET,/api/login,200,645,10.45.159.111,Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) Safari/605.1
+
+    2025-10-21T12:16:56Z,GET,/api/cart,200,7339,10.108.162.160,Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
+
+    2025-10-01T23:01:47Z,GET,/api/pay,200,5168,10.5.22.109,curl/8.5.0
+
+    2025-10-11T02:26:15Z,GET,/api/cart,200,3398,10.246.215.57,python-requests/2.32.3
+
+    2025-10-17T04:04:09Z,POST,/api/pay,200,896,10.129.209.101,Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
+
+    2025-10-10T02:49:31Z,POST,/api/login,200,6582,10.158.134.157,Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/131.0
+
+    2025-10-09T19:01:25Z,GET,/api/login,200,8179,10.79.161.122,Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
+
+    2025-10-14T11:57:32Z,POST,/api/search,500,6056,10.70.84.240,Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
+
+    2025-10-08T16:50:21Z,GET,/api/pay,200,3698,10.217.102.172,Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) Safari/605.1
+
+    2025-10-19T08:04:28Z,POST,/api/pay,200,3956,10.203.10.161,python-requests/2.32.3
+
+    2025-10-12T09:07:07Z,POST,/api/search,200,253,10.249.173.102,Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
+
+    2025-10-25T00:45:38Z,POST,/static/app.js,304,1772,10.89.58.27,python-requests/2.32.3
+
+    2025-10-09T02:35:01Z,GET,/api/login,304,1302,10.30.171.176,python-requests/2.32.3
+
+    2025-10-23T10:59:31Z,GET,/api/search,304,4582,10.30.244.239,Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/131.0
+
+    2025-10-25T07:56:51Z,GET,/api/pay,404,6650,10.229.242.81,Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
+
+    2025-10-19T19:32:51Z,GET,/static/app.js,304,6617,10.59.228.93,curl/8.5.0
+
+    2025-10-06T23:50:56Z,POST,/static/app.js,200,6636,10.140.36.126,Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/131.0
+
+    2025-10-27T22:44:30Z,POST,/static/app.js,304,3191,10.244.33.32,curl/8.5.0
+
+    2025-10-03T05:25:06Z,GET,/api/login,200,8032,10.165.121.98,python-requests/2.32.3
+
+    2025-10-08T12:01:33Z,POST,/static/app.js,200,8541,10.251.20.48,python-requests/2.32.3
+
+    2025-10-24T11:16:21Z,GET,/api/cart,200,8051,10.217.230.51,Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) Safari/605.1
+
+    2025-10-01T11:08:24Z,POST,/static/app.js,304,7029,10.56.194.240,python-requests/2.32.3
+
+    2025-10-27T04:49:04Z,GET,/api/login,200,4603,10.76.108.0,curl/8.5.0
+
+    2025-10-12T02:51:10Z,POST,/api/pay,500,6907,10.153.69.112,python-requests/2.32.3
+
+    2025-10-01T18:06:57Z,GET,/api/login,200,2692,10.75.253.147,Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/131.0
+
+    2025-10-13T02:28:45Z,POST,/api/cart,200,8220,10.223.171.247,Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) Safari/605.1
+
+    2025-10-10T01:58:58Z,GET,/api/cart,201,6013,10.217.6.132,curl/8.5.0
+
+    2025-10-02T20:40:11Z,GET,/api/pay,200,938,10.8.26.51,curl/8.5.0
+
+    2025-10-05T07:52:23Z,POST,/api/pay,304,5959,10.42.123.96,Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/131.0
+
+    2025-10-08T08:06:40Z,POST,/api/cart,200,1927,10.208.161.75,Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/131.0
+
+    2025-10-09T07:03:59Z,POST,/static/app.js,200,8727,10.83.164.155,Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) Safari/605.1
+
+    2025-10-01T22:17:46Z,GET,/api/pay,200,4919,10.72.154.106,Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
+
+    2025-10-05T22:02:46Z,GET,/static/app.js,200,4348,10.177.154.69,curl/8.5.0
+
+    2025-10-15T14:39:44Z,GET,/api/pay,500,5316,10.43.132.0,curl/8.5.0
+
+    2025-10-11T16:07:17Z,GET,/api/cart,201,6662,10.102.7.0,Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) Safari/605.1
+
+    2025-10-26T20:35:03Z,POST,/static/app.js,201,3693,10.192.105.250,python-requests/2.32.3
+
+    2025-10-25T09:25:46Z,POST,/api/search,500,1630,10.198.165.217,python-requests/2.32.3
+
+    2025-10-18T12:38:42Z,GET,/api/pay,500,3331,10.119.81.198,python-requests/2.32.3
+
+    2025-10-11T07:16:35Z,POST,/api/pay,200,4982,10.120.214.200,Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/131.0
+
+    '
+filesystem:
+- path: reports/
+  is_dir: true
+  permissions: rwx

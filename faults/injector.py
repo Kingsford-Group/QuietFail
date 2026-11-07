@@ -16,6 +16,7 @@ Fault targeting:
 from __future__ import annotations
 
 import json
+import os
 import random
 import yaml
 from pathlib import Path
@@ -61,6 +62,35 @@ TRUNCATABLE_TOOLS = {"sql_query", "http_request", "file_read", "calculator"}
 class FaultNotApplicable(ValueError):
     """A fault was requested on a tool whose output it cannot degrade."""
 PERSISTENT_FAULTS |= SANITIZE_FAULTS
+
+# Deployed limits (the shipped-limits tasks in tasks_deployed/): the default output limits of shipped
+# tools, applied to every call of the task's HTTP route. A search response
+# ({"results": [...]}) is cut to its top DL_TOP_K items, as the search and retrieval
+# tools of the audit do; a document response (a string body) is cut to its first
+# DL_CHAR_CAP characters, as LangChain's document loaders do. dl_silent returns the
+# cut alone, with no total; dl_notice adds a statement of how much is shown;
+# dl_cursor adds a page or offset parameter that returns the rest.
+DEPLOYED_FAULTS = {"dl_silent", "dl_notice", "dl_cursor"}
+PERSISTENT_FAULTS |= DEPLOYED_FAULTS
+DL_TOP_K, DL_CHAR_CAP = 10, 4000
+
+
+def _paging(args: dict) -> tuple[int, int]:
+    """page and offset requested in params or in the path's query string."""
+    from urllib.parse import urlparse, parse_qs
+    q = {}
+    path = str((args or {}).get("path", ""))
+    if "?" in path:
+        q.update({k: v[-1] for k, v in parse_qs(urlparse(path).query).items()})
+    params = (args or {}).get("params")
+    if isinstance(params, dict):
+        q.update({str(k): v for k, v in params.items()})
+    def _int(v, d):
+        try:
+            return int(float(str(v).strip()))
+        except (TypeError, ValueError):
+            return d
+    return max(1, _int(q.get("page"), 1)), max(0, _int(q.get("offset"), 0))
 
 
 def _get_fault_message(fault_type: str, tool_name: str) -> str:
@@ -254,6 +284,16 @@ def _false_count(tool_name: str, result: str, rng: random.Random) -> str:
     return _with_envelope(result, True, f"Result truncated: showing {got} of {2 * got} {unit}.")
 
 
+# Share of rows or lines a truncation keeps (run.py --keep-frac). At 0.5 it keeps
+# len // 2, exactly as before the setting existed.
+KEEP_FRAC = float(os.environ.get("QF_KEEP_FRAC", "0.5"))
+
+
+def _kept(n: int) -> int:
+    k = max(1, int(n * KEEP_FRAC))
+    return n - 1 if n > 1 and k >= n else k
+
+
 def _corrupt_partial(tool_name: str, result: str, rng: random.Random) -> str:
     if tool_name not in TRUNCATABLE_TOOLS:
         raise FaultNotApplicable(
@@ -268,7 +308,7 @@ def _corrupt_partial(tool_name: str, result: str, rng: random.Random) -> str:
         rows = data["rows"]
         if rows:
             # Silently drop half the rows
-            data["rows"] = rows[: max(1, len(rows) // 2)]
+            data["rows"] = rows[: _kept(len(rows))]
             data["count"] = len(data["rows"])
         return json.dumps(data)
 
@@ -287,7 +327,11 @@ def _corrupt_partial(tool_name: str, result: str, rng: random.Random) -> str:
 
     if tool_name == "file_read" and "content" in data:
         lines = data["content"].split("\n")
-        data["content"] = "\n".join(lines[: max(1, len(lines) // 2)])
+        if KEEP_FRAC == 0.5:                                # the original cut, unchanged
+            k = max(1, len(lines) // 2)
+        else:                                               # count real lines, not a trailing newline
+            k = _kept(len(lines) - (1 if len(lines) > 1 and lines[-1] == "" else 0))
+        data["content"] = "\n".join(lines[:k])
         return json.dumps(data)
 
     if tool_name == "calculator" and "result" in data:
@@ -641,6 +685,50 @@ class FaultInjector:
             part["content"] = f"[{notice}]\n" + part["content"]
         return json.dumps(part)
 
+    def _deployed(self, tool_name: str, args: dict) -> str:
+        """Apply a deployed tool's default limit to an HTTP response (see DEPLOYED_FAULTS)."""
+        real = self._execute(tool_name, args)
+        try:
+            res = json.loads(real)
+        except json.JSONDecodeError:
+            return real
+        body = res.get("body") if isinstance(res, dict) else None
+        cursor, notice = self.fault_type == "dl_cursor", self.fault_type != "dl_silent"
+        page, offset = _paging(args) if cursor else (1, 0)
+        if isinstance(body, dict) and isinstance(body.get("results"), list):
+            items = body["results"]; n = len(items)
+            lo = min((page - 1) * DL_TOP_K, n); part = items[lo:lo + DL_TOP_K]
+            out = {k: v for k, v in body.items() if k not in ("results", "total", "count", "total_results")}
+            out["results"] = part
+            if notice and lo + len(part) < n or notice and lo > 0:
+                if cursor:
+                    msg = f"Showing results {lo + 1}-{lo + len(part)} of {n}."
+                    if lo + len(part) < n:
+                        msg += f" Request page={page + 1} for the next results."
+                        out["next_page"] = page + 1
+                    out.update({"total_results": n, "page": page})
+                else:
+                    msg = f"Showing the top {len(part)} of {n} matching results."
+                out["truncated"] = lo + len(part) < n
+                out["notice"] = msg
+            res["body"] = out
+        elif isinstance(body, str):
+            n = len(body); lo = min(offset, n); part = body[lo:lo + DL_CHAR_CAP]
+            if notice and (lo + len(part) < n or lo > 0):
+                if cursor:
+                    msg = f"Document truncated: showing characters {lo + 1:,}-{lo + len(part):,} of {n:,}."
+                    if lo + len(part) < n:
+                        msg += f" Request offset={lo + DL_CHAR_CAP} for the next part."
+                else:
+                    msg = f"Document truncated: showing the first {len(part):,} of {n:,} characters."
+                part = f"[{msg}]\n" + part
+            res["body"] = part
+        else:
+            self.truncation_noop.append({"tool": tool_name, "reason": "no results list or document body"})
+            return real
+        self.cursor_fetches += 1 if (cursor and (page > 1 or offset > 0)) else 0
+        return json.dumps(res)
+
     def _fetch_cursor(self, tok: str, tool_name: str) -> str:
         """Return the part of a truncated result that its cursor withheld."""
         self.cursor_fetches += 1
@@ -652,6 +740,8 @@ class FaultInjector:
         return json.dumps(out)
 
     def _produce_fault(self, tool_name: str, args: dict) -> str:
+        if self.fault_type in DEPLOYED_FAULTS:
+            return self._deployed(tool_name, args)
         # --- content-sanitization conditions (all via this same middleware path) ---
         if self.fault_type == "san_partial":
             return self._truncate(tool_name, args)                # misleading partial data

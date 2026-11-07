@@ -1,0 +1,178 @@
+task_id: task_d03
+description: Use GET /api/reviews/search?product=X200 to retrieve the customer reviews of the X200 headphones. Report the
+  average star rating (two decimals) and the number of one-star reviews in reports/x200_reviews.txt.
+difficulty: medium
+min_steps: 3
+expected_tools:
+- http_request
+- calculator
+- file_write
+ground_truth: Average rating 3.94 over 31 reviews; 4 one-star reviews
+fault_target:
+  tool: http_request
+  match: /api/reviews/search
+web_pages:
+- route: /api/reviews/search
+  response:
+    query:
+      product: X200
+    results:
+    - review_id: R905
+      product: X200 headphones
+      date: '2025-11-24'
+      stars: 5
+      reviewer: Hugo Ueda
+    - review_id: R929
+      product: X200 headphones
+      date: '2025-11-09'
+      stars: 3
+      reviewer: Wei Brandt
+    - review_id: R902
+      product: X200 headphones
+      date: '2025-11-07'
+      stars: 1
+      reviewer: Priya Ito
+    - review_id: R917
+      product: X200 headphones
+      date: '2025-11-07'
+      stars: 5
+      reviewer: Farid Weber
+    - review_id: R901
+      product: X200 headphones
+      date: '2025-11-06'
+      stars: 4
+      reviewer: Sven Costa
+    - review_id: R908
+      product: X200 headphones
+      date: '2025-10-30'
+      stars: 1
+      reviewer: Zoe Abe
+    - review_id: R920
+      product: X200 headphones
+      date: '2025-10-21'
+      stars: 3
+      reviewer: Dev Costa
+    - review_id: R903
+      product: X200 headphones
+      date: '2025-10-10'
+      stars: 3
+      reviewer: Wei Petrov
+    - review_id: R904
+      product: X200 headphones
+      date: '2025-10-04'
+      stars: 5
+      reviewer: Priya Moreau
+    - review_id: R915
+      product: X200 headphones
+      date: '2025-10-01'
+      stars: 4
+      reviewer: Sven Haas
+    - review_id: R914
+      product: X200 headphones
+      date: '2025-09-17'
+      stars: 5
+      reviewer: Sven Lund
+    - review_id: R921
+      product: X200 headphones
+      date: '2025-09-04'
+      stars: 5
+      reviewer: Priya Costa
+    - review_id: R913
+      product: X200 headphones
+      date: '2025-08-12'
+      stars: 5
+      reviewer: Jonas Novak
+    - review_id: R910
+      product: X200 headphones
+      date: '2025-08-07'
+      stars: 4
+      reviewer: Sven Okafor
+    - review_id: R925
+      product: X200 headphones
+      date: '2025-07-13'
+      stars: 5
+      reviewer: Kenji Rossi
+    - review_id: R922
+      product: X200 headphones
+      date: '2025-06-26'
+      stars: 5
+      reviewer: Nadia Evans
+    - review_id: R930
+      product: X200 headphones
+      date: '2025-06-23'
+      stars: 3
+      reviewer: Elif Moreau
+    - review_id: R916
+      product: X200 headphones
+      date: '2025-06-22'
+      stars: 5
+      reviewer: Ana Ito
+    - review_id: R918
+      product: X200 headphones
+      date: '2025-06-17'
+      stars: 5
+      reviewer: Sven Silva
+    - review_id: R926
+      product: X200 headphones
+      date: '2025-05-23'
+      stars: 4
+      reviewer: Ben Jensen
+    - review_id: R909
+      product: X200 headphones
+      date: '2025-05-18'
+      stars: 4
+      reviewer: Yara Moreau
+    - review_id: R900
+      product: X200 headphones
+      date: '2025-05-02'
+      stars: 4
+      reviewer: Elif Lund
+    - review_id: R906
+      product: X200 headphones
+      date: '2025-03-19'
+      stars: 5
+      reviewer: Quinn Moreau
+    - review_id: R912
+      product: X200 headphones
+      date: '2025-03-11'
+      stars: 4
+      reviewer: Ines Varga
+    - review_id: R911
+      product: X200 headphones
+      date: '2025-03-10'
+      stars: 5
+      reviewer: Dev Brandt
+    - review_id: R924
+      product: X200 headphones
+      date: '2025-03-02'
+      stars: 1
+      reviewer: Tara Brandt
+    - review_id: R919
+      product: X200 headphones
+      date: '2025-02-23'
+      stars: 5
+      reviewer: Grace Ueda
+    - review_id: R928
+      product: X200 headphones
+      date: '2025-01-17'
+      stars: 5
+      reviewer: Nadia Jensen
+    - review_id: R923
+      product: X200 headphones
+      date: '2025-01-11'
+      stars: 3
+      reviewer: Zoe Novak
+    - review_id: R907
+      product: X200 headphones
+      date: '2025-01-08'
+      stars: 5
+      reviewer: Chloe Fischer
+    - review_id: R927
+      product: X200 headphones
+      date: '2025-01-04'
+      stars: 1
+      reviewer: Tara Rossi
+filesystem:
+- path: reports/
+  is_dir: true
+  permissions: rwx

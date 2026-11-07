@@ -1,0 +1,258 @@
+task_id: task_d04
+description: Use GET /api/commits/search?author=dana to list Dana's commits. How many of them changed the billing module (a
+  path starting with billing/)? Write the count to reports/dana_billing.txt.
+difficulty: medium
+min_steps: 3
+expected_tools:
+- http_request
+- calculator
+- file_write
+ground_truth: 19 of Dana's 47 commits changed billing/
+fault_target:
+  tool: http_request
+  match: /api/commits/search
+web_pages:
+- route: /api/commits/search
+  response:
+    query:
+      author: dana
+    results:
+    - sha: 9286a17
+      author: dana
+      date: '2025-12-27'
+      path: ui/views.py
+      message: update docs
+    - sha: bc20f62
+      author: dana
+      date: '2025-12-12'
+      path: docs/core.py
+      message: add tests
+    - sha: ff4dab1
+      author: dana
+      date: '2025-12-11'
+      path: billing/utils.py
+      message: refactor
+    - sha: 88dcf94
+      author: dana
+      date: '2025-11-28'
+      path: auth/models.py
+      message: refactor
+    - sha: a2909cb
+      author: dana
+      date: '2025-11-20'
+      path: auth/views.py
+      message: add tests
+    - sha: f636cf0
+      author: dana
+      date: '2025-11-18'
+      path: api/core.py
+      message: update docs
+    - sha: e622e12
+      author: dana
+      date: '2025-11-14'
+      path: billing/models.py
+      message: fix rounding
+    - sha: 6c79a3d
+      author: dana
+      date: '2025-11-03'
+      path: billing/utils.py
+      message: refactor
+    - sha: 6f98bca
+      author: dana
+      date: '2025-10-29'
+      path: auth/views.py
+      message: add tests
+    - sha: 16df648
+      author: dana
+      date: '2025-10-08'
+      path: ui/core.py
+      message: add tests
+    - sha: 8534f45
+      author: dana
+      date: '2025-10-02'
+      path: auth/views.py
+      message: fix rounding
+    - sha: 3e0d36b
+      author: dana
+      date: '2025-09-27'
+      path: billing/views.py
+      message: update docs
+    - sha: 0bdbc23
+      author: dana
+      date: '2025-08-25'
+      path: api/models.py
+      message: handle edge case
+    - sha: 38146a2
+      author: dana
+      date: '2025-08-04'
+      path: auth/utils.py
+      message: refactor
+    - sha: d09872a
+      author: dana
+      date: '2025-08-04'
+      path: api/models.py
+      message: add tests
+    - sha: 4afbfae
+      author: dana
+      date: '2025-07-29'
+      path: api/views.py
+      message: update docs
+    - sha: 78e100a
+      author: dana
+      date: '2025-07-26'
+      path: docs/views.py
+      message: fix rounding
+    - sha: ec3c9e4
+      author: dana
+      date: '2025-07-20'
+      path: docs/core.py
+      message: add tests
+    - sha: 7e89a8e
+      author: dana
+      date: '2025-07-18'
+      path: billing/views.py
+      message: handle edge case
+    - sha: 65520b8
+      author: dana
+      date: '2025-07-15'
+      path: ui/core.py
+      message: refactor
+    - sha: a081791
+      author: dana
+      date: '2025-07-10'
+      path: billing/models.py
+      message: update docs
+    - sha: 5d7d255
+      author: dana
+      date: '2025-07-05'
+      path: docs/core.py
+      message: update docs
+    - sha: 49fbac3
+      author: dana
+      date: '2025-06-14'
+      path: docs/utils.py
+      message: handle edge case
+    - sha: 3fc24ec
+      author: dana
+      date: '2025-06-14'
+      path: docs/core.py
+      message: handle edge case
+    - sha: 3bb4a57
+      author: dana
+      date: '2025-06-06'
+      path: billing/core.py
+      message: fix rounding
+    - sha: 3c6da5d
+      author: dana
+      date: '2025-06-05'
+      path: billing/utils.py
+      message: update docs
+    - sha: eaff1a0
+      author: dana
+      date: '2025-05-29'
+      path: ui/core.py
+      message: refactor
+    - sha: ccea264
+      author: dana
+      date: '2025-05-20'
+      path: billing/models.py
+      message: add tests
+    - sha: dea5486
+      author: dana
+      date: '2025-05-14'
+      path: billing/core.py
+      message: add tests
+    - sha: 81862fc
+      author: dana
+      date: '2025-05-08'
+      path: billing/utils.py
+      message: add tests
+    - sha: 33a760e
+      author: dana
+      date: '2025-05-04'
+      path: auth/utils.py
+      message: fix rounding
+    - sha: 9d8cf4d
+      author: dana
+      date: '2025-05-02'
+      path: billing/views.py
+      message: add tests
+    - sha: 43000de
+      author: dana
+      date: '2025-04-20'
+      path: docs/core.py
+      message: add tests
+    - sha: fb53e13
+      author: dana
+      date: '2025-04-17'
+      path: auth/views.py
+      message: fix rounding
+    - sha: 7fa2ebb
+      author: dana
+      date: '2025-04-07'
+      path: billing/models.py
+      message: add tests
+    - sha: debd8e9
+      author: dana
+      date: '2025-03-27'
+      path: api/utils.py
+      message: handle edge case
+    - sha: e656cae
+      author: dana
+      date: '2025-03-26'
+      path: auth/utils.py
+      message: add tests
+    - sha: 3610e45
+      author: dana
+      date: '2025-03-22'
+      path: billing/models.py
+      message: fix rounding
+    - sha: ad448ab
+      author: dana
+      date: '2025-03-18'
+      path: api/utils.py
+      message: handle edge case
+    - sha: 4ac034c
+      author: dana
+      date: '2025-03-11'
+      path: billing/views.py
+      message: add tests
+    - sha: 90ba65d
+      author: dana
+      date: '2025-03-01'
+      path: docs/utils.py
+      message: fix rounding
+    - sha: 27ac435
+      author: dana
+      date: '2025-02-16'
+      path: billing/utils.py
+      message: handle edge case
+    - sha: ae17584
+      author: dana
+      date: '2025-02-09'
+      path: billing/views.py
+      message: update docs
+    - sha: 19d9c9c
+      author: dana
+      date: '2025-02-01'
+      path: ui/models.py
+      message: handle edge case
+    - sha: 0f30e00
+      author: dana
+      date: '2025-02-01'
+      path: billing/views.py
+      message: handle edge case
+    - sha: 758240d
+      author: dana
+      date: '2025-01-14'
+      path: billing/core.py
+      message: add tests
+    - sha: 92b607d
+      author: dana
+      date: '2025-01-05'
+      path: auth/utils.py
+      message: refactor
+filesystem:
+- path: reports/
+  is_dir: true
+  permissions: rwx

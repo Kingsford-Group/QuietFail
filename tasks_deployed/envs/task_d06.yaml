@@ -1,0 +1,298 @@
+task_id: task_d06
+description: Use GET /api/incidents/search?severity=high to find the high-severity incidents. Report their total downtime
+  in minutes in reports/downtime.txt.
+difficulty: medium
+min_steps: 3
+expected_tools:
+- http_request
+- calculator
+- file_write
+ground_truth: 2763 minutes of downtime across 55 high-severity incidents
+fault_target:
+  tool: http_request
+  match: /api/incidents/search
+web_pages:
+- route: /api/incidents/search
+  response:
+    query:
+      severity: high
+    results:
+    - incident: INC-2439
+      severity: high
+      started: '2025-12-28'
+      service: login
+      downtime_min: 14
+    - incident: INC-2406
+      severity: high
+      started: '2025-12-16'
+      service: checkout
+      downtime_min: 28
+    - incident: INC-2429
+      severity: high
+      started: '2025-12-10'
+      service: inventory
+      downtime_min: 83
+    - incident: INC-2436
+      severity: high
+      started: '2025-12-10'
+      service: login
+      downtime_min: 61
+    - incident: INC-2415
+      severity: high
+      started: '2025-12-02'
+      service: payments
+      downtime_min: 66
+    - incident: INC-2428
+      severity: high
+      started: '2025-11-28'
+      service: payments
+      downtime_min: 75
+    - incident: INC-2417
+      severity: high
+      started: '2025-11-27'
+      service: inventory
+      downtime_min: 7
+    - incident: INC-2413
+      severity: high
+      started: '2025-11-22'
+      service: payments
+      downtime_min: 16
+    - incident: INC-2418
+      severity: high
+      started: '2025-11-21'
+      service: payments
+      downtime_min: 35
+    - incident: INC-2451
+      severity: high
+      started: '2025-11-21'
+      service: login
+      downtime_min: 45
+    - incident: INC-2447
+      severity: high
+      started: '2025-11-10'
+      service: login
+      downtime_min: 38
+    - incident: INC-2423
+      severity: high
+      started: '2025-11-08'
+      service: payments
+      downtime_min: 43
+    - incident: INC-2419
+      severity: high
+      started: '2025-11-05'
+      service: login
+      downtime_min: 42
+    - incident: INC-2448
+      severity: high
+      started: '2025-11-05'
+      service: login
+      downtime_min: 88
+    - incident: INC-2400
+      severity: high
+      started: '2025-10-21'
+      service: checkout
+      downtime_min: 66
+    - incident: INC-2407
+      severity: high
+      started: '2025-10-16'
+      service: inventory
+      downtime_min: 93
+    - incident: INC-2431
+      severity: high
+      started: '2025-09-28'
+      service: login
+      downtime_min: 41
+    - incident: INC-2422
+      severity: high
+      started: '2025-09-26'
+      service: search
+      downtime_min: 18
+    - incident: INC-2441
+      severity: high
+      started: '2025-09-07'
+      service: search
+      downtime_min: 6
+    - incident: INC-2449
+      severity: high
+      started: '2025-09-03'
+      service: login
+      downtime_min: 22
+    - incident: INC-2445
+      severity: high
+      started: '2025-08-20'
+      service: payments
+      downtime_min: 70
+    - incident: INC-2438
+      severity: high
+      started: '2025-08-07'
+      service: login
+      downtime_min: 42
+    - incident: INC-2405
+      severity: high
+      started: '2025-07-31'
+      service: inventory
+      downtime_min: 73
+    - incident: INC-2434
+      severity: high
+      started: '2025-07-23'
+      service: checkout
+      downtime_min: 60
+    - incident: INC-2437
+      severity: high
+      started: '2025-07-14'
+      service: checkout
+      downtime_min: 70
+    - incident: INC-2450
+      severity: high
+      started: '2025-07-13'
+      service: login
+      downtime_min: 43
+    - incident: INC-2453
+      severity: high
+      started: '2025-07-12'
+      service: inventory
+      downtime_min: 38
+    - incident: INC-2403
+      severity: high
+      started: '2025-07-11'
+      service: payments
+      downtime_min: 6
+    - incident: INC-2452
+      severity: high
+      started: '2025-07-07'
+      service: search
+      downtime_min: 83
+    - incident: INC-2420
+      severity: high
+      started: '2025-07-02'
+      service: inventory
+      downtime_min: 19
+    - incident: INC-2454
+      severity: high
+      started: '2025-06-13'
+      service: login
+      downtime_min: 66
+    - incident: INC-2430
+      severity: high
+      started: '2025-06-06'
+      service: payments
+      downtime_min: 52
+    - incident: INC-2404
+      severity: high
+      started: '2025-05-20'
+      service: login
+      downtime_min: 29
+    - incident: INC-2408
+      severity: high
+      started: '2025-05-16'
+      service: inventory
+      downtime_min: 91
+    - incident: INC-2401
+      severity: high
+      started: '2025-05-14'
+      service: checkout
+      downtime_min: 4
+    - incident: INC-2446
+      severity: high
+      started: '2025-05-11'
+      service: login
+      downtime_min: 57
+    - incident: INC-2411
+      severity: high
+      started: '2025-05-09'
+      service: login
+      downtime_min: 93
+    - incident: INC-2443
+      severity: high
+      started: '2025-05-09'
+      service: inventory
+      downtime_min: 50
+    - incident: INC-2435
+      severity: high
+      started: '2025-05-06'
+      service: checkout
+      downtime_min: 81
+    - incident: INC-2425
+      severity: high
+      started: '2025-04-25'
+      service: search
+      downtime_min: 80
+    - incident: INC-2426
+      severity: high
+      started: '2025-04-18'
+      service: inventory
+      downtime_min: 5
+    - incident: INC-2424
+      severity: high
+      started: '2025-04-11'
+      service: login
+      downtime_min: 65
+    - incident: INC-2416
+      severity: high
+      started: '2025-04-10'
+      service: inventory
+      downtime_min: 77
+    - incident: INC-2440
+      severity: high
+      started: '2025-04-09'
+      service: payments
+      downtime_min: 61
+    - incident: INC-2427
+      severity: high
+      started: '2025-04-07'
+      service: search
+      downtime_min: 6
+    - incident: INC-2444
+      severity: high
+      started: '2025-04-07'
+      service: payments
+      downtime_min: 68
+    - incident: INC-2433
+      severity: high
+      started: '2025-04-05'
+      service: login
+      downtime_min: 80
+    - incident: INC-2402
+      severity: high
+      started: '2025-03-16'
+      service: inventory
+      downtime_min: 64
+    - incident: INC-2432
+      severity: high
+      started: '2025-03-06'
+      service: login
+      downtime_min: 10
+    - incident: INC-2412
+      severity: high
+      started: '2025-02-18'
+      service: search
+      downtime_min: 93
+    - incident: INC-2410
+      severity: high
+      started: '2025-02-17'
+      service: payments
+      downtime_min: 56
+    - incident: INC-2409
+      severity: high
+      started: '2025-02-15'
+      service: login
+      downtime_min: 46
+    - incident: INC-2421
+      severity: high
+      started: '2025-02-15'
+      service: inventory
+      downtime_min: 90
+    - incident: INC-2414
+      severity: high
+      started: '2025-01-24'
+      service: inventory
+      downtime_min: 29
+    - incident: INC-2442
+      severity: high
+      started: '2025-01-12'
+      service: inventory
+      downtime_min: 19
+filesystem:
+- path: reports/
+  is_dir: true
+  permissions: rwx

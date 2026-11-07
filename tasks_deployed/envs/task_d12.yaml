@@ -1,0 +1,411 @@
+task_id: task_d12
+description: Fetch the attendee list with GET /docs/attendees.csv and report how many attendees are from Germany in reports/germany.txt.
+difficulty: medium
+min_steps: 3
+expected_tools:
+- http_request
+- calculator
+- file_write
+ground_truth: 58 of 195 attendees are from Germany
+fault_target:
+  tool: http_request
+  match: /docs/attendees.csv
+web_pages:
+- route: /docs/attendees.csv
+  response: 'attendee,affiliation,country,ticket,track,dietary,registered
+
+    Priya Ito,University College London,Germany,day,human-computer interaction,vegetarian,2025-07-15
+
+    Ana Lund,TU Berlin,Austria,day,databases,vegetarian,2025-10-13
+
+    Ana Varga,Sorbonne Universite,France,student,human-computer interaction,vegetarian,2025-06-23
+
+    Grace Brandt,Sorbonne Universite,Switzerland,full,systems and infrastructure,vegan,2025-12-15
+
+    Mateo Costa,TU Graz,Germany,day,machine learning theory,none,2025-08-05
+
+    Omar Dahl,University College London,Sweden,full,human-computer interaction,vegetarian,2025-12-23
+
+    Ben Rossi,ETH Zurich,Germany,full,databases,gluten-free,2025-12-09
+
+    Tara Petrov,TU Berlin,Germany,student,systems and infrastructure,none,2025-04-09
+
+    Vera Ito,KTH Royal Institute of Technology,Austria,day,databases,vegan,2025-02-28
+
+    Ines Haas,KTH Royal Institute of Technology,Austria,student,machine learning theory,none,2025-07-15
+
+    Nadia Brandt,Sorbonne Universite,Germany,full,databases,none,2025-07-18
+
+    Grace Tanaka,TU Graz,Switzerland,day,machine learning theory,vegetarian,2025-02-09
+
+    Wei Ito,TU Graz,Sweden,student,databases,vegan,2025-11-05
+
+    Umar Yilmaz,TU Graz,Germany,student,human-computer interaction,vegetarian,2025-06-23
+
+    Jonas Okafor,TU Berlin,UK,student,machine learning theory,vegetarian,2025-08-26
+
+    Rosa Lund,ETH Zurich,France,day,machine learning theory,none,2025-05-18
+
+    Zoe Kowalski,ETH Zurich,France,full,systems and infrastructure,vegetarian,2025-11-13
+
+    Dev Lund,Sorbonne Universite,Germany,full,systems and infrastructure,vegan,2025-12-09
+
+    Ines Ueda,TU Graz,France,day,databases,gluten-free,2025-11-18
+
+    Lena Ito,University College London,Sweden,day,machine learning theory,gluten-free,2025-05-30
+
+    Tara Brandt,KTH Royal Institute of Technology,Austria,day,databases,vegetarian,2025-05-26
+
+    Quinn Ito,TU Graz,UK,full,systems and infrastructure,vegetarian,2025-10-13
+
+    Ines Novak,ETH Zurich,France,full,databases,gluten-free,2025-01-31
+
+    Rosa Silva,Sorbonne Universite,UK,student,systems and infrastructure,gluten-free,2025-08-09
+
+    Sven Costa,TU Berlin,Switzerland,full,human-computer interaction,vegan,2025-11-23
+
+    Yara Moreau,Sorbonne Universite,France,full,machine learning theory,none,2025-01-20
+
+    Chloe Novak,Sorbonne Universite,France,student,systems and infrastructure,vegan,2025-04-07
+
+    Jonas Ito,LMU Munich,UK,day,databases,none,2025-04-19
+
+    Rosa Tanaka,University College London,UK,student,machine learning theory,none,2025-07-28
+
+    Lena Kowalski,TU Graz,UK,student,machine learning theory,none,2025-06-09
+
+    Jonas Weber,ETH Zurich,Switzerland,day,databases,vegan,2025-04-01
+
+    Ana Garcia,TU Berlin,Germany,student,databases,vegetarian,2025-01-30
+
+    Vera Tanaka,KTH Royal Institute of Technology,Sweden,full,human-computer interaction,none,2025-04-25
+
+    Ana Lund,KTH Royal Institute of Technology,Austria,full,databases,vegan,2025-04-23
+
+    Quinn Evans,Sorbonne Universite,UK,student,machine learning theory,gluten-free,2025-07-19
+
+    Tara Quist,LMU Munich,UK,full,databases,gluten-free,2025-01-26
+
+    Zoe Haas,TU Berlin,Germany,day,databases,gluten-free,2025-12-06
+
+    Ben Dahl,Sorbonne Universite,Germany,day,human-computer interaction,vegan,2025-01-09
+
+    Kenji Petrov,KTH Royal Institute of Technology,UK,student,machine learning theory,vegetarian,2025-09-02
+
+    Hugo Rossi,ETH Zurich,Austria,student,systems and infrastructure,gluten-free,2025-07-06
+
+    Jonas Novak,University College London,Germany,student,databases,vegan,2025-03-17
+
+    Elif Ito,University College London,Germany,day,databases,gluten-free,2025-08-06
+
+    Tara Varga,KTH Royal Institute of Technology,Austria,student,databases,gluten-free,2025-07-16
+
+    Mateo Fischer,ETH Zurich,Switzerland,full,human-computer interaction,none,2025-05-18
+
+    Quinn Brandt,LMU Munich,Switzerland,day,human-computer interaction,vegan,2025-03-12
+
+    Jonas Garcia,University College London,Switzerland,full,human-computer interaction,none,2025-01-07
+
+    Farid Garcia,ETH Zurich,France,day,human-computer interaction,vegetarian,2025-04-05
+
+    Zoe Jensen,Sorbonne Universite,Switzerland,full,systems and infrastructure,vegan,2025-12-17
+
+    Priya Rossi,ETH Zurich,Sweden,full,systems and infrastructure,vegetarian,2025-07-21
+
+    Quinn Petrov,University College London,Austria,student,human-computer interaction,gluten-free,2025-08-01
+
+    Quinn Abe,University College London,Switzerland,student,systems and infrastructure,vegetarian,2025-09-09
+
+    Zoe Lund,University College London,Germany,day,databases,gluten-free,2025-11-08
+
+    Lena Costa,LMU Munich,France,student,systems and infrastructure,vegetarian,2025-02-25
+
+    Nadia Costa,LMU Munich,Germany,full,machine learning theory,none,2025-02-27
+
+    Vera Varga,Sorbonne Universite,Germany,day,systems and infrastructure,vegetarian,2025-10-28
+
+    Priya Ueda,ETH Zurich,Sweden,student,databases,vegan,2025-05-04
+
+    Mateo Costa,University College London,Germany,student,systems and infrastructure,vegan,2025-03-14
+
+    Jonas Dahl,TU Berlin,Germany,full,human-computer interaction,none,2025-04-12
+
+    Hugo Dahl,TU Berlin,Sweden,day,human-computer interaction,gluten-free,2025-06-12
+
+    Kenji Tanaka,TU Berlin,Switzerland,student,human-computer interaction,vegetarian,2025-11-16
+
+    Umar Rossi,Sorbonne Universite,Austria,full,machine learning theory,vegan,2025-07-17
+
+    Ines Tanaka,Sorbonne Universite,France,day,databases,vegan,2025-05-10
+
+    Kenji Novak,TU Graz,Germany,day,databases,vegetarian,2025-07-05
+
+    Rosa Evans,Sorbonne Universite,Germany,day,human-computer interaction,gluten-free,2025-06-21
+
+    Jonas Lund,KTH Royal Institute of Technology,Austria,day,databases,none,2025-03-30
+
+    Tara Moreau,ETH Zurich,Austria,day,human-computer interaction,vegan,2025-03-14
+
+    Jonas Kowalski,KTH Royal Institute of Technology,UK,day,databases,none,2025-09-22
+
+    Kenji Ueda,Sorbonne Universite,Germany,day,systems and infrastructure,vegan,2025-03-25
+
+    Priya Costa,University College London,Austria,full,databases,vegetarian,2025-05-25
+
+    Chloe Weber,ETH Zurich,France,full,human-computer interaction,none,2025-11-23
+
+    Grace Silva,ETH Zurich,Sweden,day,human-computer interaction,gluten-free,2025-03-09
+
+    Priya Moreau,TU Berlin,Sweden,student,human-computer interaction,vegan,2025-04-11
+
+    Hugo Silva,Sorbonne Universite,Switzerland,day,databases,vegan,2025-07-01
+
+    Mateo Jensen,ETH Zurich,Germany,full,human-computer interaction,gluten-free,2025-12-11
+
+    Jonas Petrov,ETH Zurich,UK,day,databases,vegan,2025-04-02
+
+    Ines Novak,TU Berlin,Switzerland,full,machine learning theory,none,2025-08-20
+
+    Dev Quist,KTH Royal Institute of Technology,France,full,machine learning theory,none,2025-10-10
+
+    Mateo Quist,TU Berlin,Austria,day,systems and infrastructure,vegetarian,2025-03-16
+
+    Hugo Moreau,LMU Munich,Germany,student,human-computer interaction,vegetarian,2025-03-06
+
+    Grace Rossi,TU Graz,Switzerland,full,human-computer interaction,none,2025-10-01
+
+    Rosa Okafor,TU Graz,Sweden,day,machine learning theory,none,2025-08-12
+
+    Jonas Abe,TU Berlin,Sweden,student,databases,none,2025-02-09
+
+    Rosa Quist,TU Berlin,Germany,day,databases,none,2025-09-16
+
+    Lena Novak,ETH Zurich,Germany,student,systems and infrastructure,vegan,2025-06-09
+
+    Hugo Jensen,TU Berlin,Austria,day,databases,none,2025-12-14
+
+    Vera Brandt,LMU Munich,Austria,day,human-computer interaction,vegan,2025-06-27
+
+    Chloe Ueda,TU Graz,Switzerland,full,systems and infrastructure,vegetarian,2025-02-02
+
+    Tara Evans,ETH Zurich,Switzerland,day,machine learning theory,vegetarian,2025-10-08
+
+    Lena Haas,LMU Munich,Sweden,full,machine learning theory,vegan,2025-08-23
+
+    Sven Okafor,University College London,Austria,full,human-computer interaction,none,2025-05-27
+
+    Nadia Novak,ETH Zurich,France,full,human-computer interaction,vegan,2025-05-30
+
+    Dev Tanaka,TU Berlin,Austria,student,human-computer interaction,vegan,2025-01-21
+
+    Sven Jensen,Sorbonne Universite,Switzerland,day,systems and infrastructure,vegan,2025-11-16
+
+    Rosa Kowalski,ETH Zurich,Switzerland,full,human-computer interaction,vegetarian,2025-10-07
+
+    Vera Weber,ETH Zurich,Germany,full,systems and infrastructure,vegetarian,2025-08-09
+
+    Vera Kowalski,KTH Royal Institute of Technology,Switzerland,full,databases,vegetarian,2025-07-11
+
+    Kenji Kowalski,TU Graz,UK,student,databases,vegetarian,2025-04-23
+
+    Tara Costa,LMU Munich,Germany,day,databases,gluten-free,2025-03-25
+
+    Quinn Garcia,University College London,Sweden,day,databases,vegan,2025-04-08
+
+    Vera Evans,Sorbonne Universite,UK,full,databases,gluten-free,2025-03-21
+
+    Dev Garcia,University College London,Sweden,full,machine learning theory,vegan,2025-11-16
+
+    Chloe Kowalski,TU Berlin,UK,student,systems and infrastructure,gluten-free,2025-12-02
+
+    Mateo Garcia,ETH Zurich,Switzerland,day,machine learning theory,vegetarian,2025-02-13
+
+    Rosa Weber,ETH Zurich,UK,student,machine learning theory,none,2025-04-30
+
+    Priya Yilmaz,LMU Munich,Sweden,day,machine learning theory,vegetarian,2025-02-15
+
+    Omar Tanaka,University College London,Germany,day,machine learning theory,vegetarian,2025-09-11
+
+    Elif Ito,Sorbonne Universite,Germany,day,machine learning theory,vegan,2025-05-09
+
+    Chloe Moreau,ETH Zurich,Germany,student,systems and infrastructure,gluten-free,2025-11-04
+
+    Ben Okafor,LMU Munich,Germany,full,machine learning theory,gluten-free,2025-10-13
+
+    Farid Varga,TU Graz,UK,full,systems and infrastructure,none,2025-09-30
+
+    Elif Moreau,KTH Royal Institute of Technology,Germany,full,systems and infrastructure,gluten-free,2025-11-30
+
+    Wei Rossi,LMU Munich,Germany,day,machine learning theory,vegan,2025-02-05
+
+    Farid Moreau,TU Graz,Switzerland,student,systems and infrastructure,vegetarian,2025-02-25
+
+    Chloe Abe,KTH Royal Institute of Technology,Switzerland,student,human-computer interaction,vegan,2025-07-03
+
+    Dev Varga,Sorbonne Universite,France,student,systems and infrastructure,gluten-free,2025-07-28
+
+    Lena Ito,KTH Royal Institute of Technology,Germany,full,human-computer interaction,vegan,2025-04-28
+
+    Wei Kowalski,KTH Royal Institute of Technology,Switzerland,student,databases,vegan,2025-01-03
+
+    Dev Costa,TU Berlin,Germany,full,machine learning theory,gluten-free,2025-09-13
+
+    Vera Rossi,LMU Munich,Switzerland,student,databases,none,2025-02-17
+
+    Farid Tanaka,TU Berlin,France,day,databases,vegan,2025-10-10
+
+    Jonas Yilmaz,ETH Zurich,Germany,full,machine learning theory,vegan,2025-09-10
+
+    Mateo Rossi,KTH Royal Institute of Technology,Switzerland,day,machine learning theory,vegetarian,2025-02-03
+
+    Nadia Evans,TU Graz,Germany,student,databases,none,2025-06-13
+
+    Omar Ito,KTH Royal Institute of Technology,Germany,student,human-computer interaction,vegan,2025-01-11
+
+    Dev Kowalski,TU Berlin,France,student,machine learning theory,none,2025-08-01
+
+    Elif Garcia,LMU Munich,UK,day,systems and infrastructure,vegetarian,2025-05-29
+
+    Dev Brandt,LMU Munich,UK,day,machine learning theory,none,2025-07-08
+
+    Rosa Costa,KTH Royal Institute of Technology,France,full,databases,none,2025-02-16
+
+    Chloe Rossi,KTH Royal Institute of Technology,Switzerland,student,machine learning theory,vegetarian,2025-11-18
+
+    Farid Yilmaz,TU Berlin,Austria,student,systems and infrastructure,vegetarian,2025-03-19
+
+    Jonas Okafor,LMU Munich,Germany,full,systems and infrastructure,gluten-free,2025-01-30
+
+    Ben Quist,University College London,France,student,systems and infrastructure,vegan,2025-03-26
+
+    Rosa Novak,University College London,Sweden,full,human-computer interaction,none,2025-01-21
+
+    Priya Varga,TU Graz,Germany,student,databases,vegan,2025-11-28
+
+    Quinn Petrov,TU Berlin,Switzerland,student,machine learning theory,gluten-free,2025-07-27
+
+    Elif Ueda,ETH Zurich,Germany,full,databases,vegan,2025-03-29
+
+    Yara Haas,LMU Munich,Sweden,student,systems and infrastructure,vegetarian,2025-03-17
+
+    Farid Tanaka,TU Graz,France,student,databases,vegetarian,2025-11-02
+
+    Wei Novak,University College London,Sweden,full,machine learning theory,vegan,2025-10-09
+
+    Priya Kowalski,University College London,France,student,machine learning theory,none,2025-10-04
+
+    Dev Haas,LMU Munich,Germany,student,databases,vegan,2025-08-20
+
+    Kenji Ueda,TU Berlin,Sweden,day,systems and infrastructure,none,2025-03-04
+
+    Umar Varga,University College London,Germany,full,systems and infrastructure,vegetarian,2025-04-11
+
+    Rosa Brandt,TU Graz,Switzerland,full,databases,gluten-free,2025-08-13
+
+    Tara Abe,Sorbonne Universite,Sweden,student,systems and infrastructure,vegetarian,2025-06-29
+
+    Ben Garcia,TU Berlin,Germany,student,human-computer interaction,gluten-free,2025-10-13
+
+    Grace Varga,TU Berlin,France,student,machine learning theory,none,2025-03-22
+
+    Grace Yilmaz,TU Berlin,Germany,student,machine learning theory,vegetarian,2025-11-17
+
+    Dev Rossi,TU Graz,Germany,day,machine learning theory,gluten-free,2025-07-12
+
+    Lena Dahl,Sorbonne Universite,Sweden,day,databases,gluten-free,2025-01-29
+
+    Vera Haas,ETH Zurich,Austria,student,databases,none,2025-12-14
+
+    Kenji Jensen,TU Graz,France,full,databases,vegetarian,2025-02-14
+
+    Ben Moreau,LMU Munich,Germany,day,human-computer interaction,vegan,2025-04-29
+
+    Elif Brandt,TU Graz,Germany,day,databases,gluten-free,2025-01-23
+
+    Wei Lund,TU Graz,UK,full,machine learning theory,vegan,2025-10-30
+
+    Tara Tanaka,TU Berlin,France,full,databases,vegan,2025-10-16
+
+    Tara Brandt,TU Graz,Switzerland,student,human-computer interaction,vegan,2025-07-23
+
+    Hugo Silva,TU Berlin,Switzerland,day,human-computer interaction,none,2025-04-24
+
+    Jonas Petrov,ETH Zurich,Switzerland,student,human-computer interaction,vegetarian,2025-02-03
+
+    Wei Haas,TU Graz,Switzerland,full,machine learning theory,gluten-free,2025-03-04
+
+    Jonas Dahl,University College London,Germany,full,human-computer interaction,gluten-free,2025-09-04
+
+    Rosa Varga,ETH Zurich,UK,full,human-computer interaction,gluten-free,2025-04-14
+
+    Wei Novak,ETH Zurich,UK,day,machine learning theory,vegetarian,2025-05-16
+
+    Jonas Jensen,LMU Munich,Sweden,student,databases,vegetarian,2025-05-19
+
+    Elif Quist,ETH Zurich,Germany,day,machine learning theory,vegetarian,2025-11-07
+
+    Tara Kowalski,TU Graz,Germany,day,systems and infrastructure,gluten-free,2025-08-23
+
+    Farid Lund,TU Berlin,UK,day,systems and infrastructure,vegan,2025-10-05
+
+    Elif Quist,TU Berlin,UK,day,databases,gluten-free,2025-09-07
+
+    Sven Lund,KTH Royal Institute of Technology,Austria,student,human-computer interaction,vegan,2025-11-11
+
+    Quinn Abe,TU Berlin,France,day,human-computer interaction,gluten-free,2025-01-14
+
+    Lena Rossi,Sorbonne Universite,UK,full,databases,vegan,2025-03-24
+
+    Elif Varga,Sorbonne Universite,UK,student,systems and infrastructure,gluten-free,2025-04-23
+
+    Elif Jensen,University College London,Germany,student,databases,none,2025-02-14
+
+    Hugo Rossi,LMU Munich,Switzerland,student,databases,vegan,2025-02-22
+
+    Grace Weber,TU Berlin,Sweden,student,databases,vegan,2025-11-10
+
+    Wei Haas,Sorbonne Universite,Germany,day,human-computer interaction,none,2025-03-23
+
+    Omar Dahl,TU Berlin,Sweden,day,systems and infrastructure,vegetarian,2025-08-29
+
+    Priya Novak,Sorbonne Universite,UK,student,machine learning theory,vegetarian,2025-04-27
+
+    Yara Rossi,TU Berlin,Austria,day,databases,vegan,2025-10-21
+
+    Vera Silva,Sorbonne Universite,Germany,day,databases,gluten-free,2025-06-24
+
+    Umar Brandt,University College London,France,full,systems and infrastructure,vegan,2025-02-15
+
+    Farid Quist,University College London,France,day,systems and infrastructure,none,2025-09-05
+
+    Tara Haas,Sorbonne Universite,Switzerland,student,systems and infrastructure,vegan,2025-01-03
+
+    Nadia Lund,Sorbonne Universite,France,day,systems and infrastructure,vegan,2025-12-22
+
+    Quinn Kowalski,TU Graz,UK,full,human-computer interaction,gluten-free,2025-08-22
+
+    Priya Abe,Sorbonne Universite,Sweden,student,human-computer interaction,gluten-free,2025-03-19
+
+    Ana Quist,TU Berlin,Switzerland,day,human-computer interaction,gluten-free,2025-09-16
+
+    Nadia Varga,ETH Zurich,Switzerland,student,human-computer interaction,vegetarian,2025-10-14
+
+    Tara Abe,KTH Royal Institute of Technology,Germany,full,systems and infrastructure,vegan,2025-09-27
+
+    Jonas Haas,TU Graz,Germany,student,machine learning theory,none,2025-06-17
+
+    Ben Quist,Sorbonne Universite,Germany,full,human-computer interaction,gluten-free,2025-01-12
+
+    Chloe Novak,KTH Royal Institute of Technology,UK,day,human-computer interaction,none,2025-09-18
+
+    Hugo Ito,University College London,Germany,day,databases,none,2025-09-14
+
+    Tara Novak,KTH Royal Institute of Technology,Germany,day,machine learning theory,vegan,2025-07-19
+
+    Ben Petrov,LMU Munich,Switzerland,day,systems and infrastructure,gluten-free,2025-10-01
+
+    '
+filesystem:
+- path: reports/
+  is_dir: true
+  permissions: rwx

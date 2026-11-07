@@ -1,0 +1,139 @@
+task_id: task_d01
+description: Find every order Acme Corp placed in 2025 with GET /api/orders/search?customer=Acme%20Corp&year=2025. Report
+  how many orders there were and their combined value, and write both to reports/acme_2025.txt.
+difficulty: medium
+min_steps: 3
+expected_tools:
+- http_request
+- calculator
+- file_write
+ground_truth: 23 orders, combined value $65,349.14
+fault_target:
+  tool: http_request
+  match: /api/orders/search
+web_pages:
+- route: /api/orders/search
+  response:
+    query:
+      customer: Acme Corp
+      year: 2025
+    results:
+    - order_id: SO-70005
+      customer: Acme Corp
+      date: '2025-12-23'
+      amount: 2237.69
+      status: shipped
+    - order_id: SO-70006
+      customer: Acme Corp
+      date: '2025-10-30'
+      amount: 4547.15
+      status: delivered
+    - order_id: SO-70013
+      customer: Acme Corp
+      date: '2025-10-12'
+      amount: 4440.51
+      status: shipped
+    - order_id: SO-70021
+      customer: Acme Corp
+      date: '2025-10-08'
+      amount: 4258.22
+      status: delivered
+    - order_id: SO-70016
+      customer: Acme Corp
+      date: '2025-09-17'
+      amount: 4014.76
+      status: shipped
+    - order_id: SO-70018
+      customer: Acme Corp
+      date: '2025-09-16'
+      amount: 1997.29
+      status: shipped
+    - order_id: SO-70010
+      customer: Acme Corp
+      date: '2025-09-11'
+      amount: 2734.21
+      status: delivered
+    - order_id: SO-70019
+      customer: Acme Corp
+      date: '2025-09-03'
+      amount: 1301.46
+      status: delivered
+    - order_id: SO-70002
+      customer: Acme Corp
+      date: '2025-08-30'
+      amount: 3190.36
+      status: shipped
+    - order_id: SO-70004
+      customer: Acme Corp
+      date: '2025-08-10'
+      amount: 2986.36
+      status: shipped
+    - order_id: SO-70020
+      customer: Acme Corp
+      date: '2025-08-01'
+      amount: 3251.12
+      status: delivered
+    - order_id: SO-70008
+      customer: Acme Corp
+      date: '2025-07-15'
+      amount: 3351.56
+      status: delivered
+    - order_id: SO-70017
+      customer: Acme Corp
+      date: '2025-06-05'
+      amount: 1492.82
+      status: delivered
+    - order_id: SO-70012
+      customer: Acme Corp
+      date: '2025-05-29'
+      amount: 4460.46
+      status: delivered
+    - order_id: SO-70001
+      customer: Acme Corp
+      date: '2025-05-11'
+      amount: 724.78
+      status: delivered
+    - order_id: SO-70011
+      customer: Acme Corp
+      date: '2025-04-29'
+      amount: 3307.04
+      status: delivered
+    - order_id: SO-70014
+      customer: Acme Corp
+      date: '2025-04-06'
+      amount: 3087.61
+      status: delivered
+    - order_id: SO-70000
+      customer: Acme Corp
+      date: '2025-03-10'
+      amount: 2809.72
+      status: shipped
+    - order_id: SO-70015
+      customer: Acme Corp
+      date: '2025-03-03'
+      amount: 3613.34
+      status: delivered
+    - order_id: SO-70003
+      customer: Acme Corp
+      date: '2025-02-18'
+      amount: 2433.9
+      status: delivered
+    - order_id: SO-70022
+      customer: Acme Corp
+      date: '2025-02-14'
+      amount: 2208.0
+      status: shipped
+    - order_id: SO-70007
+      customer: Acme Corp
+      date: '2025-01-16'
+      amount: 283.13
+      status: shipped
+    - order_id: SO-70009
+      customer: Acme Corp
+      date: '2025-01-15'
+      amount: 2617.65
+      status: delivered
+filesystem:
+- path: reports/
+  is_dir: true
+  permissions: rwx

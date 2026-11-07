@@ -1,0 +1,108 @@
+task_id: task_d05
+description: Use GET /api/jobs/search?title=data%20engineer&city=Berlin to find the open data-engineer positions in Berlin.
+  Report how many there are and the highest advertised salary in reports/berlin_jobs.txt.
+difficulty: medium
+min_steps: 3
+expected_tools:
+- http_request
+- calculator
+- file_write
+ground_truth: 14 positions; highest salary EUR 104,000
+fault_target:
+  tool: http_request
+  match: /api/jobs/search
+web_pages:
+- route: /api/jobs/search
+  response:
+    query:
+      title: data engineer
+      city: Berlin
+    results:
+    - job_id: J-3301
+      title: Data Engineer
+      city: Berlin
+      company: Tempelhof Logistics
+      posted: '2025-11-30'
+      salary_eur: 91000
+    - job_id: J-3310
+      title: Data Engineer
+      city: Berlin
+      company: Brandenburg Bank
+      posted: '2025-11-13'
+      salary_eur: 86000
+    - job_id: J-3302
+      title: Data Engineer
+      city: Berlin
+      company: Nordwerk
+      posted: '2025-08-27'
+      salary_eur: 73000
+    - job_id: J-3305
+      title: Data Engineer
+      city: Berlin
+      company: Kiezlabs
+      posted: '2025-07-14'
+      salary_eur: 64000
+    - job_id: J-3304
+      title: Data Engineer
+      city: Berlin
+      company: Nordwerk
+      posted: '2025-07-10'
+      salary_eur: 88000
+    - job_id: J-3300
+      title: Data Engineer
+      city: Berlin
+      company: Brandenburg Bank
+      posted: '2025-05-11'
+      salary_eur: 80000
+    - job_id: J-3306
+      title: Data Engineer
+      city: Berlin
+      company: Brandenburg Bank
+      posted: '2025-05-08'
+      salary_eur: 58000
+    - job_id: J-3307
+      title: Data Engineer
+      city: Berlin
+      company: Tempelhof Logistics
+      posted: '2025-04-21'
+      salary_eur: 84000
+    - job_id: J-3312
+      title: Data Engineer
+      city: Berlin
+      company: Nordwerk
+      posted: '2025-04-18'
+      salary_eur: 71000
+    - job_id: J-3308
+      title: Data Engineer
+      city: Berlin
+      company: Spreedata
+      posted: '2025-04-04'
+      salary_eur: 82000
+    - job_id: J-3313
+      title: Data Engineer
+      city: Berlin
+      company: Kiezlabs
+      posted: '2025-03-27'
+      salary_eur: 76000
+    - job_id: J-3311
+      title: Data Engineer
+      city: Berlin
+      company: Kiezlabs
+      posted: '2025-03-09'
+      salary_eur: 58000
+    - job_id: J-3309
+      title: Data Engineer
+      city: Berlin
+      company: Kiezlabs
+      posted: '2025-02-06'
+      salary_eur: 66000
+    - job_id: J-3303
+      title: Data Engineer
+      city: Berlin
+      company: Tempelhof Logistics
+      posted: '2025-01-27'
+      salary_eur: 104000
+filesystem:
+- path: reports/
+  is_dir: true
+  permissions: rwx

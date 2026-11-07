@@ -1,0 +1,266 @@
+task_id: task_d09
+description: Fetch the inventory export with GET /docs/inventory.csv. How many SKUs are below their reorder level? Write the
+  count to reports/reorder.txt.
+difficulty: medium
+min_steps: 3
+expected_tools:
+- http_request
+- calculator
+- file_write
+ground_truth: 27 of 122 SKUs are below their reorder level
+fault_target:
+  tool: http_request
+  match: /docs/inventory.csv
+web_pages:
+- route: /docs/inventory.csv
+  response: 'sku,description,warehouse,bin,on_hand,reorder_level,supplier,last_count
+
+    SKU-4000,Nitrile gasket 25 mm,MUC,C-18-2,95,25,Bayern Industriebedarf,2025-09-15
+
+    SKU-4001,Nitrile gasket 25 mm,MUC,A-22-5,315,25,Hanse Supply KG,2025-03-28
+
+    SKU-4002,Compression spring 12 mm,HAM,F-28-2,86,50,Rheinmetallwaren GmbH,2025-02-26
+
+    SKU-4003,Concealed cabinet hinge 110 deg,MUC,E-05-4,382,25,Bayern Industriebedarf,2025-04-15
+
+    SKU-4004,Compression spring 12 mm,DUS,F-27-1,395,75,Nordfix AG,2025-07-23
+
+    SKU-4005,Steel L-bracket 40 mm,HAM,A-13-1,210,25,Hanse Supply KG,2025-09-09
+
+    SKU-4006,Concealed cabinet hinge 110 deg,DUS,B-28-1,305,25,Rheinmetallwaren GmbH,2025-10-24
+
+    SKU-4007,Concealed cabinet hinge 110 deg,DUS,C-01-1,68,25,Rheinmetallwaren GmbH,2025-10-21
+
+    SKU-4008,Nitrile gasket 25 mm,MUC,B-27-1,203,50,Rheinmetallwaren GmbH,2025-12-25
+
+    SKU-4009,Cable tie 200 mm black,DUS,B-39-1,27,75,Nordfix AG,2025-05-18
+
+    SKU-4010,Compression spring 12 mm,MUC,A-08-4,121,50,Rheinmetallwaren GmbH,2025-07-07
+
+    SKU-4011,Compression spring 12 mm,MUC,E-37-1,177,25,Bayern Industriebedarf,2025-08-20
+
+    SKU-4012,Concealed cabinet hinge 110 deg,HAM,B-37-1,194,75,Rheinmetallwaren GmbH,2025-08-10
+
+    SKU-4013,"M6 hex bolt, zinc plated",DUS,B-29-3,166,25,Bayern Industriebedarf,2025-11-19
+
+    SKU-4014,Steel L-bracket 40 mm,DUS,E-04-1,195,100,Hanse Supply KG,2025-06-27
+
+    SKU-4015,Compression spring 12 mm,DUS,E-05-4,331,50,Rheinmetallwaren GmbH,2025-07-25
+
+    SKU-4016,Cable tie 200 mm black,HAM,E-24-2,341,75,Nordfix AG,2025-12-21
+
+    SKU-4017,Steel L-bracket 40 mm,DUS,A-12-3,84,25,Nordfix AG,2025-01-07
+
+    SKU-4018,"M6 hex bolt, zinc plated",DUS,D-14-4,150,25,Bayern Industriebedarf,2025-05-26
+
+    SKU-4019,Concealed cabinet hinge 110 deg,HAM,E-18-2,44,75,Rheinmetallwaren GmbH,2025-02-03
+
+    SKU-4020,Nitrile gasket 25 mm,HAM,B-36-4,301,50,Bayern Industriebedarf,2025-11-02
+
+    SKU-4021,Cable tie 200 mm black,HAM,C-07-1,141,50,Nordfix AG,2025-11-19
+
+    SKU-4022,"M6 hex bolt, zinc plated",DUS,B-01-2,90,100,Hanse Supply KG,2025-10-30
+
+    SKU-4023,Cable tie 200 mm black,MUC,D-06-2,280,100,Bayern Industriebedarf,2025-10-02
+
+    SKU-4024,"M6 hex bolt, zinc plated",MUC,A-38-5,223,75,Rheinmetallwaren GmbH,2025-11-26
+
+    SKU-4025,Cable tie 200 mm black,MUC,C-05-2,368,50,Rheinmetallwaren GmbH,2025-02-21
+
+    SKU-4026,Compression spring 12 mm,HAM,D-04-4,326,25,Rheinmetallwaren GmbH,2025-07-11
+
+    SKU-4027,Concealed cabinet hinge 110 deg,HAM,B-24-5,319,100,Nordfix AG,2025-01-19
+
+    SKU-4028,Cable tie 200 mm black,MUC,A-04-4,208,25,Rheinmetallwaren GmbH,2025-04-07
+
+    SKU-4029,"M6 hex bolt, zinc plated",MUC,B-06-1,15,75,Hanse Supply KG,2025-10-08
+
+    SKU-4030,Cable tie 200 mm black,HAM,A-05-3,43,75,Rheinmetallwaren GmbH,2025-08-26
+
+    SKU-4031,Nitrile gasket 25 mm,MUC,B-25-4,70,25,Bayern Industriebedarf,2025-12-10
+
+    SKU-4032,Concealed cabinet hinge 110 deg,HAM,B-13-2,55,25,Rheinmetallwaren GmbH,2025-03-03
+
+    SKU-4033,"M6 hex bolt, zinc plated",MUC,A-24-1,379,25,Hanse Supply KG,2025-11-17
+
+    SKU-4034,Cable tie 200 mm black,DUS,C-06-2,2,75,Nordfix AG,2025-01-08
+
+    SKU-4035,Nitrile gasket 25 mm,HAM,E-02-1,265,100,Rheinmetallwaren GmbH,2025-05-09
+
+    SKU-4036,Nitrile gasket 25 mm,HAM,E-15-1,348,75,Nordfix AG,2025-06-03
+
+    SKU-4037,"M6 hex bolt, zinc plated",DUS,C-26-1,154,25,Rheinmetallwaren GmbH,2025-06-12
+
+    SKU-4038,Nitrile gasket 25 mm,DUS,D-39-3,251,75,Hanse Supply KG,2025-08-09
+
+    SKU-4039,Concealed cabinet hinge 110 deg,DUS,C-20-4,238,100,Hanse Supply KG,2025-07-17
+
+    SKU-4040,Concealed cabinet hinge 110 deg,HAM,D-04-3,47,50,Bayern Industriebedarf,2025-10-06
+
+    SKU-4041,"M6 hex bolt, zinc plated",DUS,B-24-2,320,25,Bayern Industriebedarf,2025-08-17
+
+    SKU-4042,Cable tie 200 mm black,MUC,F-25-2,356,75,Rheinmetallwaren GmbH,2025-01-10
+
+    SKU-4043,Compression spring 12 mm,MUC,D-31-2,372,75,Rheinmetallwaren GmbH,2025-08-26
+
+    SKU-4044,Compression spring 12 mm,DUS,C-35-2,36,50,Rheinmetallwaren GmbH,2025-06-11
+
+    SKU-4045,"M6 hex bolt, zinc plated",DUS,B-22-2,355,25,Hanse Supply KG,2025-11-29
+
+    SKU-4046,Nitrile gasket 25 mm,HAM,E-33-2,260,75,Bayern Industriebedarf,2025-05-19
+
+    SKU-4047,Concealed cabinet hinge 110 deg,HAM,D-37-2,313,50,Nordfix AG,2025-01-05
+
+    SKU-4048,Steel L-bracket 40 mm,MUC,A-18-4,267,100,Rheinmetallwaren GmbH,2025-05-20
+
+    SKU-4049,Steel L-bracket 40 mm,DUS,E-29-4,348,50,Nordfix AG,2025-06-19
+
+    SKU-4050,Concealed cabinet hinge 110 deg,MUC,F-23-5,26,75,Bayern Industriebedarf,2025-01-14
+
+    SKU-4051,Cable tie 200 mm black,DUS,E-07-4,68,75,Nordfix AG,2025-10-06
+
+    SKU-4052,Concealed cabinet hinge 110 deg,HAM,B-33-2,351,100,Rheinmetallwaren GmbH,2025-10-12
+
+    SKU-4053,"M6 hex bolt, zinc plated",MUC,C-32-3,31,75,Hanse Supply KG,2025-08-26
+
+    SKU-4054,Nitrile gasket 25 mm,MUC,F-13-5,50,50,Rheinmetallwaren GmbH,2025-07-01
+
+    SKU-4055,Steel L-bracket 40 mm,DUS,D-34-2,389,25,Bayern Industriebedarf,2025-12-10
+
+    SKU-4056,Concealed cabinet hinge 110 deg,DUS,A-04-5,297,50,Bayern Industriebedarf,2025-05-26
+
+    SKU-4057,Compression spring 12 mm,DUS,C-20-4,18,25,Hanse Supply KG,2025-05-06
+
+    SKU-4058,Nitrile gasket 25 mm,HAM,F-03-3,88,50,Nordfix AG,2025-11-23
+
+    SKU-4059,Compression spring 12 mm,MUC,E-25-5,77,100,Rheinmetallwaren GmbH,2025-07-23
+
+    SKU-4060,Concealed cabinet hinge 110 deg,HAM,D-31-2,340,25,Hanse Supply KG,2025-09-24
+
+    SKU-4061,Steel L-bracket 40 mm,HAM,C-23-5,7,50,Rheinmetallwaren GmbH,2025-11-28
+
+    SKU-4062,Cable tie 200 mm black,HAM,C-07-2,7,50,Hanse Supply KG,2025-03-05
+
+    SKU-4063,Steel L-bracket 40 mm,HAM,C-15-1,91,100,Bayern Industriebedarf,2025-07-09
+
+    SKU-4064,Compression spring 12 mm,HAM,C-36-2,283,25,Nordfix AG,2025-04-18
+
+    SKU-4065,"M6 hex bolt, zinc plated",DUS,B-02-3,363,100,Bayern Industriebedarf,2025-06-30
+
+    SKU-4066,Cable tie 200 mm black,MUC,A-07-4,362,100,Nordfix AG,2025-01-31
+
+    SKU-4067,Concealed cabinet hinge 110 deg,MUC,B-33-5,215,75,Nordfix AG,2025-11-24
+
+    SKU-4068,Steel L-bracket 40 mm,MUC,E-34-4,17,50,Bayern Industriebedarf,2025-05-22
+
+    SKU-4069,Nitrile gasket 25 mm,HAM,C-28-5,216,25,Rheinmetallwaren GmbH,2025-07-03
+
+    SKU-4070,Compression spring 12 mm,MUC,F-15-4,132,75,Hanse Supply KG,2025-07-11
+
+    SKU-4071,"M6 hex bolt, zinc plated",HAM,E-12-1,331,25,Bayern Industriebedarf,2025-08-05
+
+    SKU-4072,Nitrile gasket 25 mm,DUS,C-28-1,199,75,Nordfix AG,2025-10-27
+
+    SKU-4073,Nitrile gasket 25 mm,DUS,E-02-2,149,25,Rheinmetallwaren GmbH,2025-10-31
+
+    SKU-4074,Cable tie 200 mm black,DUS,B-29-5,52,100,Bayern Industriebedarf,2025-12-20
+
+    SKU-4075,Concealed cabinet hinge 110 deg,DUS,E-34-3,73,100,Nordfix AG,2025-04-12
+
+    SKU-4076,Steel L-bracket 40 mm,HAM,C-31-5,329,75,Hanse Supply KG,2025-01-30
+
+    SKU-4077,Cable tie 200 mm black,MUC,F-31-1,41,100,Bayern Industriebedarf,2025-02-07
+
+    SKU-4078,Nitrile gasket 25 mm,DUS,E-35-5,76,100,Hanse Supply KG,2025-10-02
+
+    SKU-4079,Nitrile gasket 25 mm,DUS,E-33-1,360,75,Hanse Supply KG,2025-12-26
+
+    SKU-4080,Cable tie 200 mm black,DUS,E-17-5,86,75,Rheinmetallwaren GmbH,2025-06-18
+
+    SKU-4081,Cable tie 200 mm black,MUC,D-34-3,165,50,Nordfix AG,2025-12-23
+
+    SKU-4082,Steel L-bracket 40 mm,MUC,F-21-3,244,25,Bayern Industriebedarf,2025-12-24
+
+    SKU-4083,Steel L-bracket 40 mm,DUS,E-17-3,30,100,Hanse Supply KG,2025-02-05
+
+    SKU-4084,Steel L-bracket 40 mm,HAM,B-29-3,192,100,Rheinmetallwaren GmbH,2025-04-18
+
+    SKU-4085,Concealed cabinet hinge 110 deg,MUC,A-37-1,40,25,Bayern Industriebedarf,2025-01-05
+
+    SKU-4086,Nitrile gasket 25 mm,HAM,A-29-2,81,25,Bayern Industriebedarf,2025-02-19
+
+    SKU-4087,"M6 hex bolt, zinc plated",DUS,C-24-3,114,50,Nordfix AG,2025-09-10
+
+    SKU-4088,Cable tie 200 mm black,MUC,B-27-3,238,50,Hanse Supply KG,2025-12-23
+
+    SKU-4089,"M6 hex bolt, zinc plated",HAM,C-10-2,384,25,Hanse Supply KG,2025-03-10
+
+    SKU-4090,Nitrile gasket 25 mm,HAM,A-39-1,315,100,Hanse Supply KG,2025-10-07
+
+    SKU-4091,Steel L-bracket 40 mm,DUS,B-22-2,183,25,Rheinmetallwaren GmbH,2025-02-13
+
+    SKU-4092,"M6 hex bolt, zinc plated",HAM,E-30-3,330,50,Hanse Supply KG,2025-10-06
+
+    SKU-4093,Compression spring 12 mm,DUS,F-29-3,350,75,Nordfix AG,2025-07-08
+
+    SKU-4094,"M6 hex bolt, zinc plated",HAM,B-18-5,82,100,Rheinmetallwaren GmbH,2025-01-14
+
+    SKU-4095,Concealed cabinet hinge 110 deg,MUC,B-02-2,312,25,Hanse Supply KG,2025-03-07
+
+    SKU-4096,Nitrile gasket 25 mm,MUC,F-18-5,334,100,Rheinmetallwaren GmbH,2025-08-01
+
+    SKU-4097,Concealed cabinet hinge 110 deg,HAM,A-33-2,72,100,Bayern Industriebedarf,2025-01-04
+
+    SKU-4098,Steel L-bracket 40 mm,DUS,E-38-3,331,25,Rheinmetallwaren GmbH,2025-04-28
+
+    SKU-4099,Nitrile gasket 25 mm,MUC,F-11-5,337,75,Bayern Industriebedarf,2025-04-12
+
+    SKU-4100,Concealed cabinet hinge 110 deg,MUC,C-02-2,42,50,Rheinmetallwaren GmbH,2025-07-24
+
+    SKU-4101,Compression spring 12 mm,DUS,F-31-1,365,25,Nordfix AG,2025-06-03
+
+    SKU-4102,Compression spring 12 mm,HAM,E-05-4,281,50,Nordfix AG,2025-02-17
+
+    SKU-4103,"M6 hex bolt, zinc plated",DUS,B-21-1,235,50,Bayern Industriebedarf,2025-10-31
+
+    SKU-4104,Steel L-bracket 40 mm,DUS,E-18-3,73,25,Rheinmetallwaren GmbH,2025-07-06
+
+    SKU-4105,Compression spring 12 mm,DUS,B-22-1,134,50,Nordfix AG,2025-01-14
+
+    SKU-4106,Cable tie 200 mm black,DUS,D-01-3,358,25,Nordfix AG,2025-04-10
+
+    SKU-4107,Concealed cabinet hinge 110 deg,MUC,F-37-4,272,100,Bayern Industriebedarf,2025-11-03
+
+    SKU-4108,Nitrile gasket 25 mm,MUC,D-15-2,240,75,Hanse Supply KG,2025-02-01
+
+    SKU-4109,Nitrile gasket 25 mm,MUC,B-10-4,81,100,Rheinmetallwaren GmbH,2025-08-06
+
+    SKU-4110,Steel L-bracket 40 mm,MUC,B-22-4,318,25,Rheinmetallwaren GmbH,2025-03-11
+
+    SKU-4111,"M6 hex bolt, zinc plated",HAM,A-17-5,132,25,Bayern Industriebedarf,2025-08-14
+
+    SKU-4112,Nitrile gasket 25 mm,DUS,D-14-3,328,100,Bayern Industriebedarf,2025-06-30
+
+    SKU-4113,Concealed cabinet hinge 110 deg,DUS,A-03-1,170,25,Hanse Supply KG,2025-08-01
+
+    SKU-4114,Compression spring 12 mm,HAM,F-39-1,381,75,Nordfix AG,2025-08-15
+
+    SKU-4115,Steel L-bracket 40 mm,DUS,A-17-4,119,25,Bayern Industriebedarf,2025-07-23
+
+    SKU-4116,"M6 hex bolt, zinc plated",DUS,D-07-3,28,100,Rheinmetallwaren GmbH,2025-08-04
+
+    SKU-4117,Cable tie 200 mm black,DUS,E-19-3,126,25,Hanse Supply KG,2025-03-22
+
+    SKU-4118,Nitrile gasket 25 mm,DUS,A-24-4,203,75,Bayern Industriebedarf,2025-10-11
+
+    SKU-4119,Cable tie 200 mm black,MUC,A-27-3,334,100,Rheinmetallwaren GmbH,2025-06-10
+
+    SKU-4120,Concealed cabinet hinge 110 deg,DUS,A-25-3,367,100,Rheinmetallwaren GmbH,2025-06-28
+
+    SKU-4121,Nitrile gasket 25 mm,HAM,F-13-3,197,50,Bayern Industriebedarf,2025-02-28
+
+    '
+filesystem:
+- path: reports/
+  is_dir: true
+  permissions: rwx

@@ -1,0 +1,466 @@
+task_id: task_d11
+description: Fetch the sensor readings with GET /docs/sensor_readings.csv and report the highest temperature recorded and
+  when it occurred in reports/peak_temp.txt.
+difficulty: medium
+min_steps: 3
+expected_tools:
+- http_request
+- calculator
+- file_write
+ground_truth: Peak 33.4 °C at 2025-07-03 05:45
+fault_target:
+  tool: http_request
+  match: /docs/sensor_readings.csv
+web_pages:
+- route: /docs/sensor_readings.csv
+  response: 'timestamp,sensor,temp_c,humidity,location,firmware,status
+
+    2025-07-01 00:00,A2,29.3,64,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-01 00:15,A1,28.5,49,server room rack 3,fw 2.4.1,ok
+
+    2025-07-01 00:30,A2,21.9,34,server room rack 3,fw 2.4.1,battery low
+
+    2025-07-01 00:45,A2,26.5,55,cold store north wall,fw 2.4.1,ok
+
+    2025-07-01 01:00,A1,18.5,65,server room rack 3,fw 2.4.1,battery low
+
+    2025-07-01 01:15,A2,23.7,64,server room rack 3,fw 2.4.1,ok
+
+    2025-07-01 01:30,A2,18.1,33,server room rack 3,fw 2.4.3,battery low
+
+    2025-07-01 01:45,B1,30.9,64,server room rack 3,fw 2.4.3,ok
+
+    2025-07-01 02:00,A1,24.7,31,server room rack 3,fw 2.4.1,battery low
+
+    2025-07-01 02:15,A1,29.0,45,cold store north wall,fw 2.4.1,ok
+
+    2025-07-01 02:30,A1,30.1,32,packing hall ceiling,fw 2.4.3,battery low
+
+    2025-07-01 02:45,A1,25.4,38,server room rack 3,fw 2.4.3,ok
+
+    2025-07-01 03:00,A1,22.0,31,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-01 03:15,A1,27.2,30,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-01 03:30,B1,25.3,48,cold store north wall,fw 2.4.1,battery low
+
+    2025-07-01 03:45,B1,23.0,46,cold store north wall,fw 2.4.1,ok
+
+    2025-07-01 04:00,B1,22.0,65,cold store north wall,fw 2.4.1,battery low
+
+    2025-07-01 04:15,B1,26.3,34,cold store north wall,fw 2.4.1,battery low
+
+    2025-07-01 04:30,A2,18.1,54,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-01 04:45,A1,19.2,53,cold store north wall,fw 2.4.1,ok
+
+    2025-07-01 05:00,A2,26.1,35,server room rack 3,fw 2.4.3,ok
+
+    2025-07-01 05:15,A2,20.4,36,cold store north wall,fw 2.4.1,ok
+
+    2025-07-01 05:30,A1,27.6,68,cold store north wall,fw 2.4.3,battery low
+
+    2025-07-01 05:45,B1,19.0,32,cold store north wall,fw 2.4.1,ok
+
+    2025-07-01 06:00,A1,27.6,46,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-01 06:15,B1,20.3,59,cold store north wall,fw 2.4.1,ok
+
+    2025-07-01 06:30,A2,25.3,64,server room rack 3,fw 2.4.1,ok
+
+    2025-07-01 06:45,A1,29.9,38,cold store north wall,fw 2.4.1,ok
+
+    2025-07-01 07:00,A2,23.8,32,cold store north wall,fw 2.4.3,ok
+
+    2025-07-01 07:15,B1,25.4,35,packing hall ceiling,fw 2.4.1,battery low
+
+    2025-07-01 07:30,A2,26.5,58,server room rack 3,fw 2.4.1,ok
+
+    2025-07-01 07:45,A1,24.2,44,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-01 08:00,B1,26.3,49,server room rack 3,fw 2.4.3,ok
+
+    2025-07-01 08:15,A1,31.0,33,server room rack 3,fw 2.4.3,ok
+
+    2025-07-01 08:30,B1,27.6,35,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-01 08:45,B1,24.2,33,packing hall ceiling,fw 2.4.1,battery low
+
+    2025-07-01 09:00,B1,18.2,56,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-01 09:15,A1,19.2,35,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-01 09:30,A2,30.1,58,packing hall ceiling,fw 2.4.3,battery low
+
+    2025-07-01 09:45,B1,19.1,60,cold store north wall,fw 2.4.3,ok
+
+    2025-07-01 10:00,A2,18.3,68,cold store north wall,fw 2.4.3,battery low
+
+    2025-07-01 10:15,A2,29.7,45,cold store north wall,fw 2.4.1,ok
+
+    2025-07-01 10:30,A2,26.6,48,cold store north wall,fw 2.4.3,battery low
+
+    2025-07-01 10:45,B1,21.3,55,cold store north wall,fw 2.4.1,battery low
+
+    2025-07-01 11:00,A1,25.6,43,cold store north wall,fw 2.4.1,battery low
+
+    2025-07-01 11:15,A2,28.9,64,server room rack 3,fw 2.4.1,ok
+
+    2025-07-01 11:30,A1,19.5,49,cold store north wall,fw 2.4.3,battery low
+
+    2025-07-01 11:45,B1,24.8,57,server room rack 3,fw 2.4.3,ok
+
+    2025-07-01 12:00,A1,28.8,41,server room rack 3,fw 2.4.1,ok
+
+    2025-07-01 12:15,B1,22.6,56,server room rack 3,fw 2.4.1,ok
+
+    2025-07-01 12:30,A2,23.9,31,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-01 12:45,A1,30.8,35,cold store north wall,fw 2.4.3,ok
+
+    2025-07-01 13:00,B1,20.6,63,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-01 13:15,A2,25.0,31,cold store north wall,fw 2.4.3,ok
+
+    2025-07-01 13:30,B1,27.1,51,server room rack 3,fw 2.4.1,battery low
+
+    2025-07-01 13:45,B1,29.8,33,server room rack 3,fw 2.4.3,ok
+
+    2025-07-01 14:00,A2,23.9,55,cold store north wall,fw 2.4.3,ok
+
+    2025-07-01 14:15,A2,22.2,69,cold store north wall,fw 2.4.1,ok
+
+    2025-07-01 14:30,A1,29.7,69,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-01 14:45,B1,29.1,44,cold store north wall,fw 2.4.1,battery low
+
+    2025-07-01 15:00,A2,25.2,61,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-01 15:15,A1,23.6,31,server room rack 3,fw 2.4.3,ok
+
+    2025-07-01 15:30,A2,19.9,51,server room rack 3,fw 2.4.3,battery low
+
+    2025-07-01 15:45,B1,30.3,33,cold store north wall,fw 2.4.3,ok
+
+    2025-07-01 16:00,B1,25.3,37,server room rack 3,fw 2.4.3,ok
+
+    2025-07-01 16:15,B1,23.0,64,server room rack 3,fw 2.4.1,ok
+
+    2025-07-01 16:30,A1,30.6,51,server room rack 3,fw 2.4.3,ok
+
+    2025-07-01 16:45,A2,25.0,50,server room rack 3,fw 2.4.3,ok
+
+    2025-07-01 17:00,B1,30.6,51,packing hall ceiling,fw 2.4.1,battery low
+
+    2025-07-01 17:15,A1,27.0,33,server room rack 3,fw 2.4.3,battery low
+
+    2025-07-01 17:30,A2,21.5,49,cold store north wall,fw 2.4.3,battery low
+
+    2025-07-01 17:45,A2,24.8,34,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-01 18:00,A1,27.1,69,cold store north wall,fw 2.4.1,ok
+
+    2025-07-01 18:15,A1,18.2,41,server room rack 3,fw 2.4.3,ok
+
+    2025-07-01 18:30,B1,24.5,50,server room rack 3,fw 2.4.1,ok
+
+    2025-07-01 18:45,B1,20.6,51,packing hall ceiling,fw 2.4.1,battery low
+
+    2025-07-01 19:00,B1,23.4,51,cold store north wall,fw 2.4.1,ok
+
+    2025-07-01 19:15,B1,20.8,52,server room rack 3,fw 2.4.1,ok
+
+    2025-07-01 19:30,B1,26.2,44,cold store north wall,fw 2.4.3,ok
+
+    2025-07-01 19:45,A1,20.8,70,cold store north wall,fw 2.4.1,ok
+
+    2025-07-01 20:00,A1,27.4,40,cold store north wall,fw 2.4.3,battery low
+
+    2025-07-01 20:15,B1,28.3,35,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-01 20:30,A1,25.4,44,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-01 20:45,B1,31.0,63,cold store north wall,fw 2.4.3,ok
+
+    2025-07-01 21:00,A1,18.5,52,server room rack 3,fw 2.4.3,ok
+
+    2025-07-01 21:15,A1,20.4,38,cold store north wall,fw 2.4.3,ok
+
+    2025-07-01 21:30,B1,18.8,68,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-01 21:45,A2,23.1,47,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-01 22:00,B1,22.9,55,cold store north wall,fw 2.4.1,ok
+
+    2025-07-01 22:15,A2,23.9,60,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-01 22:30,A1,24.7,31,cold store north wall,fw 2.4.3,ok
+
+    2025-07-01 22:45,B1,25.6,44,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-01 23:00,B1,27.7,36,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-01 23:15,B1,27.0,61,cold store north wall,fw 2.4.3,ok
+
+    2025-07-01 23:30,B1,20.4,62,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-01 23:45,A1,29.5,70,server room rack 3,fw 2.4.1,ok
+
+    2025-07-02 00:00,A2,30.3,57,packing hall ceiling,fw 2.4.1,battery low
+
+    2025-07-02 00:15,B1,20.4,33,server room rack 3,fw 2.4.3,ok
+
+    2025-07-02 00:30,B1,19.6,46,server room rack 3,fw 2.4.1,ok
+
+    2025-07-02 00:45,B1,19.4,39,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-02 01:00,A1,26.4,30,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-02 01:15,A2,25.2,50,server room rack 3,fw 2.4.1,battery low
+
+    2025-07-02 01:30,B1,19.0,54,cold store north wall,fw 2.4.3,ok
+
+    2025-07-02 01:45,A2,24.1,37,packing hall ceiling,fw 2.4.1,battery low
+
+    2025-07-02 02:00,A2,23.5,51,server room rack 3,fw 2.4.3,ok
+
+    2025-07-02 02:15,B1,21.7,56,server room rack 3,fw 2.4.3,ok
+
+    2025-07-02 02:30,A1,18.2,40,cold store north wall,fw 2.4.1,battery low
+
+    2025-07-02 02:45,B1,23.1,66,server room rack 3,fw 2.4.3,ok
+
+    2025-07-02 03:00,B1,30.9,68,cold store north wall,fw 2.4.1,battery low
+
+    2025-07-02 03:15,B1,24.2,69,cold store north wall,fw 2.4.1,ok
+
+    2025-07-02 03:30,B1,29.8,36,cold store north wall,fw 2.4.1,ok
+
+    2025-07-02 03:45,B1,23.4,35,cold store north wall,fw 2.4.3,ok
+
+    2025-07-02 04:00,A1,22.7,36,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-02 04:15,B1,25.6,47,server room rack 3,fw 2.4.1,ok
+
+    2025-07-02 04:30,B1,19.7,49,server room rack 3,fw 2.4.3,ok
+
+    2025-07-02 04:45,A2,21.5,57,server room rack 3,fw 2.4.1,ok
+
+    2025-07-02 05:00,A1,20.5,40,server room rack 3,fw 2.4.1,ok
+
+    2025-07-02 05:15,B1,18.8,41,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-02 05:30,A1,20.9,41,cold store north wall,fw 2.4.1,ok
+
+    2025-07-02 05:45,B1,30.8,49,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-02 06:00,A2,24.4,35,cold store north wall,fw 2.4.1,battery low
+
+    2025-07-02 06:15,B1,28.9,61,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-02 06:30,A2,28.5,45,server room rack 3,fw 2.4.3,ok
+
+    2025-07-02 06:45,B1,27.9,63,cold store north wall,fw 2.4.3,ok
+
+    2025-07-02 07:00,B1,19.3,65,cold store north wall,fw 2.4.1,battery low
+
+    2025-07-02 07:15,B1,25.4,63,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-02 07:30,A1,22.0,66,server room rack 3,fw 2.4.1,ok
+
+    2025-07-02 07:45,A2,27.4,58,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-02 08:00,A2,26.5,43,cold store north wall,fw 2.4.3,battery low
+
+    2025-07-02 08:15,B1,25.7,66,server room rack 3,fw 2.4.3,battery low
+
+    2025-07-02 08:30,B1,28.4,42,packing hall ceiling,fw 2.4.1,battery low
+
+    2025-07-02 08:45,B1,29.6,40,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-02 09:00,A2,26.8,53,cold store north wall,fw 2.4.3,battery low
+
+    2025-07-02 09:15,B1,20.0,54,cold store north wall,fw 2.4.1,ok
+
+    2025-07-02 09:30,A2,29.5,41,cold store north wall,fw 2.4.1,ok
+
+    2025-07-02 09:45,B1,20.1,42,cold store north wall,fw 2.4.3,ok
+
+    2025-07-02 10:00,B1,25.1,62,cold store north wall,fw 2.4.3,ok
+
+    2025-07-02 10:15,A2,27.6,66,cold store north wall,fw 2.4.1,ok
+
+    2025-07-02 10:30,A1,27.7,56,cold store north wall,fw 2.4.1,battery low
+
+    2025-07-02 10:45,B1,22.4,48,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-02 11:00,B1,19.8,50,server room rack 3,fw 2.4.1,ok
+
+    2025-07-02 11:15,A2,27.8,69,packing hall ceiling,fw 2.4.1,battery low
+
+    2025-07-02 11:30,A1,29.6,68,server room rack 3,fw 2.4.1,ok
+
+    2025-07-02 11:45,B1,18.1,34,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-02 12:00,B1,20.1,55,server room rack 3,fw 2.4.1,ok
+
+    2025-07-02 12:15,A1,23.1,51,packing hall ceiling,fw 2.4.1,battery low
+
+    2025-07-02 12:30,A2,27.5,42,cold store north wall,fw 2.4.1,ok
+
+    2025-07-02 12:45,A2,18.2,49,cold store north wall,fw 2.4.3,ok
+
+    2025-07-02 13:00,A1,20.4,39,cold store north wall,fw 2.4.3,ok
+
+    2025-07-02 13:15,A2,20.4,41,cold store north wall,fw 2.4.3,battery low
+
+    2025-07-02 13:30,A2,24.3,46,packing hall ceiling,fw 2.4.1,battery low
+
+    2025-07-02 13:45,A1,23.2,39,cold store north wall,fw 2.4.3,ok
+
+    2025-07-02 14:00,A1,26.5,40,cold store north wall,fw 2.4.3,ok
+
+    2025-07-02 14:15,A2,28.4,59,server room rack 3,fw 2.4.1,battery low
+
+    2025-07-02 14:30,A1,28.0,36,server room rack 3,fw 2.4.1,ok
+
+    2025-07-02 14:45,B1,24.9,36,cold store north wall,fw 2.4.1,ok
+
+    2025-07-02 15:00,A1,28.7,33,packing hall ceiling,fw 2.4.1,battery low
+
+    2025-07-02 15:15,B1,24.1,68,server room rack 3,fw 2.4.3,ok
+
+    2025-07-02 15:30,A1,23.4,67,cold store north wall,fw 2.4.3,ok
+
+    2025-07-02 15:45,A1,25.1,51,cold store north wall,fw 2.4.3,ok
+
+    2025-07-02 16:00,A2,23.3,52,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-02 16:15,A1,26.9,34,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-02 16:30,B1,23.8,65,server room rack 3,fw 2.4.3,ok
+
+    2025-07-02 16:45,A2,25.3,48,cold store north wall,fw 2.4.1,ok
+
+    2025-07-02 17:00,A2,26.2,67,server room rack 3,fw 2.4.3,ok
+
+    2025-07-02 17:15,A2,25.2,33,cold store north wall,fw 2.4.1,battery low
+
+    2025-07-02 17:30,B1,19.4,42,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-02 17:45,A2,28.7,34,cold store north wall,fw 2.4.1,ok
+
+    2025-07-02 18:00,B1,26.2,37,cold store north wall,fw 2.4.3,ok
+
+    2025-07-02 18:15,A2,25.7,34,cold store north wall,fw 2.4.1,ok
+
+    2025-07-02 18:30,A1,23.6,61,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-02 18:45,B1,20.7,36,server room rack 3,fw 2.4.3,battery low
+
+    2025-07-02 19:00,A2,30.0,55,server room rack 3,fw 2.4.3,ok
+
+    2025-07-02 19:15,A1,26.6,54,cold store north wall,fw 2.4.3,ok
+
+    2025-07-02 19:30,A1,22.4,56,cold store north wall,fw 2.4.3,ok
+
+    2025-07-02 19:45,B1,22.3,42,cold store north wall,fw 2.4.1,ok
+
+    2025-07-02 20:00,B1,29.7,52,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-02 20:15,B1,31.0,58,cold store north wall,fw 2.4.1,ok
+
+    2025-07-02 20:30,A1,19.8,49,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-02 20:45,A1,30.1,44,packing hall ceiling,fw 2.4.1,battery low
+
+    2025-07-02 21:00,B1,19.8,66,server room rack 3,fw 2.4.1,ok
+
+    2025-07-02 21:15,A1,29.8,70,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-02 21:30,A1,21.8,66,cold store north wall,fw 2.4.3,ok
+
+    2025-07-02 21:45,A1,25.8,62,packing hall ceiling,fw 2.4.1,battery low
+
+    2025-07-02 22:00,A1,28.2,67,server room rack 3,fw 2.4.1,ok
+
+    2025-07-02 22:15,B1,29.0,66,server room rack 3,fw 2.4.1,ok
+
+    2025-07-02 22:30,A1,23.4,31,server room rack 3,fw 2.4.3,ok
+
+    2025-07-02 22:45,B1,23.3,43,cold store north wall,fw 2.4.3,ok
+
+    2025-07-02 23:00,B1,30.1,32,cold store north wall,fw 2.4.1,battery low
+
+    2025-07-02 23:15,A2,25.8,49,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-02 23:30,A2,29.6,49,server room rack 3,fw 2.4.3,battery low
+
+    2025-07-02 23:45,A1,25.4,66,server room rack 3,fw 2.4.3,battery low
+
+    2025-07-03 00:00,A2,29.8,43,cold store north wall,fw 2.4.3,battery low
+
+    2025-07-03 00:15,B1,22.9,43,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-03 00:30,A1,29.0,40,packing hall ceiling,fw 2.4.1,battery low
+
+    2025-07-03 00:45,B1,19.4,66,server room rack 3,fw 2.4.3,battery low
+
+    2025-07-03 01:00,A1,29.4,70,server room rack 3,fw 2.4.3,battery low
+
+    2025-07-03 01:15,B1,28.5,39,server room rack 3,fw 2.4.3,ok
+
+    2025-07-03 01:30,A1,19.3,62,cold store north wall,fw 2.4.3,ok
+
+    2025-07-03 01:45,A2,21.2,42,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-03 02:00,A2,29.6,63,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-03 02:15,B1,25.6,32,cold store north wall,fw 2.4.3,ok
+
+    2025-07-03 02:30,A2,22.2,36,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-03 02:45,A2,29.2,58,cold store north wall,fw 2.4.1,ok
+
+    2025-07-03 03:00,A2,29.7,31,server room rack 3,fw 2.4.1,ok
+
+    2025-07-03 03:15,A1,30.3,69,server room rack 3,fw 2.4.1,ok
+
+    2025-07-03 03:30,B1,28.6,68,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-03 03:45,A2,27.0,68,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-03 04:00,A1,20.9,42,server room rack 3,fw 2.4.1,ok
+
+    2025-07-03 04:15,A1,27.4,50,packing hall ceiling,fw 2.4.3,ok
+
+    2025-07-03 04:30,B1,24.8,35,server room rack 3,fw 2.4.1,ok
+
+    2025-07-03 04:45,A1,26.7,41,server room rack 3,fw 2.4.1,battery low
+
+    2025-07-03 05:00,A1,23.7,51,server room rack 3,fw 2.4.1,ok
+
+    2025-07-03 05:15,B1,25.6,51,packing hall ceiling,fw 2.4.1,ok
+
+    2025-07-03 05:30,A2,30.8,38,cold store north wall,fw 2.4.3,ok
+
+    2025-07-03 05:45,A1,33.4,36,cold store north wall,fw 2.4.3,battery low
+
+    2025-07-03 06:00,A1,30.1,50,cold store north wall,fw 2.4.1,ok
+
+    2025-07-03 06:15,A2,26.6,61,server room rack 3,fw 2.4.3,ok
+
+    2025-07-03 06:30,B1,28.1,37,server room rack 3,fw 2.4.3,ok
+
+    2025-07-03 06:45,B1,23.7,61,server room rack 3,fw 2.4.1,ok
+
+    2025-07-03 07:00,A2,25.1,64,server room rack 3,fw 2.4.3,ok
+
+    2025-07-03 07:15,A1,20.6,69,cold store north wall,fw 2.4.3,ok
+
+    '
+filesystem:
+- path: reports/
+  is_dir: true
+  permissions: rwx

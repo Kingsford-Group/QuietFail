@@ -1,0 +1,297 @@
+task_id: task_d10
+description: Fetch the expense report with GET /docs/expenses_q3.csv and report the total of all Travel expenses in reports/travel_total.txt.
+difficulty: medium
+min_steps: 3
+expected_tools:
+- http_request
+- calculator
+- file_write
+ground_truth: Travel expenses total $35,174.91
+fault_target:
+  tool: http_request
+  match: /docs/expenses_q3.csv
+web_pages:
+- route: /docs/expenses_q3.csv
+  response: 'claim_id,employee,department,date,category,amount,description,approver
+
+    EX-800,Sven Brandt,Operations,2025-09-05,Travel,33.33,monitor and keyboard,Priya Ito
+
+    EX-801,Umar Fischer,Sales,2025-09-24,Office,483.34,team offsite,Yara Lund
+
+    EX-802,Ben Novak,Engineering,2025-11-05,Software,560.75,annual licence renewal,Vera Ito
+
+    EX-803,Omar Fischer,Finance,2025-12-05,Software,203.22,team offsite,Omar Tanaka
+
+    EX-804,Mateo Brandt,Sales,2025-05-01,Meals,292.34,annual licence renewal,Rosa Lund
+
+    EX-805,Zoe Haas,Finance,2025-12-08,Travel,660.00,monitor and keyboard,Chloe Ueda
+
+    EX-806,Sven Kowalski,Engineering,2025-04-25,Office,354.78,"client visit, return trip",Priya Jensen
+
+    EX-807,Tara Varga,Sales,2025-10-01,Travel,227.25,conference registration,Lena Tanaka
+
+    EX-808,Elif Dahl,Sales,2025-08-15,Meals,1424.03,team offsite,Lena Novak
+
+    EX-809,Nadia Okafor,Engineering,2025-12-15,Software,218.37,conference registration,Farid Dahl
+
+    EX-810,Ines Okafor,Finance,2025-03-26,Meals,1130.06,monitor and keyboard,Zoe Lund
+
+    EX-811,Kenji Novak,Engineering,2025-01-03,Travel,1036.68,annual licence renewal,Kenji Haas
+
+    EX-812,Chloe Ito,Operations,2025-07-27,Travel,239.54,monitor and keyboard,Vera Haas
+
+    EX-813,Yara Quist,Finance,2025-09-24,Office,877.83,"client visit, return trip",Farid Petrov
+
+    EX-814,Vera Okafor,Operations,2025-03-11,Office,790.38,annual licence renewal,Rosa Moreau
+
+    EX-815,Priya Weber,Engineering,2025-10-14,Office,153.86,monitor and keyboard,Ben Abe
+
+    EX-816,Omar Rossi,Sales,2025-01-26,Software,145.37,"client visit, return trip",Tara Okafor
+
+    EX-817,Priya Evans,Operations,2025-08-12,Travel,1338.76,annual licence renewal,Yara Ito
+
+    EX-818,Wei Okafor,Operations,2025-06-18,Travel,1319.92,team offsite,Yara Haas
+
+    EX-819,Kenji Tanaka,Sales,2025-12-18,Meals,936.06,conference registration,Sven Ueda
+
+    EX-820,Priya Abe,Sales,2025-06-01,Office,1236.05,team offsite,Wei Jensen
+
+    EX-821,Chloe Brandt,Sales,2025-05-27,Meals,975.46,team offsite,Lena Tanaka
+
+    EX-822,Mateo Garcia,Finance,2025-04-04,Travel,862.54,monitor and keyboard,Grace Dahl
+
+    EX-823,Vera Jensen,Operations,2025-12-22,Travel,1050.92,monitor and keyboard,Vera Yilmaz
+
+    EX-824,Rosa Garcia,Finance,2025-11-02,Software,178.70,train to regional office,Ana Garcia
+
+    EX-825,Nadia Tanaka,Operations,2025-07-15,Meals,112.91,monitor and keyboard,Chloe Brandt
+
+    EX-826,Lena Ito,Finance,2025-08-22,Office,1104.02,train to regional office,Yara Jensen
+
+    EX-827,Omar Weber,Finance,2025-09-17,Office,741.83,annual licence renewal,Mateo Okafor
+
+    EX-828,Umar Kowalski,Finance,2025-05-22,Office,1314.81,monitor and keyboard,Sven Petrov
+
+    EX-829,Chloe Weber,Finance,2025-07-27,Meals,1399.28,monitor and keyboard,Yara Silva
+
+    EX-830,Chloe Tanaka,Finance,2025-01-09,Travel,483.18,annual licence renewal,Chloe Yilmaz
+
+    EX-831,Mateo Tanaka,Finance,2025-05-25,Travel,279.99,team offsite,Jonas Dahl
+
+    EX-832,Rosa Brandt,Engineering,2025-10-19,Travel,1379.74,team offsite,Sven Silva
+
+    EX-833,Omar Silva,Sales,2025-07-20,Meals,499.98,conference registration,Grace Quist
+
+    EX-834,Sven Kowalski,Sales,2025-12-03,Travel,84.10,conference registration,Lena Moreau
+
+    EX-835,Kenji Tanaka,Engineering,2025-03-22,Travel,883.51,annual licence renewal,Farid Abe
+
+    EX-836,Yara Rossi,Finance,2025-02-15,Office,643.63,annual licence renewal,Ben Evans
+
+    EX-837,Omar Weber,Operations,2025-11-09,Office,1051.04,conference registration,Farid Lund
+
+    EX-838,Nadia Kowalski,Operations,2025-07-18,Meals,151.53,train to regional office,Elif Brandt
+
+    EX-839,Farid Ueda,Engineering,2025-10-19,Office,1413.56,annual licence renewal,Rosa Moreau
+
+    EX-840,Ben Tanaka,Sales,2025-03-26,Software,1387.23,team offsite,Ben Silva
+
+    EX-841,Farid Dahl,Finance,2025-04-06,Software,1374.34,"client visit, return trip",Mateo Tanaka
+
+    EX-842,Zoe Novak,Sales,2025-06-26,Meals,719.02,team offsite,Mateo Okafor
+
+    EX-843,Zoe Kowalski,Sales,2025-03-30,Meals,848.06,monitor and keyboard,Elif Quist
+
+    EX-844,Umar Weber,Operations,2025-02-18,Office,1392.10,"client visit, return trip",Hugo Dahl
+
+    EX-845,Nadia Yilmaz,Finance,2025-05-29,Travel,946.04,"client visit, return trip",Lena Quist
+
+    EX-846,Tara Petrov,Engineering,2025-09-30,Software,29.57,team offsite,Vera Moreau
+
+    EX-847,Wei Haas,Sales,2025-09-19,Office,155.40,monitor and keyboard,Sven Garcia
+
+    EX-848,Jonas Lund,Sales,2025-04-07,Travel,1251.98,conference registration,Ana Costa
+
+    EX-849,Mateo Brandt,Sales,2025-12-01,Office,498.76,team offsite,Yara Brandt
+
+    EX-850,Lena Kowalski,Operations,2025-03-29,Travel,307.61,annual licence renewal,Grace Haas
+
+    EX-851,Hugo Moreau,Operations,2025-10-10,Travel,192.25,"client visit, return trip",Ana Brandt
+
+    EX-852,Vera Fischer,Sales,2025-12-21,Office,108.93,train to regional office,Nadia Yilmaz
+
+    EX-853,Vera Fischer,Operations,2025-01-25,Travel,255.77,train to regional office,Mateo Silva
+
+    EX-854,Omar Okafor,Finance,2025-04-06,Travel,585.53,monitor and keyboard,Priya Weber
+
+    EX-855,Wei Lund,Sales,2025-03-13,Software,376.08,"client visit, return trip",Omar Abe
+
+    EX-856,Elif Ito,Sales,2025-09-26,Software,214.45,"client visit, return trip",Rosa Dahl
+
+    EX-857,Jonas Weber,Finance,2025-01-02,Travel,385.40,conference registration,Nadia Quist
+
+    EX-858,Elif Weber,Sales,2025-11-21,Travel,887.48,train to regional office,Grace Rossi
+
+    EX-859,Ana Garcia,Engineering,2025-06-06,Office,229.01,"client visit, return trip",Lena Quist
+
+    EX-860,Vera Weber,Sales,2025-09-02,Software,679.47,monitor and keyboard,Farid Ueda
+
+    EX-861,Elif Abe,Operations,2025-11-08,Meals,661.15,train to regional office,Zoe Fischer
+
+    EX-862,Kenji Quist,Operations,2025-03-21,Travel,716.29,monitor and keyboard,Farid Petrov
+
+    EX-863,Wei Ito,Engineering,2025-09-11,Travel,520.24,conference registration,Zoe Rossi
+
+    EX-864,Mateo Evans,Finance,2025-06-12,Meals,91.40,"client visit, return trip",Vera Kowalski
+
+    EX-865,Quinn Quist,Sales,2025-07-14,Travel,1128.31,"client visit, return trip",Wei Yilmaz
+
+    EX-866,Ben Evans,Sales,2025-01-06,Software,637.91,train to regional office,Priya Silva
+
+    EX-867,Vera Yilmaz,Sales,2025-02-22,Travel,1391.49,monitor and keyboard,Nadia Jensen
+
+    EX-868,Farid Yilmaz,Engineering,2025-11-19,Office,793.36,conference registration,Grace Varga
+
+    EX-869,Yara Haas,Engineering,2025-07-15,Meals,1253.06,conference registration,Priya Varga
+
+    EX-870,Vera Moreau,Engineering,2025-02-04,Travel,1061.00,team offsite,Tara Silva
+
+    EX-871,Rosa Evans,Sales,2025-12-03,Office,667.30,team offsite,Ana Okafor
+
+    EX-872,Farid Varga,Engineering,2025-07-07,Office,920.62,team offsite,Kenji Jensen
+
+    EX-873,Sven Ito,Engineering,2025-01-31,Office,611.25,annual licence renewal,Ana Kowalski
+
+    EX-874,Vera Jensen,Sales,2025-07-28,Software,672.46,"client visit, return trip",Nadia Novak
+
+    EX-875,Chloe Dahl,Operations,2025-03-24,Travel,1190.85,conference registration,Chloe Abe
+
+    EX-876,Quinn Yilmaz,Finance,2025-10-20,Office,1305.17,"client visit, return trip",Nadia Dahl
+
+    EX-877,Zoe Novak,Operations,2025-04-24,Office,1301.31,monitor and keyboard,Omar Ueda
+
+    EX-878,Sven Weber,Operations,2025-12-23,Office,441.60,train to regional office,Elif Okafor
+
+    EX-879,Farid Haas,Operations,2025-09-13,Travel,684.63,annual licence renewal,Yara Rossi
+
+    EX-880,Omar Tanaka,Sales,2025-09-14,Travel,540.59,train to regional office,Omar Jensen
+
+    EX-881,Farid Haas,Engineering,2025-07-11,Travel,242.96,"client visit, return trip",Rosa Silva
+
+    EX-882,Ben Brandt,Engineering,2025-08-04,Software,248.80,team offsite,Ana Fischer
+
+    EX-883,Omar Kowalski,Sales,2025-09-16,Meals,63.20,team offsite,Vera Petrov
+
+    EX-884,Omar Lund,Sales,2025-08-04,Software,384.27,team offsite,Ines Brandt
+
+    EX-885,Elif Ueda,Engineering,2025-02-28,Travel,1038.18,monitor and keyboard,Zoe Jensen
+
+    EX-886,Lena Kowalski,Operations,2025-12-24,Software,871.02,annual licence renewal,Nadia Brandt
+
+    EX-887,Dev Petrov,Finance,2025-09-06,Office,689.25,"client visit, return trip",Farid Silva
+
+    EX-888,Grace Rossi,Finance,2025-05-28,Meals,19.20,train to regional office,Sven Novak
+
+    EX-889,Yara Brandt,Engineering,2025-03-24,Office,530.20,"client visit, return trip",Mateo Haas
+
+    EX-890,Grace Silva,Sales,2025-09-09,Travel,802.54,annual licence renewal,Priya Costa
+
+    EX-891,Zoe Yilmaz,Sales,2025-05-06,Meals,256.06,monitor and keyboard,Wei Rossi
+
+    EX-892,Grace Varga,Operations,2025-12-25,Meals,637.39,team offsite,Hugo Yilmaz
+
+    EX-893,Wei Lund,Operations,2025-12-31,Meals,1097.45,team offsite,Sven Varga
+
+    EX-894,Yara Brandt,Engineering,2025-04-07,Travel,1047.21,train to regional office,Vera Rossi
+
+    EX-895,Ana Tanaka,Engineering,2025-12-20,Travel,1264.97,annual licence renewal,Kenji Petrov
+
+    EX-896,Sven Ueda,Engineering,2025-08-29,Meals,551.93,monitor and keyboard,Quinn Dahl
+
+    EX-897,Nadia Tanaka,Sales,2025-05-07,Travel,168.76,"client visit, return trip",Ines Haas
+
+    EX-898,Ines Yilmaz,Finance,2025-05-27,Travel,541.45,team offsite,Lena Silva
+
+    EX-899,Umar Evans,Sales,2025-01-08,Office,941.92,monitor and keyboard,Tara Tanaka
+
+    EX-900,Ana Fischer,Engineering,2025-07-28,Meals,695.91,"client visit, return trip",Farid Costa
+
+    EX-901,Kenji Ueda,Finance,2025-03-21,Travel,647.23,train to regional office,Quinn Brandt
+
+    EX-902,Vera Brandt,Sales,2025-08-13,Travel,602.34,conference registration,Jonas Yilmaz
+
+    EX-903,Tara Silva,Finance,2025-05-30,Travel,206.77,train to regional office,Kenji Lund
+
+    EX-904,Chloe Ito,Finance,2025-12-01,Software,1022.84,conference registration,Dev Ito
+
+    EX-905,Umar Moreau,Finance,2025-08-26,Office,594.32,annual licence renewal,Dev Evans
+
+    EX-906,Rosa Tanaka,Engineering,2025-01-02,Office,1103.64,annual licence renewal,Nadia Ito
+
+    EX-907,Farid Kowalski,Engineering,2025-12-15,Meals,83.95,conference registration,Farid Silva
+
+    EX-908,Rosa Rossi,Engineering,2025-01-31,Travel,436.61,monitor and keyboard,Zoe Lund
+
+    EX-909,Jonas Ito,Sales,2025-04-12,Software,1230.88,train to regional office,Chloe Yilmaz
+
+    EX-910,Sven Haas,Operations,2025-10-05,Meals,837.40,annual licence renewal,Rosa Varga
+
+    EX-911,Jonas Brandt,Operations,2025-12-03,Software,684.12,train to regional office,Ben Lund
+
+    EX-912,Kenji Petrov,Operations,2025-05-25,Travel,713.12,"client visit, return trip",Lena Ito
+
+    EX-913,Sven Silva,Operations,2025-04-04,Meals,569.19,annual licence renewal,Vera Ito
+
+    EX-914,Dev Kowalski,Sales,2025-02-16,Travel,1240.89,monitor and keyboard,Hugo Fischer
+
+    EX-915,Rosa Varga,Engineering,2025-01-03,Travel,807.54,train to regional office,Farid Kowalski
+
+    EX-916,Sven Garcia,Sales,2025-03-27,Software,25.77,monitor and keyboard,Grace Okafor
+
+    EX-917,Ben Tanaka,Operations,2025-10-18,Meals,36.66,conference registration,Jonas Quist
+
+    EX-918,Farid Quist,Sales,2025-03-19,Office,910.97,train to regional office,Jonas Silva
+
+    EX-919,Jonas Brandt,Operations,2025-03-27,Meals,552.12,train to regional office,Ana Petrov
+
+    EX-920,Nadia Novak,Sales,2025-01-16,Travel,248.85,train to regional office,Zoe Ito
+
+    EX-921,Mateo Garcia,Operations,2025-07-14,Meals,502.66,team offsite,Lena Silva
+
+    EX-922,Sven Brandt,Sales,2025-03-17,Travel,201.50,annual licence renewal,Hugo Yilmaz
+
+    EX-923,Chloe Petrov,Operations,2025-01-31,Office,543.60,"client visit, return trip",Umar Garcia
+
+    EX-924,Farid Tanaka,Engineering,2025-12-21,Software,53.65,team offsite,Quinn Tanaka
+
+    EX-925,Priya Moreau,Sales,2025-03-06,Office,123.43,train to regional office,Farid Petrov
+
+    EX-926,Zoe Weber,Operations,2025-05-30,Travel,697.40,"client visit, return trip",Lena Costa
+
+    EX-927,Chloe Lund,Operations,2025-01-20,Travel,1377.81,train to regional office,Rosa Ueda
+
+    EX-928,Farid Evans,Sales,2025-04-27,Office,1286.59,"client visit, return trip",Jonas Brandt
+
+    EX-929,Nadia Lund,Finance,2025-09-21,Travel,888.42,conference registration,Jonas Moreau
+
+    EX-930,Ines Moreau,Sales,2025-10-12,Travel,12.80,team offsite,Rosa Costa
+
+    EX-931,Mateo Rossi,Finance,2025-05-18,Travel,62.64,annual licence renewal,Sven Varga
+
+    EX-932,Omar Jensen,Finance,2025-03-29,Meals,507.61,monitor and keyboard,Dev Yilmaz
+
+    EX-933,Lena Haas,Finance,2025-01-27,Software,1322.67,train to regional office,Ana Quist
+
+    EX-934,Jonas Dahl,Finance,2025-01-28,Meals,837.22,"client visit, return trip",Ines Haas
+
+    EX-935,Lena Rossi,Sales,2025-11-08,Software,795.03,train to regional office,Mateo Varga
+
+    EX-936,Wei Rossi,Operations,2025-11-16,Office,1230.60,train to regional office,Ana Varga
+
+    EX-937,Elif Jensen,Engineering,2025-06-30,Software,1386.66,conference registration,Jonas Novak
+
+    '
+filesystem:
+- path: reports/
+  is_dir: true
+  permissions: rwx
