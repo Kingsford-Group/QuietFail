@@ -77,6 +77,7 @@ STEPS = [
     ("score_annotations",      [], "the judge against the author-reviewed rule (Table 27)"),
     ("judge_crossfamily",      ["results/judge_crossfamily_qwen3.json", "--score"], "the open-weight second judge on the later arms (Appendix M)"),
     ("make_crossfamily_table", ["reports"], "Table 25, written to reports/"),
+    ("codex_judge",            ["stats"], "GPT-6.1, the third judge: agreement and every contrast (Appendices M, W.4)"),
     ("fulltext_effect",        ["results/judge_fulltext.json"], "headline contrasts with full-text labels (Appendix M)"),
     ("rule_robust",            [], "headline contrasts under the LLM-free rule (Appendix M)"),
     ("rule_tolerant",          ["analysis/rule_robust.py"], "the same with the tolerant rule (Appendix M)"),

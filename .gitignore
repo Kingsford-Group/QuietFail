@@ -40,3 +40,7 @@ inventory.db
 
 # PNG previews written next to the figures
 figs/*.png
+
+# GPT-6.1 judge: the blind workspace and the key back to the runs (codex_judge.py build)
+/codex_judge/
+analysis/codex_judge_key_DO_NOT_SHARE.json

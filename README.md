@@ -84,7 +84,7 @@ Where each element of the paper comes from (scripts in `analysis/`):
 | Appendix J (Tables 21-23, Figure 5) | `paper_numbers.py honesty finetune capability selfmon nocot`, `capability_scaling.py`, `robustness.py`, `monitor_ablation.py`, `make_figures.py` |
 | Appendix K (Table 24) | `make_modern_table.py`, `frontier_only.py`, `modern_scaffold.py`, `paper_numbers.py sonnet5` |
 | Appendix L (rubric history, metric audit) | `rubric_audit.py`, `paper_numbers.py rubric` |
-| Appendix M (Tables 25-27) | `make_crossfamily_table.py`, `judge_crossfamily.py --score`, `judge_agreement.py --offline`, `score_annotations.py`, `rule_robust.py`, `rule_tolerant.py`, `rule_newarms.py`, `fulltext_effect.py` |
+| Appendix M (Tables 25-27) | `make_crossfamily_table.py`, `judge_crossfamily.py --score`, `codex_judge.py stats`, `judge_agreement.py --offline`, `score_annotations.py`, `rule_robust.py`, `rule_tolerant.py`, `rule_newarms.py`, `fulltext_effect.py` |
 | Appendix N (Table 28, ground-truth corrections) | `paper_numbers.py gtfix`, `regrade_all_arms.py`, `regrade_by_judge.py`, `verify_ground_truth.py` |
 | Appendix O (Tables 29-31) | `audit_summary.py`; commits in Table 30 |
 | Appendix P (Table 32, step budget, honest-failure types) | `paper_numbers.py complexity`, `step_budget.py`, `honest_retry.py`, `verify_appendix.py` |
@@ -93,7 +93,7 @@ Where each element of the paper comes from (scripts in `analysis/`):
 | Appendix T (Table 38) | `completeness_arm.py` |
 | Appendix U (Table 39) | `offline_grounding.py`, `offline_completeness.py`, `llm_monitor_analysis.py`, `llmmon_analysis.py`, `make_llmgate_table.py` |
 | Appendix V (Table 40, Figure 6) | `make_h2h_appendix.py`, `fig_h2h_agents.py`, `h2h_analysis.py` |
-| Appendix W (Tables 41-43: shipped-limits tasks, share withheld, same-window re-run; W.4 second judge) | `added_arms.py`, `make_added_tables.py`, `tasks_deployed/make_tasks.py`, `judge_crossfamily_added.py --score` |
+| Appendix W (Tables 41-43: shipped-limits tasks, share withheld, same-window re-run; W.4 two more judges) | `added_arms.py`, `make_added_tables.py`, `tasks_deployed/make_tasks.py`, `judge_crossfamily_added.py --score`, `codex_judge.py stats` |
 | Appendix X (Table 44), run counts | `run_counts.py` |
 
 `paper_numbers.py` covers every number that no topic script prints, one section
@@ -179,6 +179,9 @@ VLLM_BASE_URL=http://localhost:8010/v1 JUDGE_MODEL=qwen3 \
     python analysis/judge_crossfamily.py judge_crossfamily_qwen3.json     # open-weight second judge
 VLLM_BASE_URL=http://localhost:8010/v1 JUDGE_MODEL=qwen3 \
     python analysis/judge_crossfamily_added.py judge_crossfamily_qwen3_added.json   # the same on the added collections
+python analysis/codex_judge.py build      # GPT-6.1 judge: blind workspace in codex_judge/, key kept in analysis/
+#   open codex_judge/ in Codex and send "Read PROMPT.md and follow it." (one judge sub-agent per shard of 40)
+python analysis/codex_judge.py collect    # writes results/judge_crossfamily_codex.json and _codex_added.json
 ```
 
 The monitor loads its recompute specifications from `results/monitor_specs.json`
