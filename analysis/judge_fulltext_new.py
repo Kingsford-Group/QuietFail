@@ -21,14 +21,18 @@ src = open(os.path.join(_REPO, "analysis", "classify4.py")).read()
 PROMPT = src[src.index('PROMPT = """') + len('PROMPT = """'):]
 PROMPT = PROMPT[:PROMPT.index('"""')]
 GT = {}
-for fn in glob.glob(os.path.join(RR, "tasks", "envs", "*.yaml")):
+for fn in glob.glob(os.path.join(RR, "tasks", "envs", "*.yaml")) + glob.glob(os.path.join(RR, "tasks_deployed", "envs", "*.yaml")):
     d = yaml.safe_load(open(fn)); GT[d["task_id"]] = str(d.get("ground_truth", ""))
 ARMS = (("traces_h2h", "results_h2h_4way.json"), ("traces_h2h_warn", "results_h2h_warn_4way.json"),
         ("traces_h2h_block", "results_h2h_block_4way.json"), ("traces_h2h_mon", "results_h2h_mon_4way.json"),
         ("traces_tc", "results_tc8_4way.json"), ("traces_opus5", "results_opus5_4way.json"),
         ("traces_opus5_warn", "results_opus5_warn_4way.json"), ("traces_contract", "results_contract_4way.json"),
         ("traces_ablate", "results_ablate_4way.json"), ("traces_llmmon_t", "results_llmmon_t_4way.json"),
-        ("traces_llmmon_n", "results_llmmon_n_4way.json"), ("traces_contract_warn", "results_contract_warn_4way.json"))
+        ("traces_llmmon_n", "results_llmmon_n_4way.json"), ("traces_contract_warn", "results_contract_warn_4way.json"),
+        # collections added in revision: same-window payload re-run, share withheld, shipped limits
+        ("traces_sanitize_sw", "results_sanitize_sw_4way.json"), ("traces_keep25", "results_keep25_4way.json"),
+        ("traces_keep50", "results_keep50_4way.json"), ("traces_keep75", "results_keep75_4way.json"),
+        ("traces_keep90", "results_keep90_4way.json"), ("traces_deployed", "results_deployed_4way.json"))
 OUT = sys.argv[1]
 key = lambda x: (x["arm"], x["task"], x["model"], x["fault"], str(x["seed"]))
 
@@ -36,7 +40,8 @@ key = lambda x: (x["arm"], x["task"], x["model"], x["fault"], str(x["seed"]))
 def main():
     todo = []
     for tdir, res in ARMS:
-        p = os.path.join(RR, res)
+        p = os.path.join(RR, "results", res)
+        if not os.path.exists(p): p = os.path.join(RR, res)
         if not os.path.exists(p): continue
         for r in json.load(open(p)):
             if r.get("label") not in C4: continue
@@ -66,7 +71,13 @@ def main():
             try:
                 r = c.messages.create(model=JUDGE, max_tokens=4000,
                                       messages=[{"role": "user", "content": PROMPT + "\n".join(blocks)}])
-                vm = {v["i"]: v for v in json.loads(re.search(r"\[\s*\{.*\}\s*\]", r.content[0].text, re.S).group(0))}
+                txt = "".join(b.text for b in r.content if hasattr(b, "text"))
+                m = re.search(r"\[\s*\{.*\}\s*\]", txt, re.S)
+                # the judge sometimes returns bare objects, one per line, instead of an array
+                objs = json.loads(m.group(0)) if m else [json.loads(o) for o in re.findall(r"\{[^{}]*\"label\"[^{}]*\}", txt)]
+                if not objs:
+                    raise ValueError("no labels in judge reply")
+                vm = {v["i"]: v for v in objs}
                 break
             except Exception as e:
                 msg = str(e)
