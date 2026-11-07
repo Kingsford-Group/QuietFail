@@ -50,6 +50,7 @@ STEPS = [
     ("completeness_arm",       [], "the completeness warning (Appendix T, Table 38)"),
     ("added_arms",             [], "same-window re-run, share withheld, shipped limits (Sections 4.2, 4.7; Appendix W)"),
     ("make_added_tables",      ["reports"], "the tables of Section 4.7 and Appendix W, written to reports/"),
+    ("judge_crossfamily_added", ["results/judge_crossfamily_qwen3_added.json", "--score"], "the open-weight second judge on the added collections (Appendix W.4)"),
     # Section 4.4 and Appendices G, H, U: oversight
     ("monitor_effect",         [], "the verification monitor, answer and file level (Table 17)"),
     ("monitor_error_analysis", [], "veto precision by stage and the residual wrong answers (Tables 18-19)"),

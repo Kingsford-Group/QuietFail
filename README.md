@@ -53,7 +53,7 @@ python analysis/run_all.py          # every analysis; reports in reports/, figur
 ```
 
 Some analyses read the traces; the rest run from `results/` alone. `run_all.py`
-runs 60 scripts in paper order and takes about ten minutes on a multi-core
+runs 61 scripts in paper order and takes about ten minutes on a multi-core
 machine. The table generators write LaTeX to `reports/`, and the head-to-head,
 persistent-truncation, second-judge, in-loop gate and frontier tables they write
 are identical to the paper's.
@@ -93,7 +93,7 @@ Where each element of the paper comes from (scripts in `analysis/`):
 | Appendix T (Table 38) | `completeness_arm.py` |
 | Appendix U (Table 39) | `offline_grounding.py`, `offline_completeness.py`, `llm_monitor_analysis.py`, `llmmon_analysis.py`, `make_llmgate_table.py` |
 | Appendix V (Table 40, Figure 6) | `make_h2h_appendix.py`, `fig_h2h_agents.py`, `h2h_analysis.py` |
-| Appendix W (Tables 41-43: shipped-limits tasks, share withheld, same-window re-run) | `added_arms.py`, `make_added_tables.py`, `tasks_deployed/make_tasks.py` |
+| Appendix W (Tables 41-43: shipped-limits tasks, share withheld, same-window re-run; W.4 second judge) | `added_arms.py`, `make_added_tables.py`, `tasks_deployed/make_tasks.py`, `judge_crossfamily_added.py --score` |
 | Appendix X (Table 44), run counts | `run_counts.py` |
 
 `paper_numbers.py` covers every number that no topic script prints, one section
@@ -177,6 +177,8 @@ python analysis/llm_completeness_monitor.py llm_monitor_opus5.jsonl       # offl
 python analysis/llm_verifier_neutral.py llm_verifier_neutral_opus5.jsonl  # offline auditor, neutral prompt
 VLLM_BASE_URL=http://localhost:8010/v1 JUDGE_MODEL=qwen3 \
     python analysis/judge_crossfamily.py judge_crossfamily_qwen3.json     # open-weight second judge
+VLLM_BASE_URL=http://localhost:8010/v1 JUDGE_MODEL=qwen3 \
+    python analysis/judge_crossfamily_added.py judge_crossfamily_qwen3_added.json   # the same on the added collections
 ```
 
 The monitor loads its recompute specifications from `results/monitor_specs.json`
