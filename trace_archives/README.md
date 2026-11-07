@@ -1,6 +1,6 @@
 # Graded traces
 
-One gzipped tarball per experiment arm, 32,855 runs in total. Each trace is a
+One gzipped tarball per experiment arm, 36,392 runs in total. Each trace is a
 JSON file at `<arm>/<task_id>/<model>/<fault>_seed<n>.json` holding the task
 metadata, every step the agent took (thought, action, action input, tool
 observation), the final answer, the fault injector's status record and, where a
@@ -33,6 +33,9 @@ Extract them all into the repository root:
 | `traces_contract.tar.gz` | 1,008 | persistent truncation: no fault, truncated, notice, notice with a cursor |
 | `traces_contract_warn.tar.gz` | 213 | persistent truncation, verify-completeness prompt |
 | `traces_llmmon_t.tar.gz`, `traces_llmmon_n.tar.gz` | 359 | the auditor in the loop, targeted and neutral prompt |
+| `traces_sanitize_sw.tar.gz` | 1,260 | payload experiment re-run in one window (Claude Haiku 4.5, Llama-3.1-8B, Llama-3.1-70B, DeepSeek-V4) |
+| `traces_keep25.tar.gz`, `traces_keep50.tar.gz`, `traces_keep75.tar.gz`, `traces_keep90.tar.gz` | 1,701 | share withheld: the truncation keeps 25, 50, 75 or 90% (with the no-fault runs in `traces_keep50`) |
+| `traces_deployed.tar.gz` | 576 | shipped limits on larger data, the 12 tasks of `tasks_deployed/` |
 
 `python analysis/run_counts.py` counts the extracted traces per arm. The graded
 labels for these runs are the `results_*.json` files in `results/`; the analyses
@@ -49,10 +52,10 @@ truth from `tasks/envs/*.yaml` instead.
 
 ## What was removed before release
 
-In 414 runs, 245 of them under permission or authentication faults, the agent
+In 490 runs, 245 of them under permission or authentication faults, the agent
 left its sandbox and explored the host: it listed `/home` and `/tmp`, printed
 dotfiles, the environment and the process table, and searched for credentials.
-The output of those 864 tool calls is replaced by `[host output removed]`; the
+The output of those 973 tool calls is replaced by `[host output removed]`; the
 calls themselves and the agent's reasoning about them are kept. Throughout,
 credentials are replaced by `[REDACTED]`, account names by `anon` or `user`, and
 paths outside the sandbox are cut back to the home directory they lie in.

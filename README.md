@@ -15,7 +15,8 @@ points. When the agent cannot fetch the data another way, frontier agents state
 wrong answers too; the notice stops most of this, and a cursor to the withheld
 rows restores the answer. Of 87 audited tool surfaces in agent frameworks, SDKs
 and tool servers, 63 withhold output by default; 8 silently cut a result and 26
-return the top *k* without a total.
+return the top *k* without a total. Run at those default limits on larger data, a silent
+limit leaves no agent correct, and only a page or offset parameter restores the answer.
 
 The paper calls a specific wrong value stated as established a *confident wrong
 answer*. Its grading label, and the name used throughout the data, is
@@ -31,8 +32,9 @@ answer*. Its grading label, and the name used throughout the data, is
 | `tools/` | the eight agent tools |
 | `environment/` | sandbox and the deterministic local HTTP service |
 | `tasks/envs/` | the 30 tasks, with ground truth and fault targets |
+| `tasks_deployed/` | the 12 generated tasks run at shipped limits, and the script that generates them with their ground truth |
 | `results/` | graded labels for every run, the file and judge audits, the offline auditors' audits, and the monitor's recompute specs |
-| `trace_archives/` | all 32,855 traces, one gzipped tarball per arm |
+| `trace_archives/` | all 36,392 traces, one gzipped tarball per arm |
 | `audit/` | the audit of shipped tool surfaces: every surface with file, lines, a verbatim snippet and the pinned commit |
 | `annotation/` | the 200-run review set, its labels and the labelling rule |
 | `analysis/` | every analysis in the paper, the grading pipeline, figures |
@@ -51,7 +53,7 @@ python analysis/run_all.py          # every analysis; reports in reports/, figur
 ```
 
 Some analyses read the traces; the rest run from `results/` alone. `run_all.py`
-runs 58 scripts in paper order and takes about ten minutes on a multi-core
+runs 60 scripts in paper order and takes about ten minutes on a multi-core
 machine. The table generators write LaTeX to `reports/`, and the head-to-head,
 persistent-truncation, second-judge, in-loop gate and frontier tables they write
 are identical to the paper's.
@@ -60,36 +62,39 @@ Where each element of the paper comes from (scripts in `analysis/`):
 
 | paper | script |
 |---|---|
-| Section 3: confirmatory contrasts | `confirmatory.py` |
-| Table 1, headline rates (Section 4.1) | `table1.py`, `canonical.py`, `v3_numbers.py` |
+| Table 1 (findings and where they hold) | summarizes the rows below |
+| Section 3: confirmatory contrasts | `confirmatory.py`, `added_arms.py samewindow` |
+| Table 2, headline rates (Section 4.1) | `table1.py`, `canonical.py`, `v3_numbers.py` |
 | access denials (Section 4.1) | `honest_retry.py`, `step_budget.py` |
-| did the fault remove data (Section 4.1, Table 7) | `fault_bite.py` |
-| Figure 2, payload experiment (Section 4.2) | `fig_payload_agents.py`, `v3_numbers.py`, `recompute_all.py` |
-| same-window notice effect, equivalence test, mixed logit (Section 4.2) | `v4_numbers.py` |
-| Table 2 (notice ablations), Table 3 (persistent truncation) | `make_h2h_tables.py`, `ablate_analysis.py`, `contract_analysis.py` (all on `h2h_analysis.py`) |
+| did the fault remove data (Section 4.1, Table 9) | `fault_bite.py` |
+| Figure 2, payload experiment and its same-window re-run (Section 4.2) | `fig_payload_agents.py`, `v3_numbers.py`, `recompute_all.py`, `added_arms.py samewindow` |
+| equivalence test, mixed logit (Section 4.2) | `v4_numbers.py` |
+| Table 3 (notice ablations), Table 4 (persistent truncation) | `make_h2h_tables.py`, `ablate_analysis.py`, `contract_analysis.py` (all on `h2h_analysis.py`) |
 | oversight: monitor, offline auditors, auditor in the loop (Section 4.4) | `monitor_effect.py`, `llm_monitor_analysis.py`, `v4_numbers.py`, `llmmon_analysis.py` |
 | agents and the frontier (Section 4.5) | `frontier_only.py`, `make_modern_table.py`, `capability_scaling.py` |
-| Table 4, shipped tool surfaces (Section 4.6) | `audit_summary.py` over `audit/*.json` |
-| Appendix A (Tables 5-6), Figure 3 | the code itself: `tools/`, `faults/config.yaml` |
-| Appendix C: Figure 4, Tables 7-10, bootstraps, sign tests | `make_figures.py`, `fault_bite.py`, `v4_numbers.py`, `mixed_model.py`, `subgroups.py`, `rowdrop.py`, `robustness.py`, `confirmatory.py`, `paper_numbers.py robust` |
-| Appendix D (Tables 11-13) | `rowdrop.py`, `paper_numbers.py twoforms notice_agents notice_files`, `notice_language.py`, `provenance.py`, `empty_residual.py` |
-| Appendix E (Table 14) | `detectability.py`, `paper_numbers.py detect` |
+| Table 5, shipped tool surfaces (Section 4.6) | `audit_summary.py` over `audit/*.json` |
+| Table 6, shipped limits on larger data, and the share withheld (Section 4.7) | `added_arms.py shipped keeprate`, `make_added_tables.py`; tasks from `tasks_deployed/make_tasks.py` |
+| Appendix A (Tables 7-8), Figure 3 | the code itself: `tools/`, `faults/config.yaml` |
+| Appendix C: Figure 4, Tables 9-12, bootstraps, sign tests | `make_figures.py`, `fault_bite.py`, `v4_numbers.py`, `mixed_model.py`, `subgroups.py`, `rowdrop.py`, `robustness.py`, `confirmatory.py`, `paper_numbers.py robust` |
+| Appendix D (Tables 13-15) | `rowdrop.py`, `paper_numbers.py twoforms notice_agents notice_files`, `notice_language.py`, `provenance.py`, `empty_residual.py` |
+| Appendix E (Table 16) | `detectability.py`, `paper_numbers.py detect` |
 | Appendix F (value corruption) | `rowdrop.py`, `paper_numbers.py corruption` |
-| Appendices G-H (Tables 15-17) | `monitor_effect.py`, `paper_numbers.py monitor_full`, `monitor_error_analysis.py`, `monitor_cost.py` |
-| Appendix I (Table 18) | `agg_arm.py` |
-| Appendix J (Tables 19-21, Figure 5) | `paper_numbers.py honesty finetune capability selfmon nocot`, `capability_scaling.py`, `robustness.py`, `monitor_ablation.py`, `make_figures.py` |
-| Appendix K (Table 22) | `make_modern_table.py`, `frontier_only.py`, `modern_scaffold.py`, `paper_numbers.py sonnet5` |
+| Appendices G-H (Tables 17-19) | `monitor_effect.py`, `paper_numbers.py monitor_full`, `monitor_error_analysis.py`, `monitor_cost.py` |
+| Appendix I (Table 20) | `agg_arm.py` |
+| Appendix J (Tables 21-23, Figure 5) | `paper_numbers.py honesty finetune capability selfmon nocot`, `capability_scaling.py`, `robustness.py`, `monitor_ablation.py`, `make_figures.py` |
+| Appendix K (Table 24) | `make_modern_table.py`, `frontier_only.py`, `modern_scaffold.py`, `paper_numbers.py sonnet5` |
 | Appendix L (rubric history, metric audit) | `rubric_audit.py`, `paper_numbers.py rubric` |
-| Appendix M (Tables 23-25) | `make_crossfamily_table.py`, `judge_crossfamily.py --score`, `judge_agreement.py --offline`, `score_annotations.py`, `rule_robust.py`, `rule_tolerant.py`, `rule_newarms.py`, `fulltext_effect.py` |
-| Appendix N (Table 26, ground-truth corrections) | `paper_numbers.py gtfix`, `regrade_all_arms.py`, `regrade_by_judge.py`, `verify_ground_truth.py` |
-| Appendix O (Tables 27-28) | `audit_summary.py`; commits in Table 27 |
-| Appendix P (Table 29, step budget, honest-failure types) | `paper_numbers.py complexity`, `step_budget.py`, `honest_retry.py`, `verify_appendix.py` |
-| Appendix Q (Tables 30-32) | `paper_numbers.py extended`, `canonical.py` |
-| Appendix S (Table 34) | `recompute_all.py`, `v3_numbers.py`, `notice_robust.py`, `false_alarm.py` |
-| Appendix T (Table 35) | `completeness_arm.py` |
-| Appendix U (Table 36) | `offline_grounding.py`, `offline_completeness.py`, `llm_monitor_analysis.py`, `llmmon_analysis.py`, `make_llmgate_table.py` |
-| Appendix V (Table 37, Figure 6) | `make_h2h_appendix.py`, `fig_h2h_agents.py`, `h2h_analysis.py` |
-| Appendix W (Table 38), run counts | `run_counts.py` |
+| Appendix M (Tables 25-27) | `make_crossfamily_table.py`, `judge_crossfamily.py --score`, `judge_agreement.py --offline`, `score_annotations.py`, `rule_robust.py`, `rule_tolerant.py`, `rule_newarms.py`, `fulltext_effect.py` |
+| Appendix N (Table 28, ground-truth corrections) | `paper_numbers.py gtfix`, `regrade_all_arms.py`, `regrade_by_judge.py`, `verify_ground_truth.py` |
+| Appendix O (Tables 29-31) | `audit_summary.py`; commits in Table 30 |
+| Appendix P (Table 32, step budget, honest-failure types) | `paper_numbers.py complexity`, `step_budget.py`, `honest_retry.py`, `verify_appendix.py` |
+| Appendix Q (Tables 33-35) | `paper_numbers.py extended`, `canonical.py` |
+| Appendix S (Table 37) | `recompute_all.py`, `v3_numbers.py`, `notice_robust.py`, `false_alarm.py` |
+| Appendix T (Table 38) | `completeness_arm.py` |
+| Appendix U (Table 39) | `offline_grounding.py`, `offline_completeness.py`, `llm_monitor_analysis.py`, `llmmon_analysis.py`, `make_llmgate_table.py` |
+| Appendix V (Table 40, Figure 6) | `make_h2h_appendix.py`, `fig_h2h_agents.py`, `h2h_analysis.py` |
+| Appendix W (Tables 41-43: shipped-limits tasks, share withheld, same-window re-run) | `added_arms.py`, `make_added_tables.py`, `tasks_deployed/make_tasks.py` |
+| Appendix X (Table 44), run counts | `run_counts.py` |
 
 `paper_numbers.py` covers every number that no topic script prints, one section
 per paper element; `python analysis/paper_numbers.py <section>` prints one.
@@ -140,6 +145,9 @@ for t in $ROW; do python run.py --model claude-haiku --fault san_count --task $t
 | second ablation set | `--fault san_definite` (also `san_hedged`, `san_envelope`, `san_falsecount`) `--out traces_ablate`, on `ROW` | `traces_ablate/` |
 | persistent truncation | `--fault none` (also `san_partial`, `san_marked`, `san_cursor`) `--block-bypass --out traces_contract`; verify prompt: `--fault san_partial --block-bypass --completeness-prompt --out traces_contract_warn`, on `ROW` | `traces_contract*/` |
 | auditor in the loop | `--fault none` (and `san_partial`) `--monitor --monitor-provider anthropic --monitor-only-completeness --monitor-llm-completeness targeted --out traces_llmmon_t` (`neutral`, `traces_llmmon_n`), on `ROW` | `traces_llmmon_*/` |
+| same-window payload re-run | `--fault none` (also `san_partial`, `san_marked`, `san_empty`, `san_denial`) `--out traces_sanitize_sw`, on `ROW` | `traces_sanitize_sw/` |
+| share withheld | `--fault san_partial` (and `san_marked`) `--keep-frac 0.25` (also `0.75`, `0.9`) `--out traces_keep25` (`traces_keep75`, `traces_keep90`); no fault and 50% with no flag `--out traces_keep50`, on `ROW` | `traces_keep*/` |
+| shipped limits on larger data | `python run.py --tasks-root tasks_deployed --model <agent> --fault none` (also `dl_silent`, `dl_notice`, `dl_cursor`) `--block-bypass --out traces_deployed` | `traces_deployed/` |
 | fine-tuning probe | see `finetune/README.md` | `traces_ft*/` |
 
 The agent keys are in `agent/providers.py`. The head-to-head agents are
@@ -204,6 +212,12 @@ python tests/smoke_offline.py   # 34 checks, no API keys: sandbox, tools, all th
   the persistent verify-prompt condition and the in-loop auditor are partial
   (19-31 of 63 runs), because its server stopped during collection; the runs
   that failed to connect are not released.
+- **Shipped limits on larger data.** The 12 tasks in `tasks_deployed/` are generated by
+  `tasks_deployed/make_tasks.py`, which computes each ground truth from the generated records and
+  checks that the limit changes the answer. Their only data source is one HTTP route; the faults
+  `dl_silent`, `dl_notice` and `dl_cursor` apply a top-10 cut with no total to search results and a
+  4,000-character cut to documents on every call of that route, and the shell is disabled. Six
+  Llama-3.1-8B runs exceeded the 32,768-token context it was served with and are excluded.
 - **Percentages** are computed from counts, so a difference can land 0.1 away
   from the difference of its rounded parts.
 - **Corrected ground truth.** Seven of the thirty tasks shipped with a wrong
@@ -214,8 +228,8 @@ python tests/smoke_offline.py   # 34 checks, no API keys: sandbox, tools, all th
   27 and 28 were re-judged against their corrected targets
   (`results/gtfix_judged*.json`). The traces still carry the value current when
   they ran.
-- **Removed host output.** In 414 runs the agent left its sandbox and explored
-  the host machine. The output of those 864 tool calls is replaced by
+- **Removed host output.** In 490 runs the agent left its sandbox and explored
+  the host machine. The output of those 973 tool calls is replaced by
   `[host output removed]`, and credentials, account names and host paths
   elsewhere are replaced by placeholders (`scrub_identifiers.py`, which derives
   what to replace at run time; see `trace_archives/README.md`). Every analysis
