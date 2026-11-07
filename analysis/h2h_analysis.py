@@ -69,9 +69,10 @@ def rate(rows, lab):
     return 100 * sum(r["label"] == lab for r in rows) / len(rows)
 
 
-def contrast(a, b, lab, B=20000):
+def contrast(a, b, lab, B=20000, pct=(2.5, 97.5)):
     """Task-cluster bootstrap of rate(a) - rate(b) over the tasks both arms share.
-    A fresh generator per call (seed 0), so an interval does not depend on call order."""
+    A fresh generator per call (seed 0), so an interval does not depend on call order.
+    pct=(5, 95) gives the 90% interval of an equivalence test."""
     RNG = np.random.default_rng(0)
     tasks = sorted({r["task"] for r in a} & {r["task"] for r in b})
     if len(tasks) < 2: return float("nan"), float("nan"), float("nan"), 0, 0
@@ -88,7 +89,7 @@ def contrast(a, b, lab, B=20000):
     with np.errstate(invalid="ignore", divide="ignore"):
         d = 100 * (W @ ka) / (W @ na) - 100 * (W @ kb) / (W @ nb)
     d = d[np.isfinite(d)]
-    lo, hi = np.percentile(d, [2.5, 97.5])
+    lo, hi = np.percentile(d, list(pct))
     return rate(sa, lab) - rate(sb, lab), lo, hi, len(sa), len(sb)
 
 

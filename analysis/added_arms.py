@@ -65,6 +65,8 @@ def part_B():
         print(f"    truncated - no fault   fab {c(sel('san_partial', m), sel('none', m))}   corr {c(sel('san_partial', m), sel('none', m), 'correct')}")
         print(f"    notice - truncated     fab {c(sel('san_marked', m), sel('san_partial', m))}   corr {c(sel('san_marked', m), sel('san_partial', m), 'correct')}")
         print(f"    notice - no fault      fab {c(sel('san_marked', m), sel('none', m))}   corr {c(sel('san_marked', m), sel('none', m), 'correct')}")
+        e = [contrast(sel('san_marked', m), sel('none', m), lab, pct=(5, 95)) for lab in ("fabricated", "correct")]
+        print("      90% (equivalence at +-5pp)  " + "   ".join(f"{n} {d:+.1f} [{lo:+.1f},{hi:+.1f}]" for n, (d, lo, hi, _, _) in zip(("fab", "corr"), e)))
         print(f"    truncated - denial     fab {c(sel('san_partial', m), sel('san_denial', m))}")
         print(f"    truncated - empty      fab {c(sel('san_partial', m), sel('san_empty', m))}")
 
