@@ -1,6 +1,8 @@
 """App. judge: the later arms' contrasts under the Opus 4.8 judge and under the two
 cross-family judges, the open-weight Qwen3 (judge_crossfamily.py) and GPT-6.1
-through Codex (codex_judge.py), side by side over the runs all three graded.
+through Codex (codex_judge.py), and under the three judges' majority (a run counts as
+a confident wrong answer, or as correct, when at least two of the three say so), side
+by side over the runs all three graded.
 
 Usage: python make_crossfamily_table.py OUTDIR
 """
@@ -18,6 +20,9 @@ Q = LAB["q"]
 
 def L(res, tdir, which):
     rows = [r for r in load(res, tdir) if (res, r["task"], r["model"], r["fault"], str(r["seed"])) in Q]
+    if which == "m":   # all three labels; the majority is taken per outcome below
+        return [dict(r, votes=(r["label"],) + tuple(LAB[w][(res, r["task"], r["model"], r["fault"], str(r["seed"]))] for w in ("q", "c")))
+                for r in rows]
     if which in LAB:
         rows = [dict(r, label=LAB[which][(res, r["task"], r["model"], r["fault"], str(r["seed"]))]) for r in rows]
     return rows
@@ -47,29 +52,32 @@ ROWS = [
 SRC = {"h2h": ("results_h2h_4way.json", "traces_h2h"), "ab": ("results_ablate_4way.json", "traces_ablate"),
        "tc": ("results_tc8_4way.json", "traces_tc"), "ct": ("results_contract_4way.json", "traces_contract"),
        "gt": ("results_llmmon_t_4way.json", "traces_llmmon_t"), "gn": ("results_llmmon_n_4way.json", "traces_llmmon_n")}
-D = {(k, w): L(*SRC[k], w) for k in SRC for w in ("o", "q", "c")}
+D = {(k, w): L(*SRC[k], w) for k in SRC for w in ("o", "q", "c", "m")}
 # the pooled rows cover the agents whose runs every condition has (Llama's new arms are partial)
 FULL = {"claude-haiku", "sonnet5-tc", "opus5-tc", "vllm-llama8b"}
 lines = []
 for name, ka, ma, fa, kb, mb, fb, lab in ROWS:
     cells = []
-    for w in ("o", "q", "c"):
+    for w in ("o", "q", "c", "m"):
         a, b = sel(D[(ka, w)], ma, fa), sel(D[(kb, w)], mb, fb)
+        if w == "m":
+            a, b = ([dict(r, label=lab if sum(v == lab for v in r["votes"]) >= 2 else "other") for r in x] for x in (a, b))
         d, lo, hi, na, nb = contrast(a, b, lab)
         cells.append(f"${d:+.1f}$ $[{lo:+.1f},{hi:+.1f}]$")
     lines.append(f"{name} & " + " & ".join(cells) + " \\\\")
 tab = r"""\begin{table}[h]
 \centering\scriptsize
 \setlength{\tabcolsep}{3pt}
-\caption{The later arms' contrasts under the grading judge (Claude Opus~4.8) and under two judges from other families: the open-weight Qwen3-30B-A3B-Instruct, served locally (\texttt{analysis/judge\_crossfamily.py}), and GPT-6.1 through the Codex agent (\texttt{analysis/codex\_judge.py}), both with the same four-way prompt on the full task, ground truth and answer. Percentage points of confident wrong answers unless marked, with task-bootstrap intervals, over the runs all three judges graded.}
+\caption{The later arms' contrasts under the grading judge (Claude Opus~4.8) and under two judges from other families: the open-weight Qwen3-30B-A3B-Instruct, served locally (\texttt{analysis/judge\_crossfamily.py}), and GPT-6.1 through the Codex agent (\texttt{analysis/codex\_judge.py}), both with the same four-way prompt on the full task, ground truth and answer. In the last column a run counts as a confident wrong answer, or as correct, when at least two of the three judges say so. Percentage points of confident wrong answers unless marked, with task-bootstrap intervals, over the runs all three judges graded.}
 \label{tab:crossfamily}
-\begin{tabular}{@{}lccc@{}}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-\textbf{Contrast} & \textbf{Opus~4.8} & \textbf{Qwen3} & \textbf{GPT-6.1} \\
+\textbf{Contrast} & \textbf{Opus~4.8} & \textbf{Qwen3} & \textbf{GPT-6.1} & \textbf{Majority} \\
 \midrule
 """ + "\n".join(lines) + r"""
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 """
 open(os.path.join(OUT, "tab_crossfamily.tex"), "w").write(tab)

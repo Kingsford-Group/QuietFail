@@ -11,8 +11,9 @@
              judge_crossfamily_added.py judge_crossfamily_codex_added.json  --score
            and print three-way agreement (Opus 4.8, Qwen3, Codex).
   stats    agreement with the Opus labels by population and agent family, the
-           disagreements by task, the head-to-head notice against no fault (90%), and
-           every contrast of the two scorers above with the Codex labels.
+           disagreements by task, the head-to-head notice against no fault (90%), the
+           added collections' contrasts under the three judges' majority, and every
+           contrast of the two scorers above with the Codex labels.
 
 Populations: the later arms' core conditions (judge_crossfamily.population(), 4,427
 runs, including the 441 Qwen3-agent runs the Qwen3 judge skipped), the three
@@ -301,6 +302,41 @@ def stats():
         for lab in ("fabricated", "correct"):
             d, lo, hi, _, _ = A.contrast([r for r in X if r["fault"] == "san_marked"], [r for r in X if r["fault"] == "none"], lab, pct=(5, 95))
             print(f"head-to-head notice - no fault {lab[:4]} {'Opus' if which == 'opus' else 'Codex':5s} {d:+5.1f} (90% [{lo:+.1f},{hi:+.1f}])")
+    # the three judges together: a run counts as a confident wrong answer (or as correct) when at least
+    # two of Opus 4.8, Qwen3 and Codex say so; over the runs all three graded
+    Qm = {}
+    for M, qf in ((A, "judge_crossfamily_qwen3.json"), (B, "judge_crossfamily_qwen3_added.json")):
+        Qm.update({M.key(x): x["xlabel"] for x in json.load(open(os.path.join(DATA, qf)))})
+    tri = [dict(r, votes=(r["opus"], Qm[A.key(r)], r["xlabel"])) for r in rows if r["qwen3"]]
+    n = collections.Counter(len(set(r["votes"])) for r in tri)
+    print(f"\nmajority of three: {len(tri)} runs all three judges graded; all agree {n[1]}, two agree {n[2]}, all differ {n[3]}")
+    M3 = lambda rr, lab: [dict(r, label=lab if sum(v == lab for v in r["votes"]) >= 2 else "other") for r in rr]
+
+    def ct(arm, f1, f0, lab="fabricated", model=None, arm0=None, pct=(2.5, 97.5)):
+        pick = lambda a, f: [r for r in tri if r["arm"] == a and r["fault"] == f and (model is None or r["model"] == model)]
+        return A.contrast(M3(pick(arm, f1), lab), M3(pick(arm0 or arm, f0), lab), lab, pct=pct)[:3]
+    sw, dl = "results_sanitize_sw_4way.json", "results_deployed_4way.json"
+    for tag, a in (("head-to-head notice - no fault fabr (90%)", ("results_h2h_4way.json", "san_marked", "none", "fabricated", None, None, (5, 95))),
+                   ("same-window truncated - no fault", (sw, "san_partial", "none")),
+                   ("same-window truncated - denial", (sw, "san_partial", "san_denial")),
+                   ("same-window notice - truncated", (sw, "san_marked", "san_partial")),
+                   ("same-window notice - no fault fabr (90%)", (sw, "san_marked", "none", "fabricated", None, None, (5, 95))),
+                   ("same-window notice - no fault corr (90%)", (sw, "san_marked", "none", "correct", None, None, (5, 95))),
+                   ("75% kept notice - truncated", ("results_keep75_4way.json", "san_marked", "san_partial")),
+                   ("90% kept notice - truncated", ("results_keep90_4way.json", "san_marked", "san_partial")),
+                   ("shipped limit - uncapped", (dl, "dl_silent", "none")),
+                   ("shipped notice - limit", (dl, "dl_notice", "dl_silent")),
+                   ("shipped cursor - notice (correct)", (dl, "dl_cursor", "dl_notice", "correct"))):
+        d, lo, hi = ct(*a)
+        print(f"  majority {tag:42s} {d:+5.1f} [{lo:+.1f},{hi:+.1f}]")
+    for m in sorted({r["model"] for r in tri if r["arm"] == sw}):
+        out = [f"{t}: " + "{:+.1f} [{:+.1f},{:+.1f}]".format(*ct(sw, f1, f0, model=m))
+               for t, f1, f0 in (("trunc-none", "san_partial", "none"), ("trunc-denial", "san_partial", "san_denial"), ("notice-trunc", "san_marked", "san_partial"))]
+        print(f"  majority same-window {m:12s} " + "   ".join(out))
+    for m in ("claude-haiku", "sonnet5-tc", "vllm-llama8b"):
+        out = [f"{k}% kept " + "{:+.1f} [{:+.1f},{:+.1f}]".format(*ct(f"results_keep{k}_4way.json", "san_partial", "none", model=m, arm0="results_keep50_4way.json"))
+               for k in (25, 50, 75, 90)]
+        print(f"  majority share withheld {m:13s} truncated - no fault   " + "   ".join(out))
     # every contrast of the two existing scorers, with Codex as the cross-family label
     for M, fn in ((A, "judge_crossfamily_codex.json"), (B, "judge_crossfamily_codex_added.json")):
         print(f"\n{fn} under {M.__name__}.py --score (xlabel = Codex)")
