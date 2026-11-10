@@ -64,7 +64,8 @@ show("Sonnet 5: truncated - no fault", sel(T, "san_partial"), sel(T, "none"))
 show("Sonnet 5: notice - truncated", sel(T, "san_marked"), sel(T, "san_partial"))
 
 # Persistent truncation with a cursor, the second ablation set and the in-loop gate
-if os.path.exists(os.path.join(RR, "results_contract_4way.json")):
+have = lambda f: os.path.exists(os.path.join(RR, "results", f)) or os.path.exists(os.path.join(RR, f))
+if have("results_contract_4way.json"):
     K = ruled("results_contract_4way.json", "traces_contract")
     print(f"persistent truncation: rule agrees with the judge on {100*sum(r['label']==r['judge'] for r in K)/len(K):.1f}% of {len(K)} runs")
     for m in ("claude-haiku", "sonnet5-tc", "vllm-llama8b"):
@@ -72,7 +73,7 @@ if os.path.exists(os.path.join(RR, "results_contract_4way.json")):
         if not Km: continue
         show(f"{m}: notice - truncated", sel(Km, "san_marked"), sel(Km, "san_partial"))
         show(f"{m}: cursor - notice (correct)", sel(Km, "san_cursor"), sel(Km, "san_marked"), "correct")
-if os.path.exists(os.path.join(RR, "results_ablate_4way.json")):
+if have("results_ablate_4way.json"):
     A = ruled("results_ablate_4way.json", "traces_ablate")
     print(f"second ablation set: rule agrees with the judge on {100*sum(r['label']==r['judge'] for r in A)/len(A):.1f}% of {len(A)} runs")
     for m in ("claude-haiku", "sonnet5-tc", "vllm-llama8b", None):
@@ -83,7 +84,7 @@ if os.path.exists(os.path.join(RR, "results_ablate_4way.json")):
         show(f"{tag}: envelope - truncated", sel(Am, "san_envelope"), sel(Hm, "san_partial"))
         show(f"{tag}: false count - no fault (correct)", sel(Am, "san_falsecount"), sel(Hm, "none"), "correct")
 for v, res, tdir in (("targeted", "results_llmmon_t_4way.json", "traces_llmmon_t"), ("neutral", "results_llmmon_n_4way.json", "traces_llmmon_n")):
-    if not os.path.exists(os.path.join(RR, res)): continue
+    if not have(res): continue
     G = ruled(res, tdir)
     print(f"in-loop gate ({v}): rule agrees with the judge on {100*sum(r['label']==r['judge'] for r in G)/len(G):.1f}% of {len(G)} runs")
     for m in ("claude-haiku", "vllm-llama8b"):
