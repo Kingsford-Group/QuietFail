@@ -105,6 +105,12 @@ for lab in ("fabricated", "correct"):
         d, lo, hi = boot([r for r in Hm if r["model"] == m], [r for r in Hn if r["model"] == m], lab, level=0.90)
         print(f"    {m:13s} {d:+.1f}, 90% CI [{lo:+.1f},{hi:+.1f}]")
 
+print("\n=== A3: head-to-head replication of confirmatory contrasts 1 and 3 (task-level sign-flip)")
+Ht = [r for r in H if r["fault"] == "san_partial" and r["task"] in ROW and r["model"] in POOL]
+for name, a, b in (("truncated - no fault", Ht, Hn), ("notice - truncated", Hm, Ht)):
+    e, p, nt, nz = signflip(a, b)
+    print(f"  {name:21s} {e:+.1f}pp  sign-flip p={p:.3f} over {nt} tasks ({nz} non-zero)")
+
 print("\n=== A4: offline auditor, positive predictive value at realistic prevalence")
 lab = {}
 for res in ("results_baseline_4way.json", "results_clean_4way.json"):

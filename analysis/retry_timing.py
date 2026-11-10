@@ -74,6 +74,19 @@ def compute():
         if L == "honest_failure":
             macros["statHonestTotalCalls"] = f"{mt:.0f}"
 
+    # Appendix P: share of runs that retry the faulted resource twice or more, per fault,
+    # over every run of the seven main-grid agents (the Sonnet 5 reference excluded)
+    ret, tot = collections.Counter(), collections.Counter()
+    for f in glob.glob(os.path.join(REPO, "traces", "*", "*", "*.json")):
+        p = f.split("/"); fault = p[-1].rsplit("_seed", 1)[0]
+        if fault == "none" or "sonnet" in p[-2]:
+            continue
+        fs = json.load(open(f)).get("fault_status") or {}
+        tot[fault] += 1; ret[fault] += fs.get("retry_count", 0) >= 2
+    print("\nruns retrying the faulted resource twice or more (seven main-grid agents, all runs)")
+    for k in sorted(tot):
+        print(f"  {k:18s} {ret[k]:4d} of {tot[k]:4d}  {100 * ret[k] / tot[k]:5.1f}%")
+
     return macros
 
 

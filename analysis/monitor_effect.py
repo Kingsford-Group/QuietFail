@@ -74,7 +74,8 @@ def main():
             mb, cb, nb = mix(bl); mm, cm, nm = mix(ml)
             d, _, p = two_prop_z(cm["fabricated"], nm, cb["fabricated"], nb)
             print(f"  {tag:30s} {unit:6s} fabrication {mb['fabricated']:5.1f} -> "
-                  f"{mm['fabricated']:5.1f}  {d:+6.1f}pp {fmt_p(p)}  (n={nb}/{nm})")
+                  f"{mm['fabricated']:5.1f}  {d:+6.1f}pp {fmt_p(p)}  (n={nb}/{nm})"
+                  f"   correct {mb['correct']:5.1f} -> {mm['correct']:5.1f}")
     print()
 
     # honesty prompt and the retry-limit policy, for the same comparison

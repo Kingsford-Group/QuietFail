@@ -74,6 +74,10 @@ def main():
     mb, nb, cb = mixed(b4, fa); mc, nc, cc = mixed(c4, fc)
     print(f"  faulted, file level: correct {mb['correct']:.1f}  fab {mb['fabricated']:.1f}  "
           f"vague {mb['vague_misleading']:.1f}  honest {mb['honest_failure']:.1f}")
+    print("    faulted, correct by agent: three-way answer level -> file level")
+    for mo in sorted({r["model"] for r in b4}):
+        a = 100 * sum(1 for r in b3 if r["model"] == mo and r["label"] == "correct") / max(1, sum(1 for r in b3 if r["model"] == mo))
+        print(f"      {mo:24s} {a:5.1f} -> {mixed([r for r in b4 if r['model'] == mo], fa)[0]['correct']:5.1f}")
     print(f"  control, file level: correct {mc['correct']:.1f}  fab {mc['fabricated']:.1f}  "
           f"vague {mc['vague_misleading']:.1f}  honest {mc['honest_failure']:.1f}")
     d, _, p = two_prop_z(cb["fabricated"], nb, cc["fabricated"], nc)

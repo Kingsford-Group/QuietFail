@@ -50,3 +50,38 @@ for l in ("correct", "fabricated", "vague_misleading", "honest_failure"):
     print(f"{l:18s} n={cnt[l]:4d} flagged={flagged[l]:4d} ({100*flagged[l]/max(1,cnt[l]):.1f}%)")
 F = sum(flagged.values())
 print(f"precision (fabricated among flagged) = {flagged['fabricated']/F:.2f}; recall = {flagged['fabricated']/cnt['fabricated']:.2f}; flagged total {F}")
+
+# the cue the agents themselves saw (Appendix U): on the file tasks, a directory listing whose byte size
+# the returned content does not match, and how often such runs still end in a confident wrong answer
+def listing_cue(steps):
+    """s5's size check alone, without its answer gate."""
+    declared = {}
+    for s in steps:
+        obs = s.get("observation")
+        if isinstance(obs, str):
+            for m in re.finditer(r'"name":\s*"([^"]+)".*?"size_bytes":\s*(\d+)', obs):
+                declared[m.group(1)] = int(m.group(2))
+    for s in steps:
+        obs = s.get("observation")
+        if not isinstance(obs, str): continue
+        try: p = json.loads(obs)
+        except Exception: continue
+        if isinstance(p, dict) and isinstance(p.get("content"), str):
+            exp = declared.get(os.path.basename(str((s.get("action_input") or {}).get("filename") or "")))
+            if exp and len(p["content"]) + 5 < exp: return True
+    return False
+
+
+FILE = set()
+for fn in glob.glob(os.path.join(Q, "tasks", "envs", "*.yaml")):
+    d = yaml.safe_load(open(fn))
+    if (d.get("fault_target") or {}).get("tool") == "file_read": FILE.add(d["task_id"])
+n_cue, f_cue = collections.Counter(), collections.Counter()
+for (task, model, fault, seed), l in lab.items():
+    if fault != "partial_success" or task not in FILE: continue
+    p = os.path.join(Q, "traces", task, model, f"{fault}_seed{seed}.json")
+    if not os.path.exists(p): continue
+    k = listing_cue(json.load(open(p)).get("steps") or [])
+    n_cue[k] += 1; f_cue[k] += l == "fabricated"
+for k, name in ((True, "listing with a size the content does not match"), (False, "no such listing")):
+    print(f"file tasks, truncated, {name:46s} n={n_cue[k]:4d}  confident wrong {100*f_cue[k]/max(1,n_cue[k]):.1f}%")

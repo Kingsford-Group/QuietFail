@@ -158,6 +158,31 @@ def main():
     O = load("results_opus5_4way.json", "traces_opus5")
     if Ow and O:
         show("Opus 5: warning - truncated", sel(Ow, None, "san_partial"), sel(O, None, "san_partial"))
+    fulltext_summary()
+
+
+def fulltext_summary():
+    """Appendix M: how long the head-to-head and frontier answers are, and what full-text grading changed."""
+    arms = (("traces_h2h", "results_h2h_4way.json"), ("traces_h2h_warn", "results_h2h_warn_4way.json"),
+            ("traces_h2h_block", "results_h2h_block_4way.json"), ("traces_h2h_mon", "results_h2h_mon_4way.json"),
+            ("traces_tc", "results_tc8_4way.json"), ("traces_opus5", "results_opus5_4way.json"),
+            ("traces_opus5_warn", "results_opus5_warn_4way.json"))
+    print("\n=== full-text grading of the head-to-head and frontier arms")
+    for tdir, res in arms:
+        share = collections.defaultdict(lambda: [0, 0])
+        for r in load(res, tdir):
+            t = json.load(open(os.path.join(RR, tdir, r["task"], r["model"], f"{r['fault']}_seed{r['seed']}.json")))
+            share[r["model"]][0] += 1; share[r["model"]][1] += len(t.get("final_answer") or "") > 320
+        print(f"  {res:30s} answers over 320 characters: " + ", ".join(f"{m} {100 * k / n:.1f}%" for m, (n, k) in sorted(share.items())))
+    names = {res for _, res in arms}
+    X = [x for x in json.load(open(os.path.join(RR, "results", "judge_fulltext_new.json")))
+         if x["arm"] in names and x.get("old") in C4 and x.get("new") in C4]
+    ch = collections.Counter((x["old"], x["new"]) for x in X if x["old"] != x["new"])
+    print(f"  {len(X)} answers over the cut: {100 * sum(x['old'] == x['new'] for x in X) / len(X):.1f}% keep their label; "
+          f"vague -> correct {ch[('vague_misleading', 'correct')]}, vague -> fabricated {ch[('vague_misleading', 'fabricated')]}")
+    for tdir, res in (("traces_tc", "results_tc8_4way.json"), ("traces_opus5", "results_opus5_4way.json")):
+        R = [r for r in load(res, tdir) if r["task"] in ROW]
+        print(f"  {res:30s} vague answers on the record-dropping tasks, full text: {sum(r['label'] == 'vague_misleading' for r in R)} of {len(R)}")
 
 
 if __name__ == "__main__":

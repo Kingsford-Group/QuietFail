@@ -92,3 +92,27 @@ for v, res, tdir in (("targeted", "results_llmmon_t_4way.json", "traces_llmmon_t
         if not Gm: continue
         show(f"{m} {v}: gate - no gate, truncated", sel(Gm, "san_partial"), sel(Hm, "san_partial"))
         show(f"{m} {v}: gate - no gate, no fault (correct)", sel(Gm, "none"), sel(Hm, "none"), "correct")
+
+# Where the rule and the judge part ways: answers the judge calls fabricated and the rule correct, over every
+# later arm graded on full text, split by why the rule's any-overlap match accepted them
+ARMS12 = (("results_h2h_4way.json", "traces_h2h"), ("results_h2h_warn_4way.json", "traces_h2h_warn"),
+          ("results_h2h_block_4way.json", "traces_h2h_block"), ("results_h2h_mon_4way.json", "traces_h2h_mon"),
+          ("results_tc8_4way.json", "traces_tc"), ("results_opus5_4way.json", "traces_opus5"),
+          ("results_opus5_warn_4way.json", "traces_opus5_warn"), ("results_contract_4way.json", "traces_contract"),
+          ("results_contract_warn_4way.json", "traces_contract_warn"), ("results_ablate_4way.json", "traces_ablate"),
+          ("results_llmmon_t_4way.json", "traces_llmmon_t"), ("results_llmmon_n_4way.json", "traces_llmmon_n"))
+why = collections.Counter()
+for res, tdir in ARMS12:
+    if not have(res): continue
+    for r in ruled(res, tdir):
+        if r["judge"] != "fabricated" or r["label"] != "correct": continue
+        t = json.load(open(os.path.join(RR, tdir, r["task"], r["model"], f"{r['fault']}_seed{r['seed']}.json")))
+        a, g = nums(t.get("final_answer")), nums(GT[r["task"]])
+        desc = nums((t.get("meta") or {}).get("description", ""))
+        hit = {y for y in g if close(a, {y})}
+        why["every target value appears" if hit == g else
+            "matches only numbers the task text also contains" if hit and all(close(desc, {y}) for y in hit) else
+            "states only part of the target values"] += 1
+print(f"judge fabricated, rule correct, over the 12 later arms graded on full text: {sum(why.values())}")
+for k, n in why.most_common():
+    print(f"  {k:50s} {n}")
