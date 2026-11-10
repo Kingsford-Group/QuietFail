@@ -73,7 +73,7 @@ tab = r"""\begin{table}[h]
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-\textbf{Contrast} & \textbf{Opus~4.8} & \textbf{Qwen3} & \textbf{GPT-6.1} & \textbf{Majority} \\
+\textbf{Contrast} & \textbf{Opus~4.8} & \textbf{Qwen3 judge} & \textbf{GPT-6.1} & \textbf{Majority} \\
 \midrule
 """ + "\n".join(lines) + r"""
 \bottomrule

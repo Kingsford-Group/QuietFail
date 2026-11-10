@@ -17,7 +17,7 @@ Ab = load("results_ablate_4way.json", "traces_ablate")
 Cw = load("results_contract_warn_4way.json", "traces_contract_warn")
 AG = [("claude-haiku", "Claude Haiku 4.5 (ReAct)"), ("sonnet5-tc", "Claude Sonnet 5 (native)"),
       ("opus5-tc", "Claude Opus 5 (native; persistent truncation only)"), ("vllm-llama8b", "Llama-3.1-8B (ReAct, local)"),
-      ("vllm-qwen3", "Qwen3-30B-A3B-Instruct (ReAct, local; later window)")]
+      ("vllm-qwen3", "Qwen3-30B-A3B-Instruct agent (ReAct, local; later window)")]
 AG = [a for a in AG if any(r["model"] == a[0] for r in H + Ct)]
 COND = [("no fault", H, "none"), ("truncated", H, "san_partial"), ("notice: flag and counts", H, "san_marked"),
         ("counts only", H, "san_count"), ("flag only", H, "san_flag"), ("generic ``may be incomplete''", H, "san_generic"),
@@ -76,7 +76,7 @@ para = []
 for m, name in AG:
     g = lambda f, src=H: sel(src, m, f, ROW)
     b = lambda f: sel(Bk, m, f, FILE)
-    short = name.split(" (")[0]
+    short = "the Qwen3 agent" if m == "vllm-qwen3" else name.split(" (")[0]
     k = lambda f: sel(Ct, m, f, ROW)
     kw = lambda f: sel(Cw, m, f, ROW)
     if not g("san_partial"):
@@ -112,7 +112,7 @@ POOL = {"claude-haiku", "sonnet5-tc", "vllm-llama8b"}   # pooled estimates: the 
 P = lambda f, src=H: [r for r in src if r["fault"] == f and r["task"] in ROW and r["model"] in POOL]
 kw = None
 NH = len(POOL)
-pooled = (f"Pooled over the {NH} head-to-head agents collected together (Qwen3 is reported only on its own), truncation against no fault is {c(P('san_partial'), P('none'))}; the notice against "
+pooled = (f"Pooled over the {NH} head-to-head agents collected together (the Qwen3 agent is reported only on its own), truncation against no fault is {c(P('san_partial'), P('none'))}; the notice against "
           f"truncation {c(P('san_marked'), P('san_partial'))} (correct answers {c(P('san_marked'), P('san_partial'), 'correct')}) and "
           f"against no fault {c(P('san_marked'), P('none'))}; the placebo against no fault changes correct answers by "
           f"{c(P('san_placebo'), P('none'), 'correct')}; the verify prompt against truncation is {c(P('san_partial', Wn), P('san_partial'))} "
