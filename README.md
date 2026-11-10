@@ -36,7 +36,7 @@ answer*. Its grading label, and the name used throughout the data, is
 | `results/` | graded labels for every run, the file and judge audits, the offline auditors' audits, and the monitor's recompute specs |
 | `trace_archives/` | all 36,392 traces, one gzipped tarball per arm |
 | `audit/` | the audit of shipped tool surfaces: every surface with file, lines, a verbatim snippet and the pinned commit |
-| `annotation/` | the 200-run review set, its labels and the labelling rule |
+| `annotation/` | the 200-run review set, its labels and the labelling rule; `blind_v3/`: the blind 280-run packet, its key and the author's labels |
 | `analysis/` | every analysis in the paper, the grading pipeline, figures |
 | `finetune/` | the fine-tuning probe: corpora and training script |
 | `figs/` | the paper's plotted figures (Figures 2, 4, 5 and 6) |
@@ -84,17 +84,17 @@ Where each element of the paper comes from (scripts in `analysis/`):
 | Appendix J (Tables 21-23, Figure 5) | `paper_numbers.py honesty finetune capability selfmon nocot`, `capability_scaling.py`, `robustness.py`, `monitor_ablation.py`, `make_figures.py` |
 | Appendix K (Table 24) | `make_modern_table.py`, `frontier_only.py`, `modern_scaffold.py`, `paper_numbers.py sonnet5` |
 | Appendix L (rubric history, metric audit) | `rubric_audit.py`, `paper_numbers.py rubric` |
-| Appendix M (Tables 25-27) | `make_crossfamily_table.py`, `judge_crossfamily.py --score`, `codex_judge.py stats`, `judge_agreement.py --offline`, `score_annotations.py`, `rule_robust.py`, `rule_tolerant.py`, `rule_newarms.py`, `fulltext_effect.py` |
-| Appendix N (Table 28, ground-truth corrections) | `paper_numbers.py gtfix`, `regrade_all_arms.py`, `regrade_by_judge.py`, `verify_ground_truth.py` |
-| Appendix O (Tables 29-31) | `audit_summary.py`; commits in Table 30 |
-| Appendix P (Table 32, step budget, honest-failure types) | `paper_numbers.py complexity`, `step_budget.py`, `honest_retry.py`, `verify_appendix.py` |
-| Appendix Q (Tables 33-35) | `paper_numbers.py extended`, `canonical.py` |
-| Appendix S (Table 37) | `recompute_all.py`, `v3_numbers.py`, `notice_robust.py`, `false_alarm.py` |
-| Appendix T (Table 38) | `completeness_arm.py` |
-| Appendix U (Table 39) | `offline_grounding.py`, `offline_completeness.py`, `llm_monitor_analysis.py`, `llmmon_analysis.py`, `make_llmgate_table.py` |
-| Appendix V (Table 40, Figure 6) | `make_h2h_appendix.py`, `fig_h2h_agents.py`, `h2h_analysis.py` |
-| Appendix W (Tables 41-43: shipped-limits tasks, share withheld, same-window re-run; W.4 two more judges) | `added_arms.py`, `make_added_tables.py`, `tasks_deployed/make_tasks.py`, `judge_crossfamily_added.py --score`, `codex_judge.py stats` |
-| Appendix X (Table 44), run counts | `run_counts.py` |
+| Appendix M (Tables 25-28) | `make_crossfamily_table.py`, `judge_crossfamily.py --score`, `codex_judge.py stats`, `score_human_v3.py`, `judge_agreement.py --offline`, `score_annotations.py`, `rule_robust.py`, `rule_tolerant.py`, `rule_newarms.py`, `fulltext_effect.py` |
+| Appendix N (Table 29, ground-truth corrections) | `paper_numbers.py gtfix`, `regrade_all_arms.py`, `regrade_by_judge.py`, `verify_ground_truth.py` |
+| Appendix O (Tables 30-32) | `audit_summary.py`; commits in Table 31 |
+| Appendix P (Table 33, step budget, honest-failure types) | `paper_numbers.py complexity`, `step_budget.py`, `honest_retry.py`, `verify_appendix.py` |
+| Appendix Q (Tables 34-36) | `paper_numbers.py extended`, `canonical.py` |
+| Appendix S (Table 38) | `recompute_all.py`, `v3_numbers.py`, `notice_robust.py`, `false_alarm.py` |
+| Appendix T (Table 39) | `completeness_arm.py` |
+| Appendix U (Table 40) | `offline_grounding.py`, `offline_completeness.py`, `llm_monitor_analysis.py`, `llmmon_analysis.py`, `make_llmgate_table.py` |
+| Appendix V (Table 41, Figure 6) | `make_h2h_appendix.py`, `fig_h2h_agents.py`, `h2h_analysis.py` |
+| Appendix W (Tables 42-44: shipped-limits tasks, share withheld, same-window re-run; W.4 two more judges) | `added_arms.py`, `make_added_tables.py`, `tasks_deployed/make_tasks.py`, `judge_crossfamily_added.py --score`, `codex_judge.py stats` |
+| Appendix X (Table 45), run counts | `run_counts.py` |
 
 `paper_numbers.py` covers every number that no topic script prints, one section
 per paper element; `python analysis/paper_numbers.py <section>` prints one.

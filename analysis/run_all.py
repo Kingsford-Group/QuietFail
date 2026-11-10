@@ -22,7 +22,7 @@ STEPS = [
     # Section 4.1 and Appendix C: what the failing call returns
     ("canonical",              [], "headline rates, per fault and per agent (Tables 2, 33)"),
     ("table1",                 [], "Table 2: outcomes by fault, answer and file level, task-bootstrap deltas"),
-    ("recompute_all",          [], "record-dropping split, payload experiment (Table 37), agents, monitor, scaffold, aggregation"),
+    ("recompute_all",          [], "record-dropping split, payload experiment (Table 38), agents, monitor, scaffold, aggregation"),
     ("v3_numbers",             [], "task-bootstrap intervals of the main grid and payload experiment (Sections 4.1-4.2, Appendix S)"),
     ("confirmatory",           [], "the four confirmatory contrasts, Holm-corrected sign-flip tests (Section 3, Appendix C)"),
     ("mixed_model",            [], "odds ratios with task fixed effects, ICC (Table 11)"),
@@ -45,9 +45,9 @@ STEPS = [
     ("make_h2h_tables",        ["reports"], "Tables 3 and 4, written to reports/"),
     ("ablate_analysis",        [], "the second notice-ablation set (Table 3)"),
     ("contract_analysis",      [], "persistent truncation, the notice and the cursor (Table 4)"),
-    ("make_h2h_appendix",      ["reports"], "Table 40 and its contrasts, written to reports/"),
+    ("make_h2h_appendix",      ["reports"], "Table 41 and its contrasts, written to reports/"),
     ("fig_h2h_agents",         ["figs/fig_h2h_agents.pdf"], "Figure 6: which agents act on the notice"),
-    ("completeness_arm",       [], "the completeness warning (Appendix T, Table 38)"),
+    ("completeness_arm",       [], "the completeness warning (Appendix T, Table 39)"),
     ("added_arms",             [], "same-window re-run, share withheld, shipped limits (Sections 4.2, 4.7; Appendix W)"),
     ("make_added_tables",      ["reports"], "the tables of Section 4.7 and Appendix W, written to reports/"),
     ("judge_crossfamily_added", ["results/judge_crossfamily_qwen3_added.json", "--score"], "the open-weight second judge on the added collections (Appendix W.4)"),
@@ -60,7 +60,7 @@ STEPS = [
     ("offline_completeness",   [], "the code-level completeness check without the error gate (Appendix U)"),
     ("llm_monitor_analysis",   ["results/llm_monitor_opus5.jsonl"], "the offline LLM auditor, targeted prompt (Appendix U)"),
     ("llmmon_analysis",        [], "the auditor in the loop (Section 4.4)"),
-    ("make_llmgate_table",     ["reports"], "Table 39, written to reports/"),
+    ("make_llmgate_table",     ["reports"], "Table 40, written to reports/"),
     # Section 4.5 and Appendices I-K: agents and interventions
     ("agg_arm",                [], "assigned tool-side aggregation (Table 20)"),
     ("capability_scaling",     [], "per-agent intervention effects (Table 21, Figure 5)"),
@@ -78,6 +78,7 @@ STEPS = [
     ("judge_crossfamily",      ["results/judge_crossfamily_qwen3.json", "--score"], "the open-weight second judge on the later arms (Appendix M)"),
     ("make_crossfamily_table", ["reports"], "Table 25, written to reports/"),
     ("codex_judge",            ["stats"], "GPT-6.1, the third judge: agreement and every contrast (Appendices M, W.4)"),
+    ("score_human_v3",         [], "the blind annotation of 280 runs against every grader (Appendix M)"),
     ("fulltext_effect",        ["results/judge_fulltext.json"], "headline contrasts with full-text labels (Appendix M)"),
     ("rule_robust",            [], "headline contrasts under the LLM-free rule (Appendix M)"),
     ("rule_tolerant",          ["analysis/rule_robust.py"], "the same with the tolerant rule (Appendix M)"),
@@ -87,7 +88,7 @@ STEPS = [
     # everything else
     ("verify_appendix",        [], "fault coverage, answer shapes, never-fired runs, S1 grounding"),
     ("paper_numbers",          [], "every remaining number, one section per paper element"),
-    ("run_counts",             [], "runs per reported arm (Table 44)"),
+    ("run_counts",             [], "runs per reported arm (Table 45)"),
     ("make_figures",           [], "Figures 4 and 5, written to figs/"),
 ]
 
