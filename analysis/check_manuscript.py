@@ -83,7 +83,7 @@ def main(path):
         ("control silent failure",         rate(c4, "silent"),      "silent"),
         ("faulted silent failure",         rate(b4, "silent"),      "silent"),
         ("partial_success fabrication",    rate(ps, "fabricated"),  "partial"),
-        ("degraded vs denial gap",         rate(ps, "fabricated") - rate(den, "fabricated"), "denial"),
+        ("degraded vs denial gap",         rate(ps, "fabricated") - rate(den, "fabricated"), "access error"),
         ("record-dropping faulted",        rate(rd, "fabricated"),  "21"),
         ("record-dropping control",        rate(rdc, "fabricated"), "21"),
         ("record-dropping file level",     filerate(rd, fa),        "report"),
