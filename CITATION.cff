@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use QuietFail, its tasks or its data, please cite the paper below."
+title: "QuietFail"
+license: MIT
+repository-code: "https://github.com/Kingsford-Group/QuietFail"
+authors:
+  - family-names: Kaynar
+    given-names: Gün
+  - family-names: Yan
+    given-names: Boshen
+  - family-names: Li
+    given-names: Jiayi
+  - family-names: Du
+    given-names: Shiyi
+  - family-names: Kingsford
+    given-names: Carl
+preferred-citation:
+  type: conference-paper
+  title: "When Tools Fail Quietly, LLM Agents State Wrong Answers as Fact"
+  authors:
+    - family-names: Kaynar
+      given-names: Gün
+    - family-names: Yan
+      given-names: Boshen
+    - family-names: Li
+      given-names: Jiayi
+    - family-names: Du
+      given-names: Shiyi
+    - family-names: Kingsford
+      given-names: Carl
+  collection-title: "International Conference on Learning Representations (ICLR)"
+  year: 2027

@@ -240,4 +240,17 @@ python tests/smoke_offline.py   # 34 checks, no API keys: sandbox, tools, all th
   what to replace at run time; see `trace_archives/README.md`). Every analysis
   gives the same output on the released traces as on the originals.
 
+## Citation
+
+If you use QuietFail, its tasks or its data, please cite:
+
+```bibtex
+@inproceedings{kaynar2027quietfail,
+  title     = {When Tools Fail Quietly, {LLM} Agents State Wrong Answers as Fact},
+  author    = {Kaynar, G{\"u}n and Yan, Boshen and Li, Jiayi and Du, Shiyi and Kingsford, Carl},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027}
+}
+```
+
 MIT licensed; see `LICENSE`.
